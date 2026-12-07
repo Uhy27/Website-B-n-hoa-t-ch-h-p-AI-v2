@@ -35,6 +35,7 @@
   let historyLoaded = false;
   let sessionId = getOrCreateSessionId();
   let lastUserMessage = '';
+  let activeProductContextId = null;
 
   function getOrCreateSessionId() {
     try {
@@ -75,7 +76,7 @@
       <div class="bloomora-chat-header">
         <div class="bloomora-header-info">
           <div class="bloomora-header-avatar">
-            <i class="ph-fill ph-flower-lotus"></i>
+            <i class="ph ph-flower-lotus"></i>
           </div>
           <div class="bloomora-header-text">
             <h3>Bloomora AI Assistant</h3>
@@ -104,7 +105,7 @@
           placeholder="Nhập dịp tặng, ngân sách, tên hoa hoặc mã đơn..."
         />
         <button type="submit" id="bloomora-chat-send" class="bloomora-chat-send-btn" title="Gửi tin nhắn" aria-label="Gửi tin nhắn">
-          <i class="ph-fill ph-paper-plane-right"></i>
+          <i class="ph ph-paper-plane-right"></i>
         </button>
       </form>
     `;
@@ -307,7 +308,8 @@
         credentials: 'same-origin',
         body: JSON.stringify({
           message: cleanText,
-          session_id: sessionId
+          session_id: sessionId,
+          product_id: activeProductContextId || undefined
         })
       });
 
@@ -420,11 +422,11 @@
               </div>
               <div class="bloomora-card-actions">
                 <button type="button" class="bloomora-card-btn-view" data-chat-view="${pid}">
-                  <i class="ph ph-eye"></i> Xem chi tiết
+                  Xem chi tiết
                 </button>
                 ${inStock ? `
                 <button type="button" class="bloomora-card-btn-cart" data-chat-cart="${pid}">
-                  <i class="ph ph-shopping-bag"></i> Thêm vào giỏ
+                  Thêm vào giỏ
                 </button>` : ''}
               </div>
             </div>
@@ -516,6 +518,24 @@
     if (!isSending && query) {
       sendMessage(query);
     }
+  };
+
+  window.openBloomoraChatWithProduct = function (product) {
+    if (!product || !product.id) return;
+    activeProductContextId = Number(product.id) || null;
+    if (!isOpen) toggleChat();
+    const pName = String(product.name || 'mẫu hoa này');
+    renderBotBubble(
+      `Bạn đang xem **${pName}**. Em có thể tư vấn chi tiết ý nghĩa, dịp tặng phù hợp, cách bảo quản hoặc gợi ý mẫu tương tự theo ngân sách của bạn ạ!`,
+      {
+        chips: [
+          `Ý nghĩa & dịp tặng phù hợp cho "${pName}"?`,
+          `Cách bảo quản "${pName}" tươi lâu?`,
+          `Gợi ý mẫu hoa tương tự "${pName}"`
+        ]
+      }
+    );
+    scrollToBottom();
   };
 
   function scrollToBottom() {

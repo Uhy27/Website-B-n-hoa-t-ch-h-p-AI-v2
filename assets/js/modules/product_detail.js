@@ -51,8 +51,11 @@ function formatAttributeDisplayValue(attr) {
     if (val === '1' || val.toLowerCase() === 'true' || val.toLowerCase() === 'có') return 'Có';
     if (val === '0' || val.toLowerCase() === 'false' || val.toLowerCase() === 'không') return 'Không';
   }
-  if (attr.data_type === 'multiselect' && Array.isArray(attr.value_json)) {
-    val = attr.value_json.join(', ');
+  if ((attr.data_type === 'multi_select' || attr.data_type === 'multiselect') && Array.isArray(attr.value_json)) {
+    if (!val) val = attr.value_json.join(', ');
+  }
+  if (attr.data_type === 'color' && attr.value_json && typeof attr.value_json === 'object') {
+    val = attr.value_json.label || val || attr.value_json.color_hex || '';
   }
   if (attr.unit && val && !val.toLowerCase().includes(String(attr.unit).toLowerCase())) {
     if (!Number.isNaN(Number(val))) {
@@ -60,6 +63,15 @@ function formatAttributeDisplayValue(attr) {
     }
   }
   return val;
+}
+
+function getAttributeColorHex(attr) {
+  if (!attr) return null;
+  if (attr.color_hex) return attr.color_hex;
+  if (attr.value_json && typeof attr.value_json === 'object' && attr.value_json.color_hex) {
+    return attr.value_json.color_hex;
+  }
+  return null;
 }
 
 function buildProductGalleryImages(product) {
@@ -139,27 +151,60 @@ function buildProductDynamicSpecsHtml(product, compact = true) {
   const gridItems = vis.filter(a => a.data_type !== 'textarea' && formatAttributeDisplayValue(a).length <= 90);
   const longItems = compact ? [] : vis.filter(a => a.data_type === 'textarea' || formatAttributeDisplayValue(a).length > 90);
 
+  if (!compact) {
+    return `
+      <div class="mb-4 pb-4 border-b border-stone-100 space-y-2.5">
+        ${gridItems.length > 0 ? `
+          <div class="overflow-hidden rounded-2xl border border-stone-200/80 bg-white">
+            <table class="w-full text-left text-xs">
+              <tbody class="divide-y divide-stone-100">
+                ${gridItems.map((attr, idx) => {
+                  const disp = formatAttributeDisplayValue(attr);
+                  const hex = getAttributeColorHex(attr);
+                  return `
+                    <tr class="${idx % 2 === 0 ? 'bg-stone-50/50' : 'bg-white'}">
+                      <th class="py-2 px-3.5 font-semibold text-stone-500 w-2/5">${escapeHtml(attr.name)}</th>
+                      <td class="py-2 px-3.5 font-semibold text-stone-800">
+                        <span class="inline-flex items-center gap-1.5">
+                          ${hex ? `<span class="w-3 h-3 rounded-full border border-stone-300 shrink-0" style="background:${escapeHtml(hex)}"></span>` : ''}
+                          <span>${escapeHtml(disp)}</span>
+                        </span>
+                      </td>
+                    </tr>`;
+                }).join('')}
+              </tbody>
+            </table>
+          </div>
+        ` : ''}
+        ${longItems.map(attr => `
+          <div class="p-3 bg-stone-50/80 rounded-xl border border-stone-100 text-xs">
+            <span class="text-stone-400 block text-[10px] uppercase font-bold tracking-wider mb-1">${escapeHtml(attr.name)}</span>
+            <p class="text-stone-700 leading-relaxed whitespace-pre-line">${escapeHtml(formatAttributeDisplayValue(attr))}</p>
+          </div>
+        `).join('')}
+      </div>
+    `;
+  }
+
   return `
     <div class="mb-4 pb-4 border-b border-stone-100 space-y-2.5">
       ${gridItems.length > 0 ? `
         <div class="grid grid-cols-2 gap-2 text-xs text-stone-600">
           ${gridItems.map(attr => {
             const disp = formatAttributeDisplayValue(attr);
+            const hex = getAttributeColorHex(attr);
             return `
               <div class="p-2.5 bg-stone-50/90 rounded-xl border border-stone-100">
                 <span class="text-stone-400 block text-[10px] uppercase font-bold tracking-wider truncate" title="${escapeHtml(attr.name)}">${escapeHtml(attr.name)}</span>
-                <strong class="text-stone-800 text-[11px] font-semibold block mt-0.5 line-clamp-2" title="${escapeHtml(disp)}">${escapeHtml(disp)}</strong>
+                <strong class="text-stone-800 text-[11px] font-semibold inline-flex items-center gap-1.5 mt-0.5 line-clamp-2" title="${escapeHtml(disp)}">
+                  ${hex ? `<span class="w-2.5 h-2.5 rounded-full border border-stone-300 shrink-0" style="background:${escapeHtml(hex)}"></span>` : ''}
+                  <span>${escapeHtml(disp)}</span>
+                </strong>
               </div>
             `;
           }).join('')}
         </div>
       ` : ''}
-      ${longItems.map(attr => `
-        <div class="p-3 bg-stone-50/80 rounded-xl border border-stone-100 text-xs">
-          <span class="text-stone-400 block text-[10px] uppercase font-bold tracking-wider mb-1">${escapeHtml(attr.name)}</span>
-          <p class="text-stone-700 leading-relaxed whitespace-pre-line">${escapeHtml(formatAttributeDisplayValue(attr))}</p>
-        </div>
-      `).join('')}
     </div>
   `;
 }
@@ -223,6 +268,8 @@ function buildVariantSelectorHtml(mode, product, activeVariant) {
           const isSelected = activeVariant && Number(activeVariant.id) === Number(v.id);
           const avail = Number(v.available_stock ?? Math.max(0, Number(v.stock_quantity || 0) - Number(v.reserved_quantity || 0)));
           const out = avail <= 0;
+          const attrVals = (v.attributes_json && typeof v.attributes_json === 'object') ? Object.values(v.attributes_json).filter(Boolean).join(' • ') : '';
+          const metaLine = (attrVals && attrVals !== v.variant_name) ? `${attrVals} • ` : '';
           return `
             <button
               type="button"
@@ -239,7 +286,7 @@ function buildVariantSelectorHtml(mode, product, activeVariant) {
             >
               <div class="min-w-0">
                 <div class="font-bold truncate">${escapeHtml(v.variant_name)}</div>
-                <div class="text-[10px] ${out ? 'text-stone-400' : 'text-stone-500'}">${out ? 'Hết hàng' : `Còn ${avail} mẫu`}</div>
+                <div class="text-[10px] ${out ? 'text-stone-400' : 'text-stone-500'} truncate">${metaLine}${out ? 'Hết hàng' : `Còn ${avail} mẫu`}</div>
               </div>
               <span class="font-bold text-rose-600 shrink-0">${formatCurrency(v.price)}</span>
             </button>
@@ -331,6 +378,10 @@ function selectProductVariant(mode, variantId) {
   const buyBtn = document.getElementById(`${mode}BuyNowBtn`);
   if (addBtn) addBtn.disabled = avail <= 0;
   if (buyBtn) buyBtn.disabled = avail <= 0;
+
+  if (mode === 'detail' && typeof updateMobileStickyBar === 'function') {
+    updateMobileStickyBar(variant.price, avail <= 0);
+  }
 
   // Đổi ảnh xem trước nếu biến thể có ảnh gắn riêng
   const varImg = (product.images || []).find(im => Number(im.variant_id || 0) === Number(variantId));
@@ -440,7 +491,7 @@ function renderQuickViewModal(product, preserveVariantId = null, resetState = tr
           <div class="absolute top-4 left-4 flex flex-col gap-2">
             ${product.product_type_name ? `
               <span class="text-xs font-bold px-3 py-1 rounded-full bg-white/95 text-stone-800 shadow border border-stone-200 w-fit">
-                <i class="ph ${escapeHtml(product.product_type_icon || 'ph-flower-lotus')} text-rose-600 mr-1"></i>${escapeHtml(product.product_type_name)}
+                ${escapeHtml(product.product_type_name)}
               </span>
             ` : ''}
             ${tags.map(t => `
@@ -478,11 +529,10 @@ function renderQuickViewModal(product, preserveVariantId = null, resetState = tr
           </div>
         </div>
 
-        <button type="button" onclick="closeQuickView(); openProductDetailModal('${escapeHtml(product.slug || product.id)}')"
-          class="mt-3 w-full py-2.5 px-4 bg-stone-100 hover:bg-stone-200 text-stone-800 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5">
-          <i class="ph ph-arrows-out-simple text-sm"></i>
-          <span>Xem Trang Chi Tiết Đầy Đủ &amp; Sản Phẩm Liên Quan</span>
-        </button>
+        <a href="product.php?slug=${encodeURIComponent(product.slug || product.id)}"
+          class="mt-3 w-full py-2.5 px-4 bg-[#FFFDF9] hover:bg-rose-50 text-stone-800 hover:text-rose-700 border border-stone-200 hover:border-rose-200 rounded-xl text-xs font-bold transition flex items-center justify-center">
+          <span>Chi tiết sản phẩm</span>
+        </a>
       </div>
 
       <!-- Cột 2: Thông số động theo loại SP, Biến thể, Combo & Tùy biến -->
@@ -495,14 +545,19 @@ function renderQuickViewModal(product, preserveVariantId = null, resetState = tr
 
           <h2 class="text-2xl font-bold text-gray-900 mb-1.5 font-serif-title">${escapeHtml(product.name)}</h2>
 
-          <div class="flex flex-wrap items-center gap-2 mb-3 text-xs">
-            <button type="button" onclick="scrollToReviews()" class="flex items-center text-amber-500 hover:text-amber-600 font-semibold transition" title="Xem chi tiết đánh giá">
-              <span class="flex text-amber-400 mr-1.5 text-sm" id="qvRatingStarsTop">
-                ${renderStarsHTML(product.rating || 5.0)}
+          <div class="flex items-center flex-wrap gap-2 mb-3 text-xs">
+            ${Number(product.reviewsCount || 0) > 0 ? `
+              <a href="product.php?slug=${encodeURIComponent(product.slug || product.id)}#productReviewsSection" class="flex items-center text-amber-500 hover:text-amber-600 font-semibold transition" title="Xem chi tiết đánh giá">
+                <span class="flex text-amber-400 mr-1.5 text-sm">${renderStarsHTML(product.rating)}</span>
+                <strong class="text-stone-900 text-sm mr-1">${Number(product.rating).toFixed(1)}</strong>
+                <span class="text-stone-500 underline">(${Number(product.reviewsCount)} đánh giá)</span>
+              </a>
+            ` : `
+              <span class="text-stone-400 font-medium flex items-center gap-1">
+                <i class="ph ph-star text-stone-300 text-sm"></i>
+                <span>Chưa có đánh giá</span>
               </span>
-              <strong class="text-stone-900 text-sm mr-1" id="qvRatingValTop">${product.rating ? Number(product.rating).toFixed(1) : '5.0'}</strong>
-              <span class="text-stone-400 underline" id="qvReviewsCountTop">(${product.reviewsCount || product.reviews_count || 1} đánh giá)</span>
-            </button>
+            `}
             <span id="qvStockDisplay">
               ${isOut
                 ? '<span class="text-rose-700 bg-rose-50 px-2.5 py-0.5 rounded-full text-[11px] font-bold">Tạm hết hàng</span>'
@@ -519,8 +574,8 @@ function renderQuickViewModal(product, preserveVariantId = null, resetState = tr
           </div>
 
           ${product.short_description ? `
-            <p class="text-stone-600 text-xs leading-relaxed mb-3.5 bg-stone-50 p-2.5 rounded-xl border border-stone-200/60">
-              <i class="ph ph-sparkle text-rose-600 mr-1"></i>${escapeHtml(product.short_description)}
+            <p class="text-stone-600 text-xs leading-relaxed mb-3.5 bg-stone-50 p-3 rounded-xl border border-stone-200/60">
+              ${escapeHtml(product.short_description)}
             </p>
           ` : ''}
 
@@ -540,14 +595,14 @@ function renderQuickViewModal(product, preserveVariantId = null, resetState = tr
           </div>
 
           <div class="text-xs text-stone-500 mb-4 space-y-1.5">
-            ${product.meaning ? `<p class="italic text-stone-600"><i class="ph ph-chat-centered-text text-rose-500 mr-1"></i><strong>Ý nghĩa:</strong> "${escapeHtml(product.meaning)}"</p>` : ''}
+            ${product.meaning ? `<p class="italic text-stone-600"><strong>Ý nghĩa:</strong> "${escapeHtml(product.meaning)}"</p>` : ''}
             ${product.care_guide ? `
-              <p class="text-[11px] text-amber-800 bg-amber-50/70 p-2 rounded-lg border border-amber-200/50">
-                <i class="ph ph-drop text-amber-600 mr-1"></i><strong>Cách chăm sóc:</strong> ${escapeHtml(product.care_guide)}
+              <p class="text-[11px] text-amber-800 bg-amber-50/70 p-2.5 rounded-lg border border-amber-200/50">
+                <strong>Cách chăm sóc:</strong> ${escapeHtml(product.care_guide)}
               </p>
             ` : ''}
             ${product.prep_time ? `
-              <p class="text-[11px] text-stone-600"><i class="ph ph-clock text-rose-500 mr-1"></i><strong>Thời gian chuẩn bị:</strong> ${escapeHtml(product.prep_time)}</p>
+              <p class="text-[11px] text-stone-600"><strong>Thời gian chuẩn bị:</strong> ${escapeHtml(product.prep_time)}</p>
             ` : ''}
           </div>
 
@@ -615,9 +670,8 @@ function renderQuickViewModal(product, preserveVariantId = null, resetState = tr
             type="button"
             onclick="addQuickViewToCart(false)"
             ${isOut ? 'disabled' : ''}
-            class="flex-1 py-3 px-4 bg-rose-50 text-rose-600 hover:bg-rose-100 disabled:bg-stone-100 disabled:text-stone-400 rounded-xl font-bold text-sm transition flex items-center justify-center space-x-2"
+            class="flex-1 py-3 px-4 bg-rose-50 text-rose-700 hover:bg-rose-100 disabled:bg-stone-100 disabled:text-stone-400 rounded-xl font-bold text-sm transition flex items-center justify-center"
           >
-            <i class="ph ph-shopping-bag-open text-lg"></i>
             <span>${isOut ? 'Hết hàng' : 'Thêm Vào Giỏ'}</span>
           </button>
 
@@ -626,21 +680,10 @@ function renderQuickViewModal(product, preserveVariantId = null, resetState = tr
             type="button"
             onclick="addQuickViewToCart(true)"
             ${isOut ? 'disabled' : ''}
-            class="flex-1 py-3 px-4 bg-rose-600 hover:bg-rose-700 disabled:bg-stone-300 text-white rounded-xl font-bold text-sm shadow-lg shadow-rose-600/30 transition flex items-center justify-center space-x-2"
+            class="flex-1 py-3 px-4 bg-rose-600 hover:bg-rose-700 disabled:bg-stone-300 text-white rounded-xl font-bold text-sm shadow-lg shadow-rose-600/30 transition flex items-center justify-center"
           >
-            <i class="ph ph-lightning text-lg"></i>
             <span>Mua Ngay</span>
           </button>
-        </div>
-      </div>
-    </div>
-
-    <!-- ================= KHỐI ĐÁNH GIÁ SẢN PHẨM & ẢNH THỰC TẾ ================= -->
-    <div id="productReviewsSection" class="border-t border-stone-200 mt-6 pt-6 bg-stone-50/70 p-6 sm:p-8 rounded-b-3xl">
-      <div id="productReviewsContent">
-        <div class="text-center py-8 text-stone-400">
-          <i class="ph ph-circle-notch animate-spin text-2xl text-rose-600"></i>
-          <p class="text-xs mt-2">Đang tải đánh giá sản phẩm...</p>
         </div>
       </div>
     </div>
@@ -650,7 +693,6 @@ function renderQuickViewModal(product, preserveVariantId = null, resetState = tr
     modal.classList.remove('hidden');
     document.body.classList.add('overflow-hidden');
     updateFloatingActionsVisibility();
-    loadProductReviews(product.id, 1);
   }
 }
 
@@ -754,9 +796,249 @@ function setDetailQty(rawVal, isLive = false) {
   if (el && (!isLive || parsed > maxStock)) el.value = next;
 }
 
+let _detailActionBusy = false;
+let _detailGalleryList = [];
+let _detailGalleryIndex = 0;
+
+// ==========================================================================
+// YÊU THÍCH (WISHLIST) & CHIA SẺ SẢN PHẨM
+// ==========================================================================
+const WISHLIST_STORAGE_KEY = 'bloomora_wishlist_ids';
+
+function getGuestWishlistIds() {
+  try {
+    const raw = localStorage.getItem(WISHLIST_STORAGE_KEY);
+    const arr = raw ? JSON.parse(raw) : [];
+    return Array.isArray(arr) ? arr.map(Number).filter(n => n > 0) : [];
+  } catch (e) {
+    return [];
+  }
+}
+
+function saveGuestWishlistIds(ids) {
+  try {
+    localStorage.setItem(WISHLIST_STORAGE_KEY, JSON.stringify(Array.from(new Set(ids.map(Number).filter(n => n > 0)))));
+  } catch (e) {}
+}
+
+async function loadWishlistState() {
+  const guestIds = getGuestWishlistIds();
+  AppState.wishlistIds = guestIds;
+  try {
+    const res = await fetch('api/wishlist.php', { credentials: 'same-origin' });
+    if (res.ok) {
+      const json = await res.json();
+      if (json.success && json.logged_in) {
+        if (guestIds.length > 0) {
+          const syncRes = await fetch('api/wishlist.php', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            credentials: 'same-origin',
+            body: JSON.stringify({ sync_ids: guestIds })
+          });
+          const syncJson = await syncRes.json().catch(() => null);
+          if (syncJson && syncJson.success && Array.isArray(syncJson.product_ids)) {
+            AppState.wishlistIds = syncJson.product_ids.map(Number);
+            saveGuestWishlistIds([]);
+          } else {
+            AppState.wishlistIds = (json.product_ids || []).map(Number);
+          }
+        } else {
+          AppState.wishlistIds = (json.product_ids || []).map(Number);
+        }
+      }
+    }
+  } catch (e) {}
+  updateWishlistButtonsUI();
+}
+
+function isProductWishlisted(productId) {
+  return Array.isArray(AppState.wishlistIds) && AppState.wishlistIds.includes(Number(productId));
+}
+
+function updateWishlistButtonsUI() {
+  document.querySelectorAll('[data-wishlist-btn]').forEach(btn => {
+    const pid = Number(btn.getAttribute('data-wishlist-btn'));
+    const active = isProductWishlisted(pid);
+    btn.classList.toggle('bg-rose-50', active);
+    btn.classList.toggle('border-rose-300', active);
+    btn.classList.toggle('text-rose-600', active);
+    btn.classList.toggle('bg-white', !active);
+    btn.classList.toggle('border-stone-200', !active);
+    btn.classList.toggle('text-stone-600', !active);
+    const icon = btn.querySelector('i');
+    if (icon) {
+      icon.className = active ? 'ph-fill ph-heart text-base text-rose-600' : 'ph ph-heart text-base';
+    }
+    const lbl = btn.querySelector('span');
+    if (lbl) lbl.textContent = active ? 'Đã yêu thích' : 'Yêu thích';
+  });
+}
+
+async function toggleProductWishlist(productId) {
+  const pid = Number(productId);
+  if (!pid) return;
+  try {
+    const res = await fetch('api/wishlist.php', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      credentials: 'same-origin',
+      body: JSON.stringify({ product_id: pid, action: 'toggle' })
+    });
+    if (res.status === 401) {
+      // Khách chưa đăng nhập: lưu trên trình duyệt localStorage
+      const cur = new Set(getGuestWishlistIds());
+      const added = !cur.has(pid);
+      if (added) cur.add(pid); else cur.delete(pid);
+      const next = Array.from(cur);
+      saveGuestWishlistIds(next);
+      AppState.wishlistIds = next;
+      updateWishlistButtonsUI();
+      showToast(added ? 'Đã lưu vào danh sách yêu thích trên thiết bị!' : 'Đã bỏ khỏi danh sách yêu thích.', 'success');
+      return;
+    }
+    const json = await res.json();
+    if (json.success) {
+      AppState.wishlistIds = (json.product_ids || []).map(Number);
+      updateWishlistButtonsUI();
+      showToast(json.message || 'Đã cập nhật yêu thích.', 'success');
+    } else {
+      showToast(json.message || 'Không thể cập nhật yêu thích.', 'warning');
+    }
+  } catch (e) {
+    showToast('Lỗi kết nối khi cập nhật yêu thích.', 'error');
+  }
+}
+
+async function shareProductDetail(productId) {
+  const prod = AppState.activeDetailProduct || findProductInApp(productId);
+  const url = prod && prod.slug
+    ? `${window.location.origin}${window.location.pathname.replace(/[^/]*$/, '')}product.php?slug=${encodeURIComponent(prod.slug)}`
+    : window.location.href;
+  const title = prod ? `${prod.name} | Bloomora Florist` : document.title;
+
+  if (navigator.share) {
+    try {
+      await navigator.share({ title, text: prod?.short_description || title, url });
+      return;
+    } catch (e) {
+      if (e && e.name === 'AbortError') return;
+    }
+  }
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      await navigator.clipboard.writeText(url);
+    } else {
+      const tmp = document.createElement('input');
+      tmp.value = url;
+      document.body.appendChild(tmp);
+      tmp.select();
+      document.execCommand('copy');
+      document.body.removeChild(tmp);
+    }
+    showToast('Đã sao chép đường dẫn sản phẩm!', 'success');
+  } catch (e) {
+    showToast('Không thể sao chép link tự động.', 'warning');
+  }
+}
+
+function copyPromoVoucherCode(code) {
+  if (!code) return;
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(code).then(() => {
+      showToast(`Đã sao chép mã ưu đãi ${code}!`, 'success');
+    }).catch(() => showToast(`Mã ưu đãi: ${code}`, 'info'));
+  } else {
+    showToast(`Mã ưu đãi: ${code}`, 'info');
+  }
+}
+
+function switchDetailGalleryTo(idx) {
+  if (!_detailGalleryList.length) return;
+  _detailGalleryIndex = ((idx % _detailGalleryList.length) + _detailGalleryList.length) % _detailGalleryList.length;
+  const g = _detailGalleryList[_detailGalleryIndex];
+  const thumbsWrap = document.getElementById('detailGalleryThumbs');
+  const btnEl = thumbsWrap ? thumbsWrap.querySelectorAll('button')[_detailGalleryIndex] : null;
+  switchModalGalleryImage('detail', g.path, btnEl);
+  const counterEl = document.getElementById('detailGalleryCounter');
+  if (counterEl && _detailGalleryList.length > 1) {
+    counterEl.textContent = `${_detailGalleryIndex + 1} / ${_detailGalleryList.length}`;
+  }
+}
+
+function openDetailLightboxAtCurrent() {
+  const prod = AppState.activeDetailProduct;
+  openProductImageLightbox(
+    _detailGalleryList[_detailGalleryIndex]?.path || prod?.image || prod?.thumbnail || '',
+    prod?.name || 'Bloomora Florist',
+    _detailGalleryList,
+    _detailGalleryIndex
+  );
+}
+
+function switchProductDetailTab(tabKey) {
+  document.querySelectorAll('[data-detail-tab-btn]').forEach(btn => {
+    const active = btn.getAttribute('data-detail-tab-btn') === tabKey;
+    btn.classList.toggle('border-rose-600', active);
+    btn.classList.toggle('text-rose-700', active);
+    btn.classList.toggle('bg-rose-50/50', active);
+    btn.classList.toggle('border-transparent', !active);
+    btn.classList.toggle('text-stone-500', !active);
+  });
+  document.querySelectorAll('[data-detail-tab-panel]').forEach(panel => {
+    panel.classList.toggle('hidden', panel.getAttribute('data-detail-tab-panel') !== tabKey);
+  });
+}
+
+function updateMobileStickyBar(price, isOut) {
+  const bar = document.getElementById('mobileProductStickyBar');
+  if (!bar) return;
+  bar.classList.remove('hidden');
+  const priceEl = document.getElementById('mobileStickyPrice');
+  if (priceEl) priceEl.textContent = formatCurrency(price);
+  const addBtn = document.getElementById('mobileStickyAddBtn');
+  const buyBtn = document.getElementById('mobileStickyBuyBtn');
+  if (addBtn) addBtn.disabled = Boolean(isOut);
+  if (buyBtn) buyBtn.disabled = Boolean(isOut);
+}
+
+function buildProductPromotionsHtml(product) {
+  const promos = Array.isArray(product?.active_promotions) ? product.active_promotions : [];
+  if (promos.length === 0) return '';
+  return `
+    <div class="mb-4 p-3.5 rounded-2xl bg-[#FAF6F0] border border-amber-200/80 space-y-2">
+      <div class="text-xs font-bold text-amber-900 uppercase tracking-wider">Ưu đãi đang áp dụng</div>
+      <div class="space-y-1.5">
+        ${promos.map(pr => {
+          const discLabel = pr.discount_type === 'percentage'
+            ? `Giảm ${Number(pr.discount_value)}%`
+            : `Giảm ${formatCurrency(pr.discount_value)}`;
+          const minOrder = Number(pr.min_order_value || 0) > 0 ? ` • Đơn từ ${formatCurrency(pr.min_order_value)}` : '';
+          const expStr = pr.end_at ? ` • HSD: ${escapeHtml(String(pr.end_at).slice(0, 10))}` : '';
+          return `
+            <div class="flex items-center justify-between gap-2 bg-white px-3 py-2 rounded-xl border border-amber-100 text-xs">
+              <div class="min-w-0">
+                <div class="font-bold text-stone-800 truncate">${escapeHtml(pr.title)} <span class="text-rose-600">(${discLabel})</span></div>
+                <div class="text-[10px] text-stone-500">Mã: <strong class="font-mono text-stone-800">${escapeHtml(pr.code)}</strong>${minOrder}${expStr}</div>
+              </div>
+              <button type="button" onclick="copyPromoVoucherCode('${escapeHtml(pr.code)}')"
+                class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold text-[11px] shrink-0 transition">
+                Sao chép
+              </button>
+            </div>`;
+        }).join('')}
+      </div>
+    </div>
+  `;
+}
+
 function addDetailProductToCart(buyNow = false) {
+  if (_detailActionBusy) return;
   const product = AppState.activeDetailProduct;
   if (!product) return;
+
+  _detailActionBusy = true;
+  setTimeout(() => { _detailActionBusy = false; }, 500);
 
   const ribbonInput = document.getElementById('detailCardMsgInput');
   const packNoteInput = document.getElementById('detailPackNoteInput');
@@ -782,23 +1064,30 @@ function addDetailProductToCart(buyNow = false) {
   }
 }
 
-function renderProductDetailBody(product) {
-  const content = document.getElementById('productDetailContent');
+function renderProductDetailBody(product, targetContainerId = 'productDetailContent', options = {}) {
+  const content = document.getElementById(targetContainerId);
   if (!content || !product) return;
 
+  const isDedicated = Boolean(options && options.isDedicatedPage);
   const activeVar = AppState.activeDetailVariant || getDefaultVariantForProduct(product);
   AppState.activeDetailVariant = activeVar;
 
   const gallery = buildProductGalleryImages(product);
-  const mainPhoto = gallery[0]?.path || product.image || product.thumbnail;
+  _detailGalleryList = gallery;
+  _detailGalleryIndex = 0;
+
+  const mainPhoto = gallery[0]?.path || product.image || product.thumbnail || 'img/placeholder.jpg';
   const tags = Array.isArray(product.tags) ? product.tags : [];
   const effPrice = activeVar ? Number(activeVar.price) : Number(product.price);
   const effOrig = activeVar
     ? (Number(activeVar.original_price || 0) > effPrice ? Number(activeVar.original_price) : 0)
     : (Number(product.originalPrice || product.price) > effPrice ? Number(product.originalPrice) : 0);
+  const discountPct = effOrig > effPrice ? Math.round((1 - (effPrice / effOrig)) * 100) : 0;
   const effSku = activeVar ? (activeVar.sku || product.sku || product.id) : (product.sku || product.id);
   const availStock = getEffectiveProductStock(product, activeVar);
   const isOut = availStock <= 0;
+  const soldCount = Number(product.sold_count || 0);
+  const wishlisted = isProductWishlisted(product.id);
 
   const typeCode = product.product_type_code || '';
   const customPlaceholder = (typeCode === 'stand' || typeCode === 'wreath')
@@ -807,65 +1096,67 @@ function renderProductDetailBody(product) {
       ? 'Ví dụ: Chúc mừng ngày đặc biệt tràn ngập yêu thương...'
       : 'Ví dụ: Chúc bạn luôn vui vẻ và hạnh phúc...';
 
-  const opBlocks = [];
-  if (product.meaning) opBlocks.push({ icon: 'ph-chat-centered-text text-rose-500', title: 'Ý nghĩa thiết kế', body: product.meaning });
-  if (product.care_guide) opBlocks.push({ icon: 'ph-drop text-amber-600', title: 'Hướng dẫn bảo quản', body: product.care_guide });
-  if (product.prep_time) opBlocks.push({ icon: 'ph-clock text-sky-600', title: 'Thời gian chuẩn bị', body: product.prep_time });
-  if (product.delivery_conditions) opBlocks.push({ icon: 'ph-truck text-emerald-600', title: 'Điều kiện giao hàng', body: product.delivery_conditions });
-  if (product.replacement_policy) opBlocks.push({ icon: 'ph-shield-check text-purple-600', title: 'Cam kết đổi hoa / hỗ trợ', body: product.replacement_policy });
-
   const related = Array.isArray(product.related_products) ? product.related_products : [];
+  const specsHtml = buildProductDynamicSpecsHtml(product, false);
 
   content.innerHTML = `
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
-      <!-- Cột trái: Thư viện ảnh & Vận hành -->
-      <div class="lg:col-span-5 space-y-4">
-        <div class="rounded-2xl overflow-hidden aspect-square bg-stone-100 shadow-md relative border border-stone-200/70 group">
+      <!-- Cột trái: Thư viện ảnh, Prev/Next, Swipe & Lightbox -->
+      <div class="lg:col-span-5 space-y-3.5">
+        <div id="detailMainImgWrap" class="rounded-2xl overflow-hidden aspect-square bg-stone-100 shadow-sm relative border border-stone-200/70 group">
           <img id="detailMainImg" src="${escapeHtml(mainPhoto)}" alt="${escapeHtml(product.name)}"
                onerror="bloomoraHandleImgError(this, '${escapeHtml(product.name)}')"
-               onclick="openProductImageLightbox(this.src, '${escapeHtml(product.name)}')"
-               class="w-full h-full object-cover cursor-zoom-in" />
-          <button type="button" onclick="openProductImageLightbox(document.getElementById('detailMainImg')?.src || '${escapeHtml(mainPhoto)}', '${escapeHtml(product.name)}')"
-                  class="absolute bottom-3 right-3 w-10 h-10 rounded-full bg-white/90 hover:bg-white text-stone-700 shadow flex items-center justify-center opacity-0 group-hover:opacity-100 transition" title="Phóng to ảnh">
+               onclick="openDetailLightboxAtCurrent()"
+               class="w-full h-full object-cover cursor-zoom-in transition duration-300" />
+
+          ${gallery.length > 1 ? `
+            <button type="button" onclick="event.stopPropagation(); switchDetailGalleryTo(_detailGalleryIndex - 1)"
+              aria-label="Ảnh trước"
+              class="absolute left-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-white/90 hover:bg-white text-stone-800 shadow flex items-center justify-center transition">
+              <i class="ph ph-caret-left text-lg"></i>
+            </button>
+            <button type="button" onclick="event.stopPropagation(); switchDetailGalleryTo(_detailGalleryIndex + 1)"
+              aria-label="Ảnh tiếp theo"
+              class="absolute right-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-white/90 hover:bg-white text-stone-800 shadow flex items-center justify-center transition">
+              <i class="ph ph-caret-right text-lg"></i>
+            </button>
+            <span id="detailGalleryCounter" class="absolute bottom-3 left-3 px-2.5 py-1 rounded-full bg-black/55 text-white text-[11px] font-mono">
+              1 / ${gallery.length}
+            </span>
+          ` : ''}
+
+          <button type="button" onclick="openDetailLightboxAtCurrent()"
+                  aria-label="Phóng to ảnh"
+                  class="absolute bottom-3 right-3 w-9 h-9 rounded-full bg-white/90 hover:bg-white text-stone-700 shadow flex items-center justify-center transition" title="Phóng to ảnh">
             <i class="ph ph-magnifying-glass-plus text-lg"></i>
           </button>
-          <div class="absolute top-4 left-4 flex flex-col gap-1.5">
+
+          <div class="absolute top-3.5 left-3.5 flex flex-col gap-1.5">
             ${product.product_type_name ? `
-              <span class="text-xs font-bold px-3 py-1 rounded-full bg-white/95 text-stone-800 shadow border border-stone-200 w-fit">
-                <i class="ph ${escapeHtml(product.product_type_icon || 'ph-flower-lotus')} text-rose-600 mr-1"></i>${escapeHtml(product.product_type_name)}
+              <span class="text-xs font-bold px-3 py-1 rounded-full bg-white/95 text-stone-800 shadow-xs border border-stone-200 w-fit">
+                ${escapeHtml(product.product_type_name)}
               </span>
             ` : ''}
-            ${tags.map(t => `<span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-rose-600 text-white shadow w-fit">${escapeHtml(t)}</span>`).join('')}
+            ${discountPct > 0 ? `
+              <span class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-rose-600 text-white shadow-xs w-fit">-${discountPct}%</span>
+            ` : ''}
+            ${tags.slice(0, 2).map(t => `<span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-stone-900/85 text-white shadow-xs w-fit">${escapeHtml(t)}</span>`).join('')}
           </div>
         </div>
 
         ${gallery.length > 1 ? `
           <div id="detailGalleryThumbs" class="flex items-center gap-2 overflow-x-auto pb-1">
             ${gallery.map((g, idx) => `
-              <button type="button" onclick="switchModalGalleryImage('detail', '${escapeHtml(g.path)}', this)"
+              <button type="button" onclick="switchDetailGalleryTo(${idx})"
                 class="w-16 h-20 rounded-xl overflow-hidden border shrink-0 transition ${idx === 0 ? 'ring-2 ring-rose-500 border-rose-500' : 'border-stone-200 opacity-75 hover:opacity-100'}">
-                <img src="${escapeHtml(g.path)}" alt="${escapeHtml(g.alt)}" class="w-full h-full object-cover" />
+                <img src="${escapeHtml(g.thumb || g.path)}" alt="${escapeHtml(g.alt)}" loading="lazy" class="w-full h-full object-cover" />
               </button>
-            `).join('')}
-          </div>
-        ` : ''}
-
-        ${opBlocks.length > 0 ? `
-          <div class="space-y-2 pt-2">
-            ${opBlocks.map(b => `
-              <div class="p-3 rounded-xl bg-stone-50 border border-stone-200/60 text-xs">
-                <div class="font-bold text-stone-800 mb-0.5 flex items-center gap-1.5">
-                  <i class="ph ${b.icon} text-base"></i>
-                  <span>${escapeHtml(b.title)}</span>
-                </div>
-                <p class="text-stone-600 leading-relaxed">${escapeHtml(b.body)}</p>
-              </div>
             `).join('')}
           </div>
         ` : ''}
       </div>
 
-      <!-- Cột phải: Giá, Biến thể, Thông số động, Tùy chỉnh & Đặt mua -->
+      <!-- Cột phải: Thông tin sản phẩm, Giá, Khuyến mãi, Biến thể & Hành động -->
       <div class="lg:col-span-7 flex flex-col justify-between space-y-5">
         <div>
           <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-stone-500 mb-2">
@@ -873,14 +1164,19 @@ function renderProductDetailBody(product) {
             <span>SKU: <strong id="detailSkuDisplay" class="font-mono text-stone-800">${escapeHtml(effSku)}</strong></span>
           </div>
 
-          <h2 class="text-2xl sm:text-3xl font-bold text-stone-900 font-serif-title mb-2">${escapeHtml(product.name)}</h2>
+          <h1 class="text-2xl sm:text-3xl font-bold text-stone-900 font-serif-title mb-2.5">${escapeHtml(product.name)}</h1>
 
           <div class="flex flex-wrap items-center gap-3 mb-4 text-xs">
-            <span class="flex items-center text-amber-500 font-semibold">
-              <span class="flex text-amber-400 mr-1.5 text-sm">${renderStarsHTML(product.rating || 5.0)}</span>
-              <strong class="text-stone-900 text-sm mr-1">${product.rating ? Number(product.rating).toFixed(1) : '5.0'}</strong>
-              <span class="text-stone-400">(${product.reviewsCount || product.reviews_count || 1} đánh giá)</span>
-            </span>
+            ${Number(product.reviewsCount || 0) > 0 ? `
+              <button type="button" onclick="scrollToReviews()" class="flex items-center text-amber-500 font-semibold hover:underline">
+                <span class="flex text-amber-400 mr-1.5 text-sm">${renderStarsHTML(product.rating)}</span>
+                <strong class="text-stone-900 text-sm mr-1">${Number(product.rating).toFixed(1)}</strong>
+                <span class="text-stone-500">(${Number(product.reviewsCount)} đánh giá)</span>
+              </button>
+            ` : `
+              <span class="text-stone-400 font-medium">Chưa có đánh giá</span>
+            `}
+            ${soldCount > 0 ? `<span class="text-stone-500">• Đã bán <strong class="text-stone-800">${soldCount}</strong></span>` : ''}
             <span id="detailStockDisplay">
               ${isOut
                 ? '<span class="text-rose-700 bg-rose-50 px-2.5 py-0.5 rounded-full text-[11px] font-bold">Tạm hết hàng</span>'
@@ -888,17 +1184,20 @@ function renderProductDetailBody(product) {
             </span>
           </div>
 
-          <div class="flex items-center flex-wrap gap-3 mb-4 p-3.5 rounded-2xl bg-rose-50/60 border border-rose-100">
+          <div class="flex items-center flex-wrap gap-3 mb-4 p-4 rounded-2xl bg-rose-50/50 border border-rose-100">
             <span id="detailPriceDisplay" class="text-3xl font-extrabold text-rose-600 font-serif-title">${formatCurrency(effPrice)}</span>
             <span id="detailOrigPriceDisplay" class="text-sm text-stone-400 line-through ${effOrig > effPrice ? '' : 'hidden'}">${effOrig > effPrice ? formatCurrency(effOrig) : ''}</span>
             <span id="detailDiscountBadge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-rose-600 text-white ${effOrig > effPrice ? '' : 'hidden'}">
-              ${effOrig > effPrice ? `Tiết kiệm ${formatCurrency(effOrig - effPrice)}` : ''}
+              ${effOrig > effPrice ? `Giảm ${discountPct}% • Tiết kiệm ${formatCurrency(effOrig - effPrice)}` : ''}
             </span>
           </div>
 
           ${product.short_description ? `
             <p class="text-stone-700 text-sm leading-relaxed mb-4">${escapeHtml(product.short_description)}</p>
           ` : ''}
+
+          <!-- Khuyến mãi & Voucher đang áp dụng -->
+          ${buildProductPromotionsHtml(product)}
 
           <!-- Chọn Biến thể -->
           <div id="detailVariantsWrap">
@@ -910,19 +1209,8 @@ function renderProductDetailBody(product) {
             ${buildComboItemsHtml(product)}
           </div>
 
-          <!-- Thông số kỹ thuật theo Loại SP -->
-          <div class="mb-2">
-            <h4 class="text-xs font-bold uppercase tracking-wider text-stone-700 mb-2 flex items-center gap-1.5">
-              <i class="ph ph-info text-rose-600 text-sm"></i>
-              <span>Thông số &amp; Thuộc tính thiết kế</span>
-            </h4>
-            <div id="detailDynamicSpecsWrap">
-              ${buildProductDynamicSpecsHtml(product, false)}
-            </div>
-          </div>
-
           <!-- Tùy chỉnh lời chúc & ghi chú -->
-          <div class="bg-stone-50 p-4 rounded-2xl border border-stone-200 space-y-2.5 mb-4">
+          <div class="bg-stone-50 p-4 rounded-2xl border border-stone-200/80 space-y-2.5 mb-4">
             <span class="text-xs font-bold text-stone-800 block">Tùy chỉnh lời chúc / băng rôn / đóng gói</span>
             <input type="text" id="detailCardMsgInput" placeholder="${escapeHtml(customPlaceholder)}"
               class="w-full text-xs px-3 py-2.5 bg-white border border-stone-300 rounded-xl focus:ring-2 focus:ring-rose-500 focus:outline-none" />
@@ -947,57 +1235,172 @@ function renderProductDetailBody(product) {
           </div>
         </div>
 
-        <!-- Nút Thêm Vào Giỏ / Mua Ngay -->
-        <div class="pt-4 border-t border-stone-200 flex flex-wrap items-center gap-3">
-          <div class="flex items-center border border-stone-300 rounded-xl overflow-hidden bg-white">
-            <button type="button" onclick="decrementDetailQty()" class="px-3.5 py-2.5 text-stone-600 hover:bg-stone-100"><i class="ph ph-minus"></i></button>
-            <input id="detailQtyDisplay" type="number" min="1" inputmode="numeric" value="1"
-              onfocus="this.select()"
-              onkeydown="if(['e','E','+','-','.'].includes(event.key))event.preventDefault();"
-              oninput="setDetailQty(this.value, true)" onchange="setDetailQty(this.value, false)"
-              class="w-14 text-center py-2.5 font-bold text-sm text-stone-900 border-x border-stone-200 focus:bg-rose-50/40 focus:outline-none [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none" />
-            <button type="button" onclick="incrementDetailQty()" class="px-3.5 py-2.5 text-stone-600 hover:bg-stone-100"><i class="ph ph-plus"></i></button>
+        <!-- Số lượng, Mua ngay, Thêm giỏ, Yêu thích, Chia sẻ & Tư vấn AI -->
+        <div class="pt-4 border-t border-stone-200 space-y-3">
+          <div class="flex flex-wrap items-center gap-3">
+            <div class="flex items-center border border-stone-300 rounded-xl overflow-hidden bg-white">
+              <button type="button" aria-label="Giảm số lượng" onclick="decrementDetailQty()" class="px-3.5 py-2.5 text-stone-600 hover:bg-stone-100"><i class="ph ph-minus"></i></button>
+              <input id="detailQtyDisplay" type="number" min="1" inputmode="numeric" value="1"
+                onfocus="this.select()"
+                onkeydown="if(['e','E','+','-','.'].includes(event.key))event.preventDefault();"
+                oninput="setDetailQty(this.value, true)" onchange="setDetailQty(this.value, false)"
+                class="w-14 text-center py-2.5 font-bold text-sm text-stone-900 border-x border-stone-200 focus:bg-rose-50/40 focus:outline-none [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none" />
+              <button type="button" aria-label="Tăng số lượng" onclick="incrementDetailQty()" class="px-3.5 py-2.5 text-stone-600 hover:bg-stone-100"><i class="ph ph-plus"></i></button>
+            </div>
+
+            <button id="detailAddToCartBtn" type="button" onclick="addDetailProductToCart(false)" ${isOut ? 'disabled' : ''}
+              class="flex-1 py-3 px-4 bg-rose-50 text-rose-700 hover:bg-rose-100 disabled:bg-stone-100 disabled:text-stone-400 rounded-xl font-bold text-sm transition flex items-center justify-center">
+              <span>${isOut ? 'Tạm hết hàng' : 'Thêm Vào Giỏ Hàng'}</span>
+            </button>
+
+            <button id="detailBuyNowBtn" type="button" onclick="addDetailProductToCart(true)" ${isOut ? 'disabled' : ''}
+              class="flex-1 py-3 px-5 bg-rose-600 hover:bg-rose-700 disabled:bg-stone-300 text-white rounded-xl font-bold text-sm shadow-lg shadow-rose-600/25 transition flex items-center justify-center">
+              <span>Mua Ngay</span>
+            </button>
           </div>
 
-          <button id="detailAddToCartBtn" type="button" onclick="addDetailProductToCart(false)" ${isOut ? 'disabled' : ''}
-            class="flex-1 py-3 px-4 bg-rose-50 text-rose-600 hover:bg-rose-100 disabled:bg-stone-100 disabled:text-stone-400 rounded-xl font-bold text-sm transition flex items-center justify-center gap-2">
-            <i class="ph ph-shopping-bag-open text-lg"></i>
-            <span>${isOut ? 'Tạm hết hàng' : 'Thêm Vào Giỏ Hàng'}</span>
-          </button>
+          <div class="flex flex-wrap items-center gap-2 text-xs">
+            <button type="button" data-wishlist-btn="${product.id}" onclick="toggleProductWishlist(${product.id})"
+              class="px-3.5 py-2 rounded-xl border font-semibold transition inline-flex items-center gap-1.5 ${wishlisted ? 'bg-rose-50 border-rose-300 text-rose-600' : 'bg-white border-stone-200 text-stone-600 hover:border-rose-300'}">
+              <i class="${wishlisted ? 'ph-fill ph-heart text-base text-rose-600' : 'ph ph-heart text-base'}"></i>
+              <span>${wishlisted ? 'Đã yêu thích' : 'Yêu thích'}</span>
+            </button>
 
-          <button id="detailBuyNowBtn" type="button" onclick="addDetailProductToCart(true)" ${isOut ? 'disabled' : ''}
-            class="flex-1 py-3 px-5 bg-rose-600 hover:bg-rose-700 disabled:bg-stone-300 text-white rounded-xl font-bold text-sm shadow-lg shadow-rose-600/25 transition flex items-center justify-center gap-2">
-            <i class="ph ph-lightning text-lg"></i>
-            <span>Mua Ngay</span>
-          </button>
+            <button type="button" onclick="shareProductDetail(${product.id})"
+              class="px-3.5 py-2 rounded-xl border border-stone-200 bg-white hover:border-stone-300 text-stone-600 font-semibold transition inline-flex items-center gap-1.5">
+              <i class="ph ph-share-network text-base"></i>
+              <span>Chia sẻ</span>
+            </button>
+
+            <button type="button" onclick="if(typeof openBloomoraChatWithProduct==='function'){openBloomoraChatWithProduct(AppState.activeDetailProduct);}else{document.getElementById('bloomora-chat-btn')?.click();}"
+              class="px-3.5 py-2 rounded-xl border border-amber-200 bg-[#FAF6F0] hover:bg-amber-50 text-amber-900 font-semibold transition inline-flex items-center gap-1.5 ml-auto">
+              <i class="ph ph-chat-circle-text text-base text-rose-600"></i>
+              <span>Tư vấn AI về mẫu hoa này</span>
+            </button>
+          </div>
         </div>
+      </div>
+    </div>
+
+    <!-- KHU VỰC THÔNG TIN CHI TIẾT 5 TAB -->
+    <div class="mt-8 pt-6 border-t border-stone-200">
+      <div class="flex items-center gap-1 overflow-x-auto border-b border-stone-200 pb-px mb-5 text-xs">
+        <button type="button" data-detail-tab-btn="desc" onclick="switchProductDetailTab('desc')"
+          class="px-4 py-2.5 font-bold border-b-2 border-rose-600 text-rose-700 bg-rose-50/50 rounded-t-xl whitespace-nowrap transition">
+          Mô tả sản phẩm
+        </button>
+        <button type="button" data-detail-tab-btn="specs" onclick="switchProductDetailTab('specs')"
+          class="px-4 py-2.5 font-bold border-b-2 border-transparent text-stone-500 hover:text-stone-800 rounded-t-xl whitespace-nowrap transition">
+          Thông số &amp; Đặc điểm
+        </button>
+        <button type="button" data-detail-tab-btn="care" onclick="switchProductDetailTab('care')"
+          class="px-4 py-2.5 font-bold border-b-2 border-transparent text-stone-500 hover:text-stone-800 rounded-t-xl whitespace-nowrap transition">
+          Hướng dẫn bảo quản
+        </button>
+        <button type="button" data-detail-tab-btn="delivery" onclick="switchProductDetailTab('delivery')"
+          class="px-4 py-2.5 font-bold border-b-2 border-transparent text-stone-500 hover:text-stone-800 rounded-t-xl whitespace-nowrap transition">
+          Chính sách giao hàng
+        </button>
+        <button type="button" data-detail-tab-btn="return" onclick="switchProductDetailTab('return')"
+          class="px-4 py-2.5 font-bold border-b-2 border-transparent text-stone-500 hover:text-stone-800 rounded-t-xl whitespace-nowrap transition">
+          Đổi trả &amp; Hỗ trợ
+        </button>
+      </div>
+
+      <div data-detail-tab-panel="desc" class="space-y-3 text-sm text-stone-700 leading-relaxed">
+        ${product.short_description ? `<p class="whitespace-pre-line">${escapeHtml(product.short_description)}</p>` : ''}
+        ${product.meaning ? `
+          <div class="p-4 rounded-2xl bg-[#FAF6F0] border border-stone-200/70">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-rose-700 mb-1">Ý nghĩa thiết kế</h4>
+            <p class="text-sm text-stone-700 whitespace-pre-line">${escapeHtml(product.meaning)}</p>
+          </div>
+        ` : ''}
+        ${(!product.short_description && !product.meaning) ? `<p class="text-xs text-stone-400 italic">Mô tả chi tiết cho sản phẩm này đang được Bloomora cập nhật.</p>` : ''}
+      </div>
+
+      <div data-detail-tab-panel="specs" class="hidden">
+        ${specsHtml || '<p class="text-xs text-stone-400 italic">Thông số chi tiết cho sản phẩm này đang được cập nhật.</p>'}
+      </div>
+
+      <div data-detail-tab-panel="care" class="hidden text-sm text-stone-700 leading-relaxed">
+        ${product.care_guide
+          ? `<div class="p-4 rounded-2xl bg-stone-50 border border-stone-200/70 whitespace-pre-line">${escapeHtml(product.care_guide)}</div>`
+          : '<p class="text-xs text-stone-400 italic">Hướng dẫn bảo quản chi tiết cho mẫu hoa này đang được cập nhật. Bạn có thể hỏi Trợ lý AI hoặc liên hệ Bloomora để được tư vấn trực tiếp.</p>'}
+      </div>
+
+      <div data-detail-tab-panel="delivery" class="hidden space-y-3 text-sm text-stone-700 leading-relaxed">
+        ${product.prep_time ? `<div class="p-3.5 rounded-xl bg-stone-50 border border-stone-200/70"><strong class="text-stone-900">Thời gian chuẩn bị:</strong> ${escapeHtml(product.prep_time)}</div>` : ''}
+        ${product.delivery_conditions
+          ? `<div class="p-3.5 rounded-xl bg-stone-50 border border-stone-200/70 whitespace-pre-line">${escapeHtml(product.delivery_conditions)}</div>`
+          : (!product.prep_time ? '<p class="text-xs text-stone-400 italic">Thông tin giao hàng chi tiết của mẫu hoa này đang được cập nhật.</p>' : '')}
+      </div>
+
+      <div data-detail-tab-panel="return" class="hidden text-sm text-stone-700 leading-relaxed">
+        ${product.replacement_policy
+          ? `<div class="p-4 rounded-2xl bg-stone-50 border border-stone-200/70 whitespace-pre-line">${escapeHtml(product.replacement_policy)}</div>`
+          : '<p class="text-xs text-stone-400 italic">Chính sách đổi trả & hỗ trợ riêng cho sản phẩm này đang được cập nhật.</p>'}
       </div>
     </div>
 
     ${related.length > 0 ? `
       <div class="mt-8 pt-6 border-t border-stone-200">
         <div class="flex items-center justify-between mb-4">
-          <h4 class="font-serif-title text-lg font-bold text-stone-900">Mẫu Hoa Tương Tự Bạn Có Thể Thích</h4>
+          <h3 class="font-serif-title text-lg font-bold text-stone-900">Sản Phẩm Liên Quan &amp; Gợi Ý</h3>
         </div>
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
-          ${related.map(rp => `
-            <div onclick="openProductDetailModal('${escapeHtml(rp.slug || rp.id)}')"
-              class="cursor-pointer group bg-white rounded-2xl border border-stone-200/80 overflow-hidden hover:border-rose-300 hover:shadow-md transition">
-              <div class="aspect-square bg-stone-100 overflow-hidden">
-                <img src="${escapeHtml(rp.thumbnail_small || rp.image || rp.thumbnail)}" alt="${escapeHtml(rp.name)}"
-                     onerror="bloomoraHandleImgError(this, '${escapeHtml(rp.name)}')"
-                     class="w-full h-full object-cover group-hover:scale-105 transition duration-300" loading="lazy" />
+          ${related.map(rp => {
+            const rpHref = `product.php?slug=${encodeURIComponent(rp.slug || rp.id)}`;
+            const rpClick = isDedicated ? `window.location.href='${rpHref}'` : `openProductDetailModal('${escapeHtml(rp.slug || rp.id)}')`;
+            const rpPrice = Number(rp.price_min ?? rp.price);
+            const rpOrig = Number(rp.originalPrice || rp.price);
+            const rpHasVars = Array.isArray(rp.variants) && rp.variants.length > 0;
+            return `
+              <div class="group bg-white rounded-2xl border border-stone-200/80 overflow-hidden hover:border-rose-300 hover:shadow-md transition flex flex-col justify-between">
+                <div onclick="${rpClick}" class="cursor-pointer">
+                  <div class="aspect-square bg-stone-100 overflow-hidden relative">
+                    <img src="${escapeHtml(rp.thumbnail_small || rp.image || rp.thumbnail)}" alt="${escapeHtml(rp.name)}"
+                         onerror="bloomoraHandleImgError(this, '${escapeHtml(rp.name)}')"
+                         class="w-full h-full object-cover group-hover:scale-105 transition duration-300" loading="lazy" />
+                  </div>
+                  <div class="p-3 pb-2">
+                    <div class="text-[10px] text-stone-400 font-semibold mb-0.5 truncate">${escapeHtml(rp.product_type_name || rp.categoryName || '')}</div>
+                    <div class="text-xs font-bold text-stone-900 line-clamp-2 group-hover:text-rose-600 transition mb-1">${escapeHtml(rp.name)}</div>
+                    <div class="flex items-center gap-1.5 flex-wrap">
+                      <span class="text-xs font-extrabold text-rose-600">${formatCurrency(rpPrice)}</span>
+                      ${rpOrig > rpPrice ? `<span class="text-[10px] text-stone-400 line-through">${formatCurrency(rpOrig)}</span>` : ''}
+                    </div>
+                    ${Number(rp.reviewsCount || 0) > 0 ? `<div class="text-[10px] text-amber-600 mt-1 font-semibold">★ ${Number(rp.rating).toFixed(1)} (${Number(rp.reviewsCount)})</div>` : ''}
+                  </div>
+                </div>
+                <div class="px-3 pb-3 pt-1">
+                  <button type="button" onclick="${rpHasVars ? rpClick : `addToCart(${rp.id}, 1)`}"
+                    class="w-full py-1.5 rounded-xl bg-stone-50 hover:bg-rose-50 text-stone-700 hover:text-rose-700 border border-stone-200 hover:border-rose-200 text-[11px] font-bold transition">
+                    ${rpHasVars ? 'Chọn phiên bản' : 'Thêm giỏ'}
+                  </button>
+                </div>
               </div>
-              <div class="p-3">
-                <div class="text-[10px] text-stone-400 font-semibold mb-0.5">${escapeHtml(rp.product_type_name || rp.categoryName || '')}</div>
-                <div class="text-xs font-bold text-stone-900 line-clamp-2 group-hover:text-rose-600 transition mb-1">${escapeHtml(rp.name)}</div>
-                <div class="text-xs font-extrabold text-rose-600">${formatCurrency(rp.price_min ?? rp.price)}</div>
-              </div>
-            </div>
-          `).join('')}
+            `;
+          }).join('')}
         </div>
       </div>
     ` : ''}
   `;
+
+  // Gắn sự kiện vuốt (touch swipe) trên ảnh chính cho Mobile
+  const imgWrap = document.getElementById('detailMainImgWrap');
+  if (imgWrap && gallery.length > 1) {
+    let startX = null;
+    imgWrap.addEventListener('touchstart', (ev) => { startX = ev.touches?.[0]?.clientX ?? null; }, { passive: true });
+    imgWrap.addEventListener('touchend', (ev) => {
+      if (startX === null) return;
+      const dx = (ev.changedTouches?.[0]?.clientX ?? startX) - startX;
+      startX = null;
+      if (Math.abs(dx) > 40) switchDetailGalleryTo(_detailGalleryIndex + (dx < 0 ? 1 : -1));
+    }, { passive: true });
+  }
+
+  if (isDedicated) {
+    updateMobileStickyBar(effPrice, isOut);
+  }
 }
 

@@ -1,0 +1,25 @@
+-- Migration: Tạo bảng lưu lịch sử liên hệ khách hàng Bloomora (Contact Us)
+CREATE TABLE IF NOT EXISTS contacts (
+  id INT(11) NOT NULL AUTO_INCREMENT,
+  customer_id INT(11) NULL,
+  full_name VARCHAR(120) NOT NULL,
+  email VARCHAR(160) NOT NULL,
+  phone VARCHAR(30) NULL,
+  subject VARCHAR(150) NOT NULL,
+  order_code VARCHAR(40) NULL,
+  message TEXT NOT NULL,
+  status ENUM('NEW','PROCESSING','REPLIED','CLOSED') NOT NULL DEFAULT 'NEW',
+  email_status ENUM('PENDING','SENT','FAILED','NOT_CONFIGURED') NOT NULL DEFAULT 'PENDING',
+  email_error VARCHAR(500) NULL,
+  admin_note TEXT NULL,
+  ip_address VARCHAR(45) NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  KEY idx_contacts_customer (customer_id),
+  KEY idx_contacts_status (status),
+  KEY idx_contacts_email (email),
+  KEY idx_contacts_order_code (order_code),
+  KEY idx_contacts_created (created_at),
+  CONSTRAINT fk_contacts_customer FOREIGN KEY (customer_id) REFERENCES users (id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

@@ -11,6 +11,7 @@
         <h3 class="font-bold text-stone-900 text-base">Giỏ Hàng Của Bạn</h3>
       </div>
       <button onclick="toggleCartDrawer(false)"
+        aria-label="Đóng giỏ hàng"
         class="w-8 h-8 rounded-full hover:bg-stone-100 flex items-center justify-center text-stone-500 text-lg">
         <i class="ph ph-x"></i>
       </button>
@@ -25,7 +26,7 @@
     <div class="p-4 bg-stone-50 border-t border-stone-200 space-y-3">
       <div id="cartPromoSuggestion" class="hidden bg-rose-50 border border-rose-200/80 rounded-xl px-3 py-2 text-[11px] text-rose-700 items-center justify-between gap-2">
         <div class="flex items-center gap-1.5 min-w-0">
-          <i class="ph ph-ticket-bold text-rose-600 text-sm shrink-0"></i>
+          <i class="ph ph-ticket text-rose-600 text-sm shrink-0"></i>
           <span id="cartPromoSuggestionText" class="truncate font-medium">Có ưu đãi đang áp dụng</span>
         </div>
         <button type="button" onclick="openCheckoutDrawer()" class="text-[11px] font-bold text-rose-700 underline shrink-0 hover:text-rose-900">Chọn mã</button>
@@ -54,9 +55,8 @@
       </div>
 
       <button onclick="openCheckoutDrawer()"
-        class="w-full py-3.5 bg-rose-600 hover:bg-rose-700 text-white rounded-xl font-bold text-sm shadow-lg shadow-rose-600/30 transition flex items-center justify-center space-x-2">
+        class="w-full py-3.5 bg-rose-600 hover:bg-rose-700 text-white rounded-xl font-bold text-sm shadow-lg shadow-rose-600/30 transition flex items-center justify-center">
         <span>Tiến Hành Đặt Hoa Ngay</span>
-        <i class="ph ph-arrow-right-bold"></i>
       </button>
     </div>
   </div>
@@ -66,7 +66,7 @@
     <div onclick="closeQuickView()" class="fixed inset-0 modal-backdrop"></div>
     <div
       class="relative bg-white rounded-3xl max-w-4xl w-full max-h-[92vh] overflow-y-auto shadow-2xl z-10 border border-stone-100">
-      <button onclick="closeQuickView()"
+      <button onclick="closeQuickView()" aria-label="Đóng cửa sổ"
         class="absolute top-4 right-4 z-20 w-10 h-10 rounded-full bg-stone-100 hover:bg-stone-200 text-stone-600 flex items-center justify-center text-xl transition">
         <i class="ph ph-x"></i>
       </button>
@@ -81,6 +81,7 @@
     <div onclick="closeProductDetailModal()" class="fixed inset-0 modal-backdrop"></div>
     <div class="relative bg-white rounded-3xl max-w-5xl w-full max-h-[94vh] overflow-y-auto shadow-2xl z-10 border border-stone-200">
       <button onclick="closeProductDetailModal()"
+        aria-label="Đóng chi tiết sản phẩm"
         class="sticky top-4 float-right mr-4 mt-4 z-20 w-10 h-10 rounded-full bg-stone-100 hover:bg-stone-200 text-stone-700 flex items-center justify-center text-xl transition shadow-sm">
         <i class="ph ph-x"></i>
       </button>
@@ -90,19 +91,32 @@
     </div>
   </div>
 
-  <!-- ================= MODAL LIGHTBOX XEM ẢNH ĐÁNH GIÁ THỰC TẾ ================= -->
+  <!-- ================= MODAL LIGHTBOX XEM ẢNH SẢN PHẨM / ĐÁNH GIÁ ================= -->
   <div id="reviewImageLightbox"
     class="fixed inset-0 z-[60] hidden flex items-center justify-center bg-black/85 backdrop-blur-sm p-4"
     onclick="closeReviewLightbox()">
     <button type="button" onclick="closeReviewLightbox()"
-      class="absolute top-4 right-4 text-white hover:text-rose-400 text-2xl p-2 transition">
-      <i class="ph ph-x-bold"></i>
+      aria-label="Đóng ảnh"
+      class="absolute top-4 right-4 text-white hover:text-rose-400 text-2xl p-2 transition z-20">
+      <i class="ph ph-x"></i>
+    </button>
+    <button type="button" id="lightboxPrevBtn" onclick="event.stopPropagation(); navigateLightbox(-1)"
+      aria-label="Ảnh trước"
+      class="hidden absolute left-3 sm:left-6 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-white/15 hover:bg-white/30 text-white flex items-center justify-center text-2xl transition z-20">
+      <i class="ph ph-caret-left"></i>
+    </button>
+    <button type="button" id="lightboxNextBtn" onclick="event.stopPropagation(); navigateLightbox(1)"
+      aria-label="Ảnh tiếp theo"
+      class="hidden absolute right-3 sm:right-6 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-white/15 hover:bg-white/30 text-white flex items-center justify-center text-2xl transition z-20">
+      <i class="ph ph-caret-right"></i>
     </button>
     <div class="relative max-w-3xl max-h-[90vh] flex flex-col items-center" onclick="event.stopPropagation()">
-      <img id="reviewLightboxImg" src="" alt="Ảnh hoa thực tế từ khách hàng"
-        class="max-w-full max-h-[82vh] rounded-2xl object-contain shadow-2xl border border-white/20" />
-      <span id="reviewLightboxCaption" class="mt-2 text-xs text-stone-300 font-medium text-center">Ảnh hoa thực tế chụp
-        bởi khách hàng đã mua</span>
+      <img id="reviewLightboxImg" src="" alt="Hình ảnh sản phẩm Bloomora"
+        class="max-w-full max-h-[80vh] rounded-2xl object-contain shadow-2xl border border-white/20 select-none" />
+      <div class="mt-2.5 flex items-center gap-3 text-xs text-stone-300 font-medium text-center">
+        <span id="reviewLightboxCaption">Hình ảnh sản phẩm Bloomora Florist</span>
+        <span id="reviewLightboxCounter" class="hidden px-2 py-0.5 rounded-full bg-white/15 text-white font-mono text-[11px]"></span>
+      </div>
     </div>
   </div>
 
@@ -127,8 +141,8 @@
         <!-- Nhóm 1: Người gửi -->
         <div class="bg-stone-50 p-4 rounded-2xl border border-stone-200 space-y-3">
           <div class="flex items-center justify-between">
-            <span class="text-xs font-bold uppercase tracking-wider text-stone-700 flex items-center">
-              <i class="ph ph-user text-rose-600 mr-1.5 text-base"></i> Thông tin người đặt hoa
+            <span class="text-xs font-bold uppercase tracking-wider text-stone-700">
+              Thông tin người đặt hoa
             </span>
             <label class="flex items-center space-x-1.5 text-xs text-rose-600 font-semibold cursor-pointer">
               <input type="checkbox" name="isAnonymous" class="rounded text-rose-600 focus:ring-rose-500">
@@ -152,8 +166,8 @@
 
         <!-- Nhóm 2: Người nhận hoa -->
         <div class="bg-stone-50 p-4 rounded-2xl border border-stone-200 space-y-3">
-          <span class="text-xs font-bold uppercase tracking-wider text-stone-700 flex items-center">
-            <i class="ph ph-map-pin text-rose-600 mr-1.5 text-base"></i> Thông tin người nhận hoa
+          <span class="text-xs font-bold uppercase tracking-wider text-stone-700 block">
+            Thông tin người nhận hoa
           </span>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -171,11 +185,29 @@
             </div>
           </div>
 
-          <div>
-            <label class="block text-[11px] font-medium text-stone-600 mb-1">Địa chỉ chi tiết (Số nhà, Tên đường, Tòa
-              nhà, Phường/Quận) <span class="text-rose-600">*</span></label>
-            <input type="text" name="address" required placeholder="Tầng 12 Tòa Bitexco, Q.1, TP. Hồ Chí Minh"
-              class="w-full text-xs px-3 py-2 bg-white border border-stone-300 rounded-xl focus:ring-2 focus:ring-rose-500 focus:outline-none" />
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div class="sm:col-span-2">
+              <label class="block text-[11px] font-medium text-stone-600 mb-1">Địa chỉ chi tiết (Số nhà, Tên đường, Phường/Xã) <span class="text-rose-600">*</span></label>
+              <input type="text" name="address" required placeholder="Số 15 Phan Chu Trinh, P. Thắng Lợi, TP. Buôn Ma Thuột"
+                class="w-full text-xs px-3 py-2 bg-white border border-stone-300 rounded-xl focus:ring-2 focus:ring-rose-500 focus:outline-none" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-medium text-stone-600 mb-1">Tỉnh / Thành phố nhận hoa</label>
+              <select name="city"
+                class="w-full text-xs px-3 py-2 bg-white border border-stone-300 rounded-xl focus:ring-2 focus:ring-rose-500 focus:outline-none">
+                <option value="Đắk Lắk" selected>Đắk Lắk</option>
+                <option value="TP. Hồ Chí Minh">TP. Hồ Chí Minh</option>
+                <option value="Hà Nội">Hà Nội</option>
+                <option value="Đà Nẵng">Đà Nẵng</option>
+                <option value="Lâm Đồng">Lâm Đồng</option>
+                <option value="Khánh Hòa">Khánh Hòa</option>
+                <option value="Cần Thơ">Cần Thơ</option>
+                <option value="Hải Phòng">Hải Phòng</option>
+                <option value="Bình Dương">Bình Dương</option>
+                <option value="Đồng Nai">Đồng Nai</option>
+                <option value="Tỉnh/Thành phố khác">Tỉnh/Thành phố khác</option>
+              </select>
+            </div>
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -188,7 +220,7 @@
               <label class="block text-[11px] font-medium text-stone-600 mb-1">Khung giờ giao hoa</label>
               <select name="deliveryTime"
                 class="w-full text-xs px-3 py-2 bg-white border border-stone-300 rounded-xl focus:ring-2 focus:ring-rose-500 focus:outline-none">
-                <option value="Hỏa tốc 60-90 phút">⚡ Hỏa tốc ngay trong 60-90 phút</option>
+                <option value="Hỏa tốc 60-90 phút">Hỏa tốc trong 60-90 phút</option>
                 <option value="Sáng (08:00 - 11:30)">Buổi sáng (08:00 - 11:30)</option>
                 <option value="Trưa (11:30 - 14:00)">Buổi trưa (11:30 - 14:00)</option>
                 <option value="Chiều (14:00 - 17:30)">Buổi chiều (14:00 - 17:30)</option>
@@ -201,8 +233,7 @@
         <!-- Nhóm 3: Lời chúc Băng rôn / Thiệp -->
         <div class="bg-stone-50 p-4 rounded-2xl border border-stone-200 space-y-2">
           <span class="text-xs font-bold uppercase tracking-wider text-stone-700 flex items-center justify-between">
-            <span class="flex items-center"><i class="ph ph-chats-circle text-rose-600 mr-1.5 text-base"></i> Lời chúc
-              in Băng rôn hoặc Viết Thiệp</span>
+            <span>Lời chúc in Băng rôn hoặc Viết Thiệp</span>
             <span class="text-[10px] text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded font-semibold">Miễn phí
               100%</span>
           </span>
@@ -261,9 +292,8 @@
         <!-- Khuyến mãi & Mã giảm giá -->
         <div class="bg-rose-50/60 border border-rose-200/80 rounded-2xl p-4 space-y-3">
           <div class="flex items-center justify-between">
-            <h4 class="text-xs font-bold text-rose-700 uppercase tracking-wider flex items-center gap-1.5">
-              <i class="ph ph-ticket-bold text-sm"></i>
-              <span>Khuyến Mãi &amp; Mã Giảm Giá</span>
+            <h4 class="text-xs font-bold text-rose-700 uppercase tracking-wider">
+              Khuyến Mãi &amp; Mã Giảm Giá
             </h4>
             <span id="activePromotionsCountBadge" class="hidden text-[11px] font-semibold bg-white text-rose-600 border border-rose-200 px-2 py-0.5 rounded-full"></span>
           </div>
@@ -319,9 +349,8 @@
             </div>
 
             <button type="submit"
-              class="py-3 px-8 bg-rose-600 hover:bg-rose-700 text-white rounded-xl font-bold text-sm shadow-lg shadow-rose-600/30 transition flex items-center space-x-2">
-              <i class="ph ph-check-circle-bold text-base"></i>
-              <span>Hoàn Tất Đặt Hoa</span>
+              class="py-3 px-8 bg-rose-600 hover:bg-rose-700 text-white rounded-xl font-bold text-sm shadow-lg shadow-rose-600/30 transition">
+              Hoàn Tất Đặt Hoa
             </button>
           </div>
         </div>

@@ -33,21 +33,86 @@ function bloomoraHandleImgError(imgEl, label = '') {
   imgEl.src = bloomoraImgFallbackDataUri(label || imgEl.alt || 'Bloomora');
 }
 
-function openProductImageLightbox(imgSrc, caption = '') {
+let _lightboxItems = [];
+let _lightboxIdx = 0;
+let _lightboxTouchX = null;
+
+function openProductImageLightbox(imgSrc, caption = '', galleryItems = null, startIndex = 0) {
   const lb = document.getElementById('reviewImageLightbox');
-  const lbImg = document.getElementById('reviewLightboxImg');
-  const lbCap = document.getElementById('reviewLightboxCaption');
-  if (!lb || !lbImg) return;
-  lbImg.src = imgSrc;
-  if (lbCap) lbCap.textContent = caption || 'Hình ảnh sản phẩm Bloomora Florist';
+  if (!lb) return;
+
+  if (Array.isArray(galleryItems) && galleryItems.length > 0) {
+    _lightboxItems = galleryItems.map(g => ({
+      src: g.path || g.src || g,
+      caption: g.alt || caption || 'Hình ảnh sản phẩm Bloomora Florist'
+    }));
+    _lightboxIdx = Math.max(0, Math.min(Number(startIndex) || 0, _lightboxItems.length - 1));
+  } else {
+    _lightboxItems = [{ src: imgSrc, caption: caption || 'Hình ảnh sản phẩm Bloomora Florist' }];
+    _lightboxIdx = 0;
+  }
+
+  renderLightboxCurrent();
   lb.classList.remove('hidden');
   updateFloatingActionsVisibility();
 }
+
+function renderLightboxCurrent() {
+  const lbImg = document.getElementById('reviewLightboxImg');
+  const lbCap = document.getElementById('reviewLightboxCaption');
+  const lbCounter = document.getElementById('reviewLightboxCounter');
+  const prevBtn = document.getElementById('lightboxPrevBtn');
+  const nextBtn = document.getElementById('lightboxNextBtn');
+  const item = _lightboxItems[_lightboxIdx];
+  if (!item || !lbImg) return;
+
+  lbImg.src = item.src;
+  if (lbCap) lbCap.textContent = item.caption || 'Hình ảnh sản phẩm Bloomora Florist';
+  const hasMulti = _lightboxItems.length > 1;
+  if (prevBtn) prevBtn.classList.toggle('hidden', !hasMulti);
+  if (nextBtn) nextBtn.classList.toggle('hidden', !hasMulti);
+  if (lbCounter) {
+    lbCounter.classList.toggle('hidden', !hasMulti);
+    if (hasMulti) lbCounter.textContent = `${_lightboxIdx + 1} / ${_lightboxItems.length}`;
+  }
+}
+
+function navigateLightbox(dir) {
+  if (_lightboxItems.length <= 1) return;
+  _lightboxIdx = (_lightboxIdx + dir + _lightboxItems.length) % _lightboxItems.length;
+  renderLightboxCurrent();
+}
+
+document.addEventListener('keydown', (e) => {
+  const lb = document.getElementById('reviewImageLightbox');
+  if (!lb || lb.classList.contains('hidden')) return;
+  if (e.key === 'ArrowLeft') navigateLightbox(-1);
+  else if (e.key === 'ArrowRight') navigateLightbox(1);
+  else if (e.key === 'Escape' && typeof closeReviewLightbox === 'function') closeReviewLightbox();
+});
+
+document.addEventListener('touchstart', (e) => {
+  const lb = document.getElementById('reviewImageLightbox');
+  if (!lb || lb.classList.contains('hidden')) return;
+  _lightboxTouchX = e.touches?.[0]?.clientX ?? null;
+}, { passive: true });
+
+document.addEventListener('touchend', (e) => {
+  const lb = document.getElementById('reviewImageLightbox');
+  if (!lb || lb.classList.contains('hidden') || _lightboxTouchX === null) return;
+  const endX = e.changedTouches?.[0]?.clientX ?? _lightboxTouchX;
+  const delta = endX - _lightboxTouchX;
+  _lightboxTouchX = null;
+  if (Math.abs(delta) > 45) {
+    navigateLightbox(delta < 0 ? 1 : -1);
+  }
+}, { passive: true });
 
 // Ứng dụng Quản lý State
 const AppState = {
   categories: typeof CATEGORIES !== 'undefined' ? [...CATEGORIES] : [],
   productTypes: [],
+  globalFilters: [],
   products: typeof FLOWER_PRODUCTS !== 'undefined' ? [...FLOWER_PRODUCTS] : [],
   filteredProducts: typeof FLOWER_PRODUCTS !== 'undefined' ? [...FLOWER_PRODUCTS] : [],
   category: 'all',
@@ -55,12 +120,17 @@ const AppState = {
   dynamicFilters: {},
   priceRange: 'all',
   color: 'all',
+  onSale: false,
+  inStockOnly: false,
+  showAllCategories: false,
+  showAllProducts: false,
   searchQuery: '',
   sortBy: 'popular',
   page: 1,
-  limit: 20,
+  limit: 8,
   pagination: null,
   cart: [],
+  wishlistIds: [],
   activeQuickViewProduct: null,
   activeQuickViewVariant: null,
   activeDetailProduct: null,
@@ -100,8 +170,10 @@ document.addEventListener('DOMContentLoaded', async () => {
   // Gọi API lấy Danh mục, Loại SP, Khuyến mãi & Sản phẩm từ Database MySQL
   await Promise.all([fetchCategories(), fetchProductTypes()]);
   fetchActivePromotions();
-  await fetchProducts(1);
-  renderReviews();
+  if (document.getElementById('productsGrid')) {
+    await fetchProducts(1);
+    renderReviews();
+  }
 
   const urlParams = new URLSearchParams(window.location.search);
   const urlSlug = urlParams.get('product');

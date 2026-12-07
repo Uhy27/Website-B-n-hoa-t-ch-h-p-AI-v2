@@ -102,7 +102,7 @@ CREATE TABLE IF NOT EXISTS `store_settings` (
 INSERT INTO `store_settings` (`key_name`, `key_value`, `description`) VALUES
 ('store_name', 'Bloomora Florist & Gifts', 'Tên thương hiệu cửa hàng'),
 ('store_hotline', '1900 6868 - 0988 123 456', 'Hotline chăm sóc khách hàng'),
-('store_address', '123 Đường Hoa Hồng, Phường Bến Nghé, Quận 1, TP. Hồ Chí Minh', 'Địa chỉ cửa hàng chính'),
+('store_address', 'TP. Buôn Ma Thuột, Đắk Lắk', 'Địa chỉ cửa hàng chính'),
 ('store_email', 'contact@bloomora.vn', 'Email hỗ trợ chính thức'),
 ('store_opening_hours', '07:30 - 21:30 (Thứ 2 - Chủ Nhật)', 'Khung giờ hoạt động tiếp nhận và giao hoa'),
 ('vietqr_bank_id', 'MB', 'Mã ngân hàng nhận tiền VietQR (MBBank, VCB, ACB, ...)'),

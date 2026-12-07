@@ -1,3 +1,8 @@
+<?php
+require_once __DIR__ . '/../../core/bootstrap.php';
+$__bloomoraFooterStore = bloomora_get_store_info();
+$__fEsc = static fn(string $v): string => htmlspecialchars($v, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+?>
   <!-- ================= FOOTER THUẦN VIỆT CHI TIẾT ================= -->
   <footer class="bg-stone-900 text-stone-300 pt-16 pb-12 border-t border-stone-800">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -9,19 +14,16 @@
             <div class="w-10 h-10 rounded-xl bg-rose-600 text-white flex items-center justify-center text-xl">
               <i class="ph ph-flower-lotus"></i>
             </div>
-            <span class="font-serif-title text-xl font-bold text-white tracking-wide">BLOOMORA FLORIST</span>
+            <span class="font-serif-title text-xl font-bold text-white tracking-wide"><?= $__fEsc($__bloomoraFooterStore['store_name']) ?></span>
           </div>
           <p class="text-xs text-stone-400 leading-relaxed max-w-sm">
-            Nền tảng thương mại điện tử hoa tươi cao cấp hàng đầu Việt Nam. Kết nối tình cảm, mang niềm vui và vượng khí
-            đến hàng triệu gia đình và doanh nghiệp trên 63 tỉnh thành.
+            Nền tảng thương mại điện tử hoa tươi cao cấp. Kết nối tình cảm, mang niềm vui và vượng khí
+            từ Đắk Lắk đến hàng triệu gia đình và doanh nghiệp trên toàn quốc.
           </p>
           <div class="text-xs text-stone-400 space-y-2">
-            <p><i class="ph ph-map-pin text-rose-500 mr-2"></i> <strong>Hà Nội:</strong> 128 Phố Huế, P. Hàng Bài, Q.
-              Hoàn Kiếm</p>
-            <p><i class="ph ph-map-pin text-rose-500 mr-2"></i> <strong>TP. HCM:</strong> 352 Nguyễn Đình Chiểu, Phường
-              4, Quận 3</p>
-            <p><i class="ph ph-map-pin text-rose-500 mr-2"></i> <strong>Đà Nẵng:</strong> 86 Nguyễn Văn Linh, P. Nam
-              Dương, Q. Hải Châu</p>
+            <p><i class="ph ph-map-pin text-stone-400 mr-2"></i> <strong>Cửa hàng chính:</strong> <?= $__fEsc($__bloomoraFooterStore['store_address']) ?></p>
+            <p><i class="ph ph-clock text-stone-400 mr-2"></i> <strong>Giờ mở cửa:</strong> <?= $__fEsc($__bloomoraFooterStore['store_opening_hours']) ?></p>
+            <p><i class="ph ph-envelope-simple text-stone-400 mr-2"></i> <strong>Email:</strong> <?= $__fEsc($__bloomoraFooterStore['store_email']) ?></p>
           </div>
         </div>
 
@@ -46,6 +48,7 @@
         <div class="space-y-3">
           <h4 class="text-sm font-bold text-white uppercase tracking-wider">Chính Sách & Hỗ Trợ</h4>
           <ul class="text-xs text-stone-400 space-y-2">
+            <li><a href="contact.php" class="hover:text-rose-400 transition font-semibold text-stone-200">Liên hệ &amp; Gửi góp ý</a></li>
             <li><a href="javascript:void(0)" onclick="openOrderTracking()" class="hover:text-rose-400 transition">Tra
                 cứu trạng thái đơn hoa</a></li>
             <li><a href="javascript:void(0)" class="hover:text-rose-400 transition">Chính sách giao hỏa tốc 60 phút</a>
@@ -85,12 +88,8 @@
 
       <div
         class="border-t border-stone-800 pt-8 flex flex-col sm:flex-row items-center justify-between text-xs text-stone-500 gap-4">
-        <p>© 2026 Mộc Lam Florist. Bản quyền đã được đăng ký. Cung cấp dịch vụ hoa tươi thuần Việt chất lượng cao.</p>
-        <p class="flex items-center space-x-1">
-          <span>Thiết kế & phát triển với</span>
-          <i class="ph ph-heart-fill text-rose-600"></i>
-          <span>dành riêng cho người Việt</span>
-        </p>
+        <p>© 2026 <?= $__fEsc($__bloomoraFooterStore['store_name']) ?>. Bản quyền đã được đăng ký. Cung cấp dịch vụ hoa tươi thuần Việt chất lượng cao.</p>
+        <p class="text-stone-400">Thiết kế &amp; phát triển dành riêng cho người Việt</p>
       </div>
     </div>
   </footer>
@@ -103,12 +102,13 @@
     <!-- Nút Chat AI Bloomora -->
     <div class="relative group flex items-center">
       <span class="pointer-events-none absolute right-full mr-3 whitespace-nowrap bg-stone-900/90 text-white text-xs font-semibold px-3 py-1.5 rounded-xl opacity-0 group-hover:opacity-100 transition-opacity duration-200 shadow-xl border border-white/10">
-        🌸 Trợ lý AI Bloomora 24/7
+        Trợ lý AI Bloomora 24/7
       </span>
       <button id="bloomora-chat-btn"
+        aria-label="Mở Trợ lý AI Bloomora"
         class="bloomora-chat-launcher w-12 h-12 rounded-full bg-gradient-to-r from-rose-600 to-rose-700 text-white shadow-xl hover:shadow-rose-600/40 flex items-center justify-center transition-all duration-300 hover:scale-110 border border-white/30"
         title="Trợ lý AI tư vấn hoa 24/7">
-        <span class="text-xl">🌸</span>
+        <i class="ph ph-chat-circle-dots text-xl"></i>
       </button>
     </div>
 
@@ -138,16 +138,16 @@
 
   </div>
 
-  <!-- Modular JavaScript Architecture (v3.1) -->
-  <script src="js/data.js?v=2.5"></script>
-  <script src="assets/js/core/state.js?v=3.1"></script>
-  <script src="assets/js/modules/catalog.js?v=3.1"></script>
-  <script src="assets/js/modules/product_detail.js?v=3.1"></script>
-  <script src="assets/js/modules/reviews.js?v=3.1"></script>
-  <script src="assets/js/modules/cart_checkout.js?v=3.1"></script>
-  <script src="assets/js/modules/auth_orders.js?v=3.1"></script>
-  <script src="assets/js/pages/home.js?v=3.1"></script>
-  <script src="js/chatbot.js?v=3.3"></script>
+  <!-- Modular JavaScript Architecture (v3.5) -->
+  <script src="js/data.js?v=3.8"></script>
+  <script src="assets/js/core/state.js?v=4.0"></script>
+  <script src="assets/js/modules/catalog.js?v=3.9"></script>
+  <script src="assets/js/modules/product_detail.js?v=4.0"></script>
+  <script src="assets/js/modules/reviews.js?v=3.8"></script>
+  <script src="assets/js/modules/cart_checkout.js?v=3.8"></script>
+  <script src="assets/js/modules/auth_orders.js?v=3.8"></script>
+  <script src="assets/js/pages/home.js?v=3.8"></script>
+  <script src="js/chatbot.js?v=4.0"></script>
 </body>
 
 </html>

@@ -69,7 +69,7 @@ class AIService
     /**
      * Xử lý một lượt tin nhắn khách hàng theo kiến trúc AI Agent đa lượt + Tool Calling.
      */
-    public function handleMessage(string $sessionId, string $message, ?int $userId = null): array
+    public function handleMessage(string $sessionId, string $message, ?int $userId = null, ?int $contextProductId = null): array
     {
         $validation = ChatValidator::validateMessage($message);
         if (empty($validation['ok'])) {
@@ -105,6 +105,37 @@ class AIService
         $history    = $this->repo->getRecentMessages($sessionId, 10);
         $isLoggedIn = ($userId !== null && $userId > 0);
         $sysPrompt  = $this->buildSystemPrompt($sessionCtx, $isLoggedIn, $hotline);
+
+        if ($contextProductId !== null && $contextProductId > 0) {
+            try {
+                $pStmt = $this->pdo->prepare("
+                    SELECT p.id, p.name, p.sku, p.price, p.sale_price, p.stock_quantity, p.reserved_quantity,
+                           p.primary_flower, p.color_name, p.size_dimensions, p.meaning, p.care_guide, p.prep_time,
+                           c.name AS category_name, pt.name AS product_type_name
+                    FROM products p
+                    LEFT JOIN categories c ON c.id = p.category_id
+                    LEFT JOIN product_types pt ON pt.id = p.product_type_id
+                    WHERE p.id = :pid AND p.is_active = 1
+                    LIMIT 1
+                ");
+                $pStmt->execute([':pid' => $contextProductId]);
+                $cp = $pStmt->fetch(PDO::FETCH_ASSOC);
+                if ($cp) {
+                    $avail = max(0, (int)$cp['stock_quantity'] - (int)($cp['reserved_quantity'] ?? 0));
+                    $priceStr = number_format((float)$cp['price'], 0, ',', '.') . '₫';
+                    $sysPrompt .= "\n\n[NGỮ CẢNH SẢN PHẨM KHÁCH ĐANG XEM (DỮ LIỆU THẬT TỪ DB - KHÔNG TỰ BỊA THÔNG TIN)]\n"
+                        . "- ID: {$cp['id']} | Tên: {$cp['name']} | SKU: {$cp['sku']}\n"
+                        . "- Danh mục: " . ($cp['category_name'] ?: 'N/A') . " | Loại: " . ($cp['product_type_name'] ?: 'N/A') . "\n"
+                        . "- Giá bán: {$priceStr} | Tồn kho khả dụng: {$avail}\n"
+                        . (!empty($cp['primary_flower']) ? "- Hoa chính: {$cp['primary_flower']}\n" : '')
+                        . (!empty($cp['color_name']) ? "- Tông màu: {$cp['color_name']}\n" : '')
+                        . (!empty($cp['meaning']) ? "- Ý nghĩa: {$cp['meaning']}\n" : '')
+                        . (!empty($cp['care_guide']) ? "- Bảo quản: {$cp['care_guide']}\n" : '');
+                }
+            } catch (Throwable $e) {
+                // Bỏ qua lỗi nạp ngữ cảnh sản phẩm
+            }
+        }
 
         $state = [
             'products'       => [],

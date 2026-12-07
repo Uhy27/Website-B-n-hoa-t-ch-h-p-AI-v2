@@ -81,8 +81,8 @@ try {
 
         if (!empty($in['attributes']) && is_array($in['attributes'])) {
             $ptaIns = $pdo->prepare("
-                INSERT INTO product_type_attributes (product_type_id, attribute_id, is_required, is_filterable, is_visible, sort_order, default_value)
-                VALUES (:tid, :aid, :req, :filt, :vis, :so, :def)
+                INSERT INTO product_type_attributes (product_type_id, attribute_id, is_required, is_filterable, is_variant, is_visible, sort_order, default_value)
+                VALUES (:tid, :aid, :req, :filt, :var, :vis, :so, :def)
             ");
             foreach ($in['attributes'] as $idx => $a) {
                 $aid = (int)($a['attribute_id'] ?? $a['id'] ?? 0);
@@ -92,6 +92,7 @@ try {
                     ':aid'  => $aid,
                     ':req'  => !empty($a['is_required']) ? 1 : 0,
                     ':filt' => !empty($a['is_filterable']) ? 1 : 0,
+                    ':var'  => !empty($a['is_variant']) ? 1 : 0,
                     ':vis'  => array_key_exists('is_visible', $a) ? (!empty($a['is_visible']) ? 1 : 0) : 1,
                     ':so'   => isset($a['sort_order']) ? (int)$a['sort_order'] : ($idx + 1),
                     ':def'  => isset($a['default_value']) && trim((string)$a['default_value']) !== '' ? sanitize_string($a['default_value'], 255) : null,
@@ -143,15 +144,19 @@ try {
             json_response(['success' => false, 'message' => 'Tên hoặc slug loại sản phẩm đã bị trùng.'], 409);
         }
 
+        $mappingOnly = !empty($in['mapping_only']);
+
         $pdo->beginTransaction();
 
-        $pdo->prepare("
-            UPDATE product_types
-            SET name = :n, slug = :s, description = :d, icon = :ic, status = :st, sort_order = :so, updated_at = NOW()
-            WHERE id = :id
-        ")->execute([
-            ':n' => $name, ':s' => $slug, ':d' => $desc, ':ic' => $icon, ':st' => $status, ':so' => $sortOrder, ':id' => $id
-        ]);
+        if (!$mappingOnly) {
+            $pdo->prepare("
+                UPDATE product_types
+                SET name = :n, slug = :s, description = :d, icon = :ic, status = :st, sort_order = :so, updated_at = NOW()
+                WHERE id = :id
+            ")->execute([
+                ':n' => $name, ':s' => $slug, ':d' => $desc, ':ic' => $icon, ':st' => $status, ':so' => $sortOrder, ':id' => $id
+            ]);
+        }
 
         if (isset($in['attributes']) && is_array($in['attributes'])) {
             $newAttrIds = array_values(array_unique(array_filter(array_map(fn($a) => (int)($a['attribute_id'] ?? $a['id'] ?? 0), $in['attributes']))));
@@ -184,8 +189,8 @@ try {
 
             $pdo->prepare("DELETE FROM product_type_attributes WHERE product_type_id = :tid")->execute([':tid' => $id]);
             $ptaIns = $pdo->prepare("
-                INSERT INTO product_type_attributes (product_type_id, attribute_id, is_required, is_filterable, is_visible, sort_order, default_value)
-                VALUES (:tid, :aid, :req, :filt, :vis, :so, :def)
+                INSERT INTO product_type_attributes (product_type_id, attribute_id, is_required, is_filterable, is_variant, is_visible, sort_order, default_value)
+                VALUES (:tid, :aid, :req, :filt, :var, :vis, :so, :def)
             ");
             $seenAid = [];
             foreach ($in['attributes'] as $idx => $a) {
@@ -197,6 +202,7 @@ try {
                     ':aid'  => $aid,
                     ':req'  => !empty($a['is_required']) ? 1 : 0,
                     ':filt' => !empty($a['is_filterable']) ? 1 : 0,
+                    ':var'  => !empty($a['is_variant']) ? 1 : 0,
                     ':vis'  => array_key_exists('is_visible', $a) ? (!empty($a['is_visible']) ? 1 : 0) : 1,
                     ':so'   => isset($a['sort_order']) ? (int)$a['sort_order'] : ($idx + 1),
                     ':def'  => isset($a['default_value']) && trim((string)$a['default_value']) !== '' ? sanitize_string($a['default_value'], 255) : null,

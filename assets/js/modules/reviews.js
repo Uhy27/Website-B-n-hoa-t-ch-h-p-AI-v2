@@ -3,7 +3,7 @@
 // ==========================================================================
 
 function renderStarsHTML(rating, size = 'text-sm') {
-  const num = Number(rating) || 5;
+  const num = Math.max(0, Math.min(5, Number(rating ?? 0)));
   const full = Math.floor(num);
   const half = (num - full) >= 0.5 ? 1 : 0;
   const empty = 5 - full - half;
@@ -86,8 +86,8 @@ function renderReviewsUI(summary, eligibility, reviews, pagination) {
   const container = document.getElementById('productReviewsContent');
   if (!container) return;
 
-  const total = summary.total_reviews || 0;
-  const avg = Number(summary.average_rating || 5).toFixed(1);
+  const total = Number(summary.total_reviews || 0);
+  const avg = total > 0 ? Number(summary.average_rating || 0).toFixed(1) : '0.0';
   const starsBreakdown = summary.stars_breakdown || {
     5: { count: 0, percentage: 0 },
     4: { count: 0, percentage: 0 },
@@ -218,7 +218,7 @@ function renderEligibilityCTA(eligibility) {
   if (eligibility.can_review) {
     return `
       <button type="button" onclick="toggleReviewForm()" class="px-4 py-2 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-xs font-bold shadow-md shadow-rose-600/20 transition flex items-center space-x-1.5">
-        <i class="ph ph-pencil-simple-line-bold text-sm"></i>
+        <i class="ph ph-pencil-simple-line text-sm"></i>
         <span>${AppState.reviews.isFormOpen ? 'Đóng Form Đánh Giá' : 'Viết Đánh Giá Của Bạn'}</span>
       </button>
     `;
@@ -326,8 +326,8 @@ function renderWriteReviewForm(eligibility) {
             ${AppState.reviews.selectedFiles.map((fileObj, idx) => `
               <div class="relative w-20 h-20 rounded-xl overflow-hidden border border-stone-200 shadow-xs">
                 <img src="${fileObj.previewUrl}" alt="Preview" class="w-full h-full object-cover" />
-                <button type="button" onclick="removeReviewFile(${idx})" class="absolute top-1 right-1 w-5 h-5 rounded-full bg-black/60 text-white flex items-center justify-center text-[10px] hover:bg-rose-600 transition">
-                  <i class="ph ph-x-bold"></i>
+                <button type="button" onclick="removeReviewFile(${idx})" aria-label="Xóa ảnh" class="absolute top-1 right-1 w-5 h-5 rounded-full bg-black/60 text-white flex items-center justify-center text-[10px] hover:bg-rose-600 transition">
+                  <i class="ph ph-x"></i>
                 </button>
               </div>
             `).join('')}
@@ -342,7 +342,7 @@ function renderWriteReviewForm(eligibility) {
           Hủy Bỏ
         </button>
         <button type="submit" id="submitReviewBtn" class="px-5 py-2 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-xs font-bold shadow-md shadow-rose-600/30 transition flex items-center space-x-1.5">
-          <i class="ph ph-paper-plane-right-bold"></i>
+          <i class="ph ph-paper-plane-right"></i>
           <span>Gửi Đánh Giá Xác Minh</span>
         </button>
       </div>
@@ -517,8 +517,8 @@ function handleReviewFilesChanged(e) {
     grid.innerHTML = AppState.reviews.selectedFiles.map((fileObj, idx) => `
       <div class="relative w-20 h-20 rounded-xl overflow-hidden border border-stone-200 shadow-xs">
         <img src="${fileObj.previewUrl}" alt="Preview" class="w-full h-full object-cover" />
-        <button type="button" onclick="removeReviewFile(${idx})" class="absolute top-1 right-1 w-5 h-5 rounded-full bg-black/60 text-white flex items-center justify-center text-[10px] hover:bg-rose-600 transition">
-          <i class="ph ph-x-bold"></i>
+        <button type="button" onclick="removeReviewFile(${idx})" aria-label="Xóa ảnh" class="absolute top-1 right-1 w-5 h-5 rounded-full bg-black/60 text-white flex items-center justify-center text-[10px] hover:bg-rose-600 transition">
+          <i class="ph ph-x"></i>
         </button>
       </div>
     `).join('');
@@ -535,8 +535,8 @@ function removeReviewFile(idx) {
     grid.innerHTML = AppState.reviews.selectedFiles.map((fileObj, i) => `
       <div class="relative w-20 h-20 rounded-xl overflow-hidden border border-stone-200 shadow-xs">
         <img src="${fileObj.previewUrl}" alt="Preview" class="w-full h-full object-cover" />
-        <button type="button" onclick="removeReviewFile(${i})" class="absolute top-1 right-1 w-5 h-5 rounded-full bg-black/60 text-white flex items-center justify-center text-[10px] hover:bg-rose-600 transition">
-          <i class="ph ph-x-bold"></i>
+        <button type="button" onclick="removeReviewFile(${i})" aria-label="Xóa ảnh" class="absolute top-1 right-1 w-5 h-5 rounded-full bg-black/60 text-white flex items-center justify-center text-[10px] hover:bg-rose-600 transition">
+          <i class="ph ph-x"></i>
         </button>
       </div>
     `).join('');
@@ -601,7 +601,7 @@ async function handleReviewSubmit(e) {
   } finally {
     if (submitBtn) {
       submitBtn.disabled = false;
-      submitBtn.innerHTML = `<i class="ph ph-paper-plane-right-bold"></i><span>Gửi Đánh Giá Xác Minh</span>`;
+      submitBtn.innerHTML = `<i class="ph ph-paper-plane-right"></i><span>Gửi Đánh Giá Xác Minh</span>`;
     }
   }
 }

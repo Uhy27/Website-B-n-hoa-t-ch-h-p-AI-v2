@@ -26,48 +26,149 @@ try {
                    p.stem_count, p.product_form, p.color, p.color_name, p.size_dimensions,
                    p.wrapping_paper, p.care_guide, p.prep_time, p.delivery_conditions, p.replacement_policy,
                    p.gallery, p.meaning, p.tags, p.thumbnail AS image, p.thumbnail, p.thumbnail_small,
-                   p.is_featured, p.has_variants, p.rating, p.reviews_count AS reviewsCount,
-                   c.name AS categoryName, c.slug AS categorySlug
+                   p.is_featured, p.is_active, p.has_variants,
+                   COALESCE((SELECT ROUND(AVG(r.rating), 1) FROM reviews r WHERE r.product_id = p.id AND r.status = 'approved'), 0) AS rating,
+                   (SELECT COUNT(*) FROM reviews r WHERE r.product_id = p.id AND r.status = 'approved') AS reviewsCount,
+                   COALESCE((SELECT SUM(oi.quantity) FROM order_items oi INNER JOIN orders o ON o.id = oi.order_id WHERE oi.product_id = p.id AND o.order_status != 'cancelled'), 0) AS sold_count,
+                   c.name AS categoryName, c.slug AS categorySlug, c.is_active AS cat_active, c.status AS cat_status,
+                   pt.status AS pt_status
             FROM products p
-            INNER JOIN categories c ON p.category_id = c.id AND c.is_active = 1 AND c.status = 'active'
+            LEFT JOIN categories c ON p.category_id = c.id
             LEFT JOIN product_types pt ON pt.id = p.product_type_id
-            WHERE {$cond} AND p.is_active = 1 AND (pt.id IS NULL OR pt.status = 'active')
+            WHERE {$cond}
             LIMIT 1
         ");
         $st->execute([':val' => $singleId > 0 ? $singleId : $singleSlug]);
         $prod = $st->fetch(PDO::FETCH_ASSOC);
         if (!$prod) {
-            json_response(['success' => false, 'message' => 'Sản phẩm không tồn tại hoặc đã ngừng kinh doanh.'], 404);
+            json_response(['success' => false, 'code' => 'NOT_FOUND', 'message' => 'Sản phẩm không tồn tại trong hệ thống.'], 404);
         }
+        $isDiscontinued = ((int)$prod['is_active'] !== 1)
+            || ((int)($prod['cat_active'] ?? 0) !== 1)
+            || (($prod['cat_status'] ?? 'inactive') !== 'active')
+            || (!empty($prod['pt_status']) && $prod['pt_status'] !== 'active');
+        if ($isDiscontinued) {
+            json_response([
+                'success' => false,
+                'code'    => 'DISCONTINUED',
+                'name'    => (string)$prod['name'],
+                'message' => 'Sản phẩm này hiện đã ngừng kinh doanh.'
+            ], 410);
+        }
+        unset($prod['cat_active'], $prod['cat_status'], $prod['pt_status'], $prod['is_active']);
 
         formatClientProductRow($prod);
+        $prod['sold_count'] = (int)($prod['sold_count'] ?? 0);
         $arr = [$prod];
         ProductService::hydrateProducts($pdo, $arr, false);
         $full = $arr[0];
 
-        // Tải tối đa 4 sản phẩm liên quan đang bán (cùng danh mục hoặc cùng loại sản phẩm)
+        // Tải khuyến mãi & voucher đang hoạt động áp dụng cho sản phẩm này (không lấy mã hết hạn/chưa bắt đầu)
+        $full['active_promotions'] = [];
+        if (class_exists('PromotionService')) {
+            try {
+                PromotionService::syncStatuses($pdo);
+                $nowStr = PromotionService::nowString();
+                $pStmt = $pdo->prepare("
+                    SELECT v.id, v.code,
+                           COALESCE(NULLIF(v.program_name,''), c.name, v.description, v.code) AS title,
+                           v.description, v.discount_type, v.discount_value,
+                           v.min_order_value, v.max_discount_amount, v.scope_type,
+                           v.start_at, v.end_at
+                    FROM vouchers v
+                    LEFT JOIN campaigns c ON c.id = v.campaign_id
+                    WHERE v.status = 'active'
+                      AND v.is_active = 1
+                      AND v.start_at <= :n1
+                      AND v.end_at >= :n2
+                      AND (v.usage_limit <= 0 OR v.used_count < v.usage_limit)
+                      AND (v.campaign_id IS NULL OR (c.approval_status = 'approved' AND c.status = 'active' AND (c.budget_limit <= 0 OR c.budget_used < c.budget_limit)))
+                      AND (
+                        v.scope_type = 'all'
+                        OR (v.scope_type = 'category' AND EXISTS (
+                            SELECT 1 FROM promotion_categories pc
+                            WHERE (pc.voucher_id = v.id OR (v.campaign_id IS NOT NULL AND pc.campaign_id = v.campaign_id))
+                              AND pc.category_id = :cid
+                        ))
+                        OR (v.scope_type = 'product' AND EXISTS (
+                            SELECT 1 FROM promotion_products pp
+                            WHERE (pp.voucher_id = v.id OR (v.campaign_id IS NOT NULL AND pp.campaign_id = v.campaign_id))
+                              AND pp.product_id = :pid
+                        ))
+                      )
+                    ORDER BY v.discount_type = 'percentage' DESC, v.end_at ASC
+                    LIMIT 4
+                ");
+                $pStmt->execute([
+                    ':n1'  => $nowStr,
+                    ':n2'  => $nowStr,
+                    ':cid' => (int)$full['category_id'],
+                    ':pid' => (int)$full['id'],
+                ]);
+                $promos = [];
+                foreach ($pStmt->fetchAll(PDO::FETCH_ASSOC) as $pr) {
+                    $promos[] = [
+                        'id'                  => (int)$pr['id'],
+                        'code'                => (string)$pr['code'],
+                        'title'               => (string)$pr['title'],
+                        'description'         => (string)($pr['description'] ?? ''),
+                        'discount_type'       => (string)$pr['discount_type'],
+                        'discount_value'      => (float)$pr['discount_value'],
+                        'min_order_value'     => (float)$pr['min_order_value'],
+                        'max_discount_amount' => $pr['max_discount_amount'] !== null ? (float)$pr['max_discount_amount'] : null,
+                        'scope_type'          => (string)$pr['scope_type'],
+                        'start_at'            => (string)$pr['start_at'],
+                        'end_at'              => (string)$pr['end_at'],
+                    ];
+                }
+                $full['active_promotions'] = $promos;
+            } catch (Throwable $pe) {
+                $full['active_promotions'] = [];
+            }
+        }
+
+        // Tải tối đa 8 sản phẩm liên quan đang bán (cùng loại SP, cùng danh mục, cùng hoa chính, cùng tầm giá ±35% hoặc nổi bật)
+        $basePrice = max(1.0, (float)$full['price']);
         $relStmt = $pdo->prepare("
             SELECT p.id, p.category_id, p.product_type_id, p.sku, p.name, p.slug, p.price, p.sale_price,
                    p.stock_quantity, p.reserved_quantity, p.stock_status, p.unit,
                    p.short_description, p.primary_flower, p.secondary_flower,
                    p.stem_count, p.product_form, p.color, p.color_name, p.size_dimensions,
                    p.wrapping_paper, p.care_guide, p.gallery, p.meaning, p.tags,
-                   p.thumbnail AS image, p.thumbnail, p.thumbnail_small, p.has_variants, p.rating, p.reviews_count AS reviewsCount,
+                   p.thumbnail AS image, p.thumbnail, p.thumbnail_small, p.has_variants, p.is_featured,
+                   COALESCE((SELECT ROUND(AVG(r.rating), 1) FROM reviews r WHERE r.product_id = p.id AND r.status = 'approved'), 0) AS rating,
+                   (SELECT COUNT(*) FROM reviews r WHERE r.product_id = p.id AND r.status = 'approved') AS reviewsCount,
                    c.name AS categoryName, c.slug AS categorySlug
             FROM products p
             INNER JOIN categories c ON p.category_id = c.id AND c.is_active = 1 AND c.status = 'active'
             LEFT JOIN product_types pt ON pt.id = p.product_type_id
             WHERE p.is_active = 1 AND p.id != :pid
               AND (pt.id IS NULL OR pt.status = 'active')
-              AND (p.product_type_id = :ptid OR p.category_id = :cid)
-            ORDER BY (p.product_type_id = :ptid2) DESC, p.reviews_count DESC
-            LIMIT 4
+              AND (
+                p.product_type_id = :ptid
+                OR p.category_id = :cid
+                OR (p.price BETWEEN :pmin AND :pmax)
+                OR p.is_featured = 1
+              )
+            ORDER BY
+              (p.category_id = :cid2) DESC,
+              (p.product_type_id = :ptid2) DESC,
+              (p.price BETWEEN :pmin2 AND :pmax2) DESC,
+              p.is_featured DESC,
+              reviewsCount DESC,
+              p.id ASC
+            LIMIT 8
         ");
         $relStmt->execute([
             ':pid'   => (int)$full['id'],
             ':ptid'  => (int)($full['product_type_id'] ?? 0),
             ':ptid2' => (int)($full['product_type_id'] ?? 0),
             ':cid'   => (int)$full['category_id'],
+            ':cid2'  => (int)$full['category_id'],
+            ':pmin'  => round($basePrice * 0.65, 2),
+            ':pmax'  => round($basePrice * 1.35, 2),
+            ':pmin2' => round($basePrice * 0.65, 2),
+            ':pmax2' => round($basePrice * 1.35, 2),
         ]);
         $related = $relStmt->fetchAll(PDO::FETCH_ASSOC);
         foreach ($related as &$rp) {
@@ -84,10 +185,12 @@ try {
     $productType = trim((string)($_GET['product_type'] ?? 'all'));
     $price       = trim((string)($_GET['price'] ?? 'all'));
     $color       = trim((string)($_GET['color'] ?? 'all'));
+    $onSale      = !empty($_GET['on_sale']) && $_GET['on_sale'] !== '0';
+    $inStock     = !empty($_GET['in_stock']) && $_GET['in_stock'] !== '0';
     $q           = trim((string)($_GET['q'] ?? ''));
     $sort        = trim((string)($_GET['sort'] ?? 'popular'));
     $page        = max(1, (int)($_GET['page'] ?? 1));
-    $limit       = max(1, min(100, (int)($_GET['limit'] ?? 100)));
+    $limit       = max(1, min(100, (int)($_GET['limit'] ?? 8)));
     $offset      = ($page - 1) * $limit;
 
     // Alias mapping cho đường dẫn truyền thống
@@ -127,6 +230,14 @@ try {
         $where[] = '(p.price > 1000000 AND p.price <= 2000000)';
     } elseif ($price === 'above-2000') {
         $where[] = 'p.price > 2000000';
+    }
+
+    if ($onSale) {
+        $where[] = '(p.sale_price IS NOT NULL AND p.sale_price > 0 AND p.sale_price < p.price)';
+    }
+
+    if ($inStock) {
+        $where[] = "(GREATEST(0, p.stock_quantity - p.reserved_quantity) > 0 AND p.stock_status != 'out_of_stock')";
     }
 
     if ($color !== '' && $color !== 'all') {
@@ -181,12 +292,14 @@ try {
                 $where[] = "EXISTS (SELECT 1 FROM product_attribute_values pav_{$fIdx} WHERE pav_{$fIdx}.product_id = p.id AND pav_{$fIdx}.attribute_id = {$aid} AND (JSON_CONTAINS(pav_{$fIdx}.value_json, {$pKeyA}) OR pav_{$fIdx}.value_text LIKE {$pKeyB}))";
                 $params[$pKeyA] = json_encode($targetVal, JSON_UNESCAPED_UNICODE);
                 $params[$pKeyB] = '%' . $targetVal . '%';
-            } elseif ($dtype === 'select') {
+            } elseif ($dtype === 'select' || $dtype === 'color') {
                 $pKeyA = ":fval_{$fIdx}_a";
                 $pKeyB = ":fval_{$fIdx}_b";
-                $where[] = "EXISTS (SELECT 1 FROM product_attribute_values pav_{$fIdx} WHERE pav_{$fIdx}.product_id = p.id AND pav_{$fIdx}.attribute_id = {$aid} AND (JSON_UNQUOTE(JSON_EXTRACT(pav_{$fIdx}.value_json, '$.value')) = {$pKeyA} OR pav_{$fIdx}.value_text = {$pKeyB}))";
+                $pKeyC = ":fval_{$fIdx}_c";
+                $where[] = "EXISTS (SELECT 1 FROM product_attribute_values pav_{$fIdx} WHERE pav_{$fIdx}.product_id = p.id AND pav_{$fIdx}.attribute_id = {$aid} AND (JSON_UNQUOTE(JSON_EXTRACT(pav_{$fIdx}.value_json, '$.value')) = {$pKeyA} OR JSON_UNQUOTE(JSON_EXTRACT(pav_{$fIdx}.value_json, '$.color_hex')) = {$pKeyC} OR pav_{$fIdx}.value_text = {$pKeyB}))";
                 $params[$pKeyA] = $valStr;
                 $params[$pKeyB] = $valStr;
+                $params[$pKeyC] = strtoupper($valStr);
             } elseif ($dtype === 'number' || $dtype === 'decimal' || $dtype === 'boolean') {
                 if (!is_numeric($valStr)) continue;
                 $where[] = "EXISTS (SELECT 1 FROM product_attribute_values pav_{$fIdx} WHERE pav_{$fIdx}.product_id = p.id AND pav_{$fIdx}.attribute_id = {$aid} AND pav_{$fIdx}.value_number = {$pKey})";
@@ -198,11 +311,11 @@ try {
         }
     }
 
-    $orderBy = 'p.reviews_count DESC, p.rating DESC';
+    $orderBy = 'p.is_featured DESC, reviewsCount DESC, p.id ASC';
     if ($sort === 'newest') $orderBy = 'p.id DESC';
     elseif ($sort === 'price-asc') $orderBy = 'p.price ASC';
     elseif ($sort === 'price-desc') $orderBy = 'p.price DESC';
-    elseif ($sort === 'rating') $orderBy = 'p.rating DESC, p.reviews_count DESC';
+    elseif ($sort === 'rating') $orderBy = 'rating DESC, reviewsCount DESC, p.id ASC';
 
     $whereSql = implode(' AND ', $where);
 
@@ -222,7 +335,9 @@ try {
                    p.stem_count, p.product_form, p.color, p.color_name, p.size_dimensions,
                    p.wrapping_paper, p.care_guide, p.prep_time, p.delivery_conditions, p.replacement_policy,
                    p.gallery, p.meaning, p.tags,
-                   p.thumbnail AS image, p.thumbnail, p.thumbnail_small, p.has_variants, p.rating, p.reviews_count AS reviewsCount,
+                   p.thumbnail AS image, p.thumbnail, p.thumbnail_small, p.has_variants,
+                   COALESCE((SELECT ROUND(AVG(r.rating), 1) FROM reviews r WHERE r.product_id = p.id AND r.status = 'approved'), 0) AS rating,
+                   (SELECT COUNT(*) FROM reviews r WHERE r.product_id = p.id AND r.status = 'approved') AS reviewsCount,
                    c.name AS categoryName, c.slug AS categorySlug
             FROM products p
             INNER JOIN categories c ON p.category_id = c.id
@@ -273,6 +388,8 @@ function formatClientProductRow(array &$p): void
     $p['originalPrice'] = $p['sale_price'] ? (float)$p['sale_price'] : (float)$p['price'];
     $p['stock_quantity'] = (int)$p['stock_quantity'];
     $p['reserved_quantity'] = (int)($p['reserved_quantity'] ?? 0);
+    $p['available_stock'] = max(0, $p['stock_quantity'] - $p['reserved_quantity']);
+    $p['sale_price'] = ($p['sale_price'] !== null && (float)$p['sale_price'] > 0) ? (float)$p['sale_price'] : null;
     $p['stem_count'] = (isset($p['stem_count']) && trim((string)$p['stem_count']) !== '') ? (string)$p['stem_count'] : null;
     $p['rating'] = (float)$p['rating'];
     $p['reviewsCount'] = (int)$p['reviewsCount'];

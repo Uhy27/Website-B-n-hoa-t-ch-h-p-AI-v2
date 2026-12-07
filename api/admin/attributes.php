@@ -13,7 +13,8 @@ require_once __DIR__ . '/../../core/bootstrap.php';
 
 require_admin_auth();
 
-const ALLOWED_DATA_TYPES = ['text', 'number', 'decimal', 'boolean', 'select', 'multi_select', 'date', 'textarea', 'dimension', 'image'];
+const ALLOWED_DATA_TYPES = ['text', 'number', 'decimal', 'boolean', 'select', 'multi_select', 'color', 'date', 'textarea', 'dimension', 'image'];
+const ALLOWED_ATTRIBUTE_GROUPS = ['general', 'floral', 'appearance', 'packaging', 'specification', 'policy', 'variant'];
 
 try {
     $pdo = getDBConnection();
@@ -21,13 +22,53 @@ try {
     $adminId = (int)($_SESSION['user_id'] ?? 0);
 
     if ($method === 'GET') {
-        $rows = $pdo->query("
+        $detailId = (int)($_GET['id'] ?? 0);
+        $search = trim((string)($_GET['search'] ?? ''));
+        $group = trim((string)($_GET['attribute_group'] ?? $_GET['group'] ?? ''));
+        $dataType = trim((string)($_GET['data_type'] ?? ''));
+        $status = trim((string)($_GET['status'] ?? ''));
+
+        $where = [];
+        $params = [];
+        if ($detailId > 0) {
+            $where[] = 'a.id = :id';
+            $params[':id'] = $detailId;
+        }
+        if ($search !== '') {
+            $where[] = '(a.name LIKE :s1 OR a.code LIKE :s2 OR a.description LIKE :s3)';
+            $params[':s1'] = "%{$search}%";
+            $params[':s2'] = "%{$search}%";
+            $params[':s3'] = "%{$search}%";
+        }
+        if ($group !== '' && $group !== 'all') {
+            $where[] = 'a.attribute_group = :grp';
+            $params[':grp'] = $group;
+        }
+        if ($dataType !== '' && $dataType !== 'all') {
+            $where[] = 'a.data_type = :dt';
+            $params[':dt'] = $dataType;
+        }
+        if ($status === 'active') {
+            $where[] = 'a.is_active = 1';
+        } elseif ($status === 'inactive') {
+            $where[] = 'a.is_active = 0';
+        }
+        $whereSql = $where ? ('WHERE ' . implode(' AND ', $where)) : '';
+
+        $st = $pdo->prepare("
             SELECT a.*,
                    (SELECT COUNT(*) FROM product_attribute_values pav WHERE pav.attribute_id = a.id) AS values_count,
                    (SELECT COUNT(*) FROM product_type_attributes pta WHERE pta.attribute_id = a.id) AS types_count
             FROM attributes a
-            ORDER BY a.id ASC
-        ")->fetchAll(PDO::FETCH_ASSOC);
+            {$whereSql}
+            ORDER BY a.sort_order ASC, a.id ASC
+        ");
+        $st->execute($params);
+        $rows = $st->fetchAll(PDO::FETCH_ASSOC);
+
+        if ($detailId > 0 && empty($rows)) {
+            json_response(['success' => false, 'message' => 'Thuộc tính không tồn tại.'], 404);
+        }
 
         $opts = $pdo->query("SELECT * FROM attribute_options ORDER BY attribute_id ASC, sort_order ASC, id ASC")->fetchAll(PDO::FETCH_ASSOC);
         $optsByAttr = [];
@@ -36,29 +77,57 @@ try {
             $o['attribute_id'] = (int)$o['attribute_id'];
             $o['sort_order'] = (int)$o['sort_order'];
             $o['is_active'] = (int)$o['is_active'];
+            $o['color_hex'] = !empty($o['color_hex']) ? (string)$o['color_hex'] : null;
             $optsByAttr[$o['attribute_id']][] = $o;
         }
 
         $typeLinks = $pdo->query("
-            SELECT pta.attribute_id, pt.id AS product_type_id, pt.name AS type_name, pt.code AS type_code, pta.is_required, pta.is_filterable, pta.is_visible
+            SELECT pta.attribute_id, pt.id AS product_type_id, pt.name AS type_name, pt.code AS type_code,
+                   pta.is_required, pta.is_filterable, pta.is_variant, pta.is_visible, pta.sort_order, pta.default_value
             FROM product_type_attributes pta
             INNER JOIN product_types pt ON pt.id = pta.product_type_id
-            ORDER BY pt.sort_order ASC
+            ORDER BY pt.sort_order ASC, pta.sort_order ASC
         ")->fetchAll(PDO::FETCH_ASSOC);
         $typesByAttr = [];
         foreach ($typeLinks as $tl) {
-            $typesByAttr[(int)$tl['attribute_id']][] = $tl;
+            $tl['attribute_id'] = (int)$tl['attribute_id'];
+            $tl['product_type_id'] = (int)$tl['product_type_id'];
+            $tl['is_required'] = (int)$tl['is_required'];
+            $tl['is_filterable'] = (int)$tl['is_filterable'];
+            $tl['is_variant'] = (int)($tl['is_variant'] ?? 0);
+            $tl['is_visible'] = (int)$tl['is_visible'];
+            $tl['sort_order'] = (int)$tl['sort_order'];
+            $typesByAttr[$tl['attribute_id']][] = $tl;
         }
 
         foreach ($rows as &$r) {
             $aid = (int)$r['id'];
             $r['id'] = $aid;
+            $r['attribute_group'] = (string)($r['attribute_group'] ?? 'general');
+            $r['sort_order'] = (int)($r['sort_order'] ?? 0);
             $r['is_filterable'] = (int)$r['is_filterable'];
             $r['is_active'] = (int)$r['is_active'];
             $r['values_count'] = (int)$r['values_count'];
             $r['types_count'] = (int)$r['types_count'];
             $r['options'] = $optsByAttr[$aid] ?? [];
             $r['assigned_types'] = $typesByAttr[$aid] ?? [];
+        }
+        unset($r);
+
+        if ($detailId > 0) {
+            $item = $rows[0];
+            $usageStmt = $pdo->prepare("
+                SELECT p.id, p.name, p.sku, pt.name AS product_type_name, pav.value_text
+                FROM product_attribute_values pav
+                INNER JOIN products p ON p.id = pav.product_id
+                LEFT JOIN product_types pt ON pt.id = p.product_type_id
+                WHERE pav.attribute_id = :aid
+                ORDER BY p.id DESC
+                LIMIT 10
+            ");
+            $usageStmt->execute([':aid' => $detailId]);
+            $item['sample_products'] = $usageStmt->fetchAll(PDO::FETCH_ASSOC);
+            json_response(['success' => true, 'data' => $item]);
         }
 
         json_response(['success' => true, 'data' => $rows]);
@@ -89,6 +158,9 @@ try {
             json_response(['success' => false, 'message' => "Mã thuộc tính \"{$code}\" đã tồn tại."], 409);
         }
 
+        $rawGroup = trim((string)($in['attribute_group'] ?? 'general'));
+        $attrGroup = in_array($rawGroup, ALLOWED_ATTRIBUTE_GROUPS, true) ? $rawGroup : 'general';
+        $sortOrder = max(0, (int)($in['sort_order'] ?? 0));
         $unit = isset($in['unit']) && trim((string)$in['unit']) !== '' ? sanitize_string($in['unit'], 40) : null;
         $desc = isset($in['description']) && trim((string)$in['description']) !== '' ? trim((string)$in['description']) : null;
         $isFilterable = !empty($in['is_filterable']) ? 1 : 0;
@@ -97,10 +169,10 @@ try {
         $pdo->beginTransaction();
 
         $pdo->prepare("
-            INSERT INTO attributes (name, code, data_type, unit, description, is_filterable, is_active)
-            VALUES (:n, :c, :dt, :u, :d, :filt, :act)
+            INSERT INTO attributes (name, code, data_type, attribute_group, unit, description, is_filterable, is_active, sort_order)
+            VALUES (:n, :c, :dt, :grp, :u, :d, :filt, :act, :so)
         ")->execute([
-            ':n' => $name, ':c' => $code, ':dt' => $dataType, ':u' => $unit, ':d' => $desc, ':filt' => $isFilterable, ':act' => $isActive
+            ':n' => $name, ':c' => $code, ':dt' => $dataType, ':grp' => $attrGroup, ':u' => $unit, ':d' => $desc, ':filt' => $isFilterable, ':act' => $isActive, ':so' => $sortOrder
         ]);
         $aid = (int)$pdo->lastInsertId();
 
@@ -110,20 +182,26 @@ try {
 
         if (!empty($in['assign_type_ids']) && is_array($in['assign_type_ids'])) {
             $pta = $pdo->prepare("
-                INSERT INTO product_type_attributes (product_type_id, attribute_id, is_required, is_filterable, is_visible, sort_order)
-                VALUES (:tid, :aid, :req, :filt, 1, 99)
+                INSERT INTO product_type_attributes (product_type_id, attribute_id, is_required, is_filterable, is_variant, is_visible, sort_order)
+                VALUES (:tid, :aid, :req, :filt, :var, 1, 99)
                 ON DUPLICATE KEY UPDATE is_required = VALUES(is_required)
             ");
             foreach (array_unique(array_map('intval', $in['assign_type_ids'])) as $tid) {
                 if ($tid > 0) {
-                    $pta->execute([':tid' => $tid, ':aid' => $aid, ':req' => !empty($in['is_required']) ? 1 : 0, ':filt' => $isFilterable]);
+                    $pta->execute([
+                        ':tid'  => $tid,
+                        ':aid'  => $aid,
+                        ':req'  => !empty($in['is_required']) ? 1 : 0,
+                        ':filt' => $isFilterable,
+                        ':var'  => !empty($in['is_variant']) ? 1 : 0,
+                    ]);
                 }
             }
         } elseif (!empty($in['type_mappings']) && is_array($in['type_mappings'])) {
             $pta = $pdo->prepare("
-                INSERT INTO product_type_attributes (product_type_id, attribute_id, is_required, is_filterable, is_visible, sort_order)
-                VALUES (:tid, :aid, :req, :filt, :vis, :sort)
-                ON DUPLICATE KEY UPDATE is_required = VALUES(is_required), is_filterable = VALUES(is_filterable), is_visible = VALUES(is_visible)
+                INSERT INTO product_type_attributes (product_type_id, attribute_id, is_required, is_filterable, is_variant, is_visible, sort_order, default_value)
+                VALUES (:tid, :aid, :req, :filt, :var, :vis, :sort, :def)
+                ON DUPLICATE KEY UPDATE is_required = VALUES(is_required), is_filterable = VALUES(is_filterable), is_variant = VALUES(is_variant), is_visible = VALUES(is_visible), default_value = VALUES(default_value)
             ");
             foreach ($in['type_mappings'] as $tm) {
                 $tid = (int)($tm['product_type_id'] ?? 0);
@@ -133,8 +211,10 @@ try {
                         ':aid'  => $aid,
                         ':req'  => !empty($tm['is_required']) ? 1 : 0,
                         ':filt' => array_key_exists('is_filterable', $tm) ? (!empty($tm['is_filterable']) ? 1 : 0) : $isFilterable,
+                        ':var'  => !empty($tm['is_variant']) ? 1 : 0,
                         ':vis'  => array_key_exists('is_visible', $tm) ? (!empty($tm['is_visible']) ? 1 : 0) : 1,
                         ':sort' => (int)($tm['sort_order'] ?? 99),
+                        ':def'  => isset($tm['default_value']) && trim((string)$tm['default_value']) !== '' ? sanitize_string($tm['default_value'], 255) : null,
                     ]);
                 }
             }
@@ -175,7 +255,8 @@ try {
                     'textarea' => ['text', 'textarea'],
                     'number' => ['decimal', 'text', 'number'],
                     'decimal' => ['text', 'decimal'],
-                    'select' => ['multi_select', 'text', 'select'],
+                    'select' => ['multi_select', 'text', 'select', 'color'],
+                    'color' => ['text', 'select', 'color'],
                 ];
                 $allowedTargets = $safeTransitions[$cur['data_type']] ?? [$cur['data_type']];
                 if (!in_array($newType, $allowedTargets, true)) {
@@ -187,6 +268,10 @@ try {
             }
         }
 
+        $attrGroup = array_key_exists('attribute_group', $in)
+            ? (in_array(trim((string)$in['attribute_group']), ALLOWED_ATTRIBUTE_GROUPS, true) ? trim((string)$in['attribute_group']) : 'general')
+            : (string)($cur['attribute_group'] ?? 'general');
+        $sortOrder = array_key_exists('sort_order', $in) ? max(0, (int)$in['sort_order']) : (int)($cur['sort_order'] ?? 0);
         $unit = array_key_exists('unit', $in) ? (trim((string)$in['unit']) !== '' ? sanitize_string($in['unit'], 40) : null) : $cur['unit'];
         $desc = array_key_exists('description', $in) ? (trim((string)$in['description']) ?: null) : $cur['description'];
         $isFilterable = array_key_exists('is_filterable', $in) ? (!empty($in['is_filterable']) ? 1 : 0) : (int)$cur['is_filterable'];
@@ -196,9 +281,9 @@ try {
 
         $pdo->prepare("
             UPDATE attributes
-            SET name = :n, data_type = :dt, unit = :u, description = :d, is_filterable = :filt, is_active = :act, updated_at = NOW()
+            SET name = :n, data_type = :dt, attribute_group = :grp, unit = :u, description = :d, is_filterable = :filt, is_active = :act, sort_order = :so, updated_at = NOW()
             WHERE id = :id
-        ")->execute([':n' => $name, ':dt' => $newType, ':u' => $unit, ':d' => $desc, ':filt' => $isFilterable, ':act' => $isActive, ':id' => $id]);
+        ")->execute([':n' => $name, ':dt' => $newType, ':grp' => $attrGroup, ':u' => $unit, ':d' => $desc, ':filt' => $isFilterable, ':act' => $isActive, ':so' => $sortOrder, ':id' => $id]);
 
         if (isset($in['options']) && is_array($in['options'])) {
             saveAttributeOptions($pdo, $id, $in['options']);
@@ -286,8 +371,8 @@ function saveAttributeOptions(PDO $pdo, int $attrId, array $options): void
 {
     $pdo->prepare("DELETE FROM attribute_options WHERE attribute_id = :aid")->execute([':aid' => $attrId]);
     $ins = $pdo->prepare("
-        INSERT INTO attribute_options (attribute_id, option_label, option_value, sort_order, is_active)
-        VALUES (:aid, :lbl, :val, :so, 1)
+        INSERT INTO attribute_options (attribute_id, option_label, option_value, color_hex, sort_order, is_active)
+        VALUES (:aid, :lbl, :val, :hex, :so, :act)
     ");
     $seen = [];
     foreach ($options as $idx => $opt) {
@@ -300,11 +385,18 @@ function saveAttributeOptions(PDO $pdo, int $attrId, array $options): void
         $lk = mb_strtolower($val, 'UTF-8');
         if (isset($seen[$lk])) continue;
         $seen[$lk] = true;
+
+        $rawHex = is_array($opt) ? trim((string)($opt['color_hex'] ?? '')) : '';
+        $hex = ($rawHex !== '' && preg_match('/^#[0-9a-fA-F]{3,8}$/', $rawHex)) ? strtoupper($rawHex) : null;
+        $isOptActive = is_array($opt) && array_key_exists('is_active', $opt) ? (!empty($opt['is_active']) ? 1 : 0) : 1;
+
         $ins->execute([
             ':aid' => $attrId,
             ':lbl' => $lbl,
             ':val' => $val,
+            ':hex' => $hex,
             ':so'  => is_array($opt) && isset($opt['sort_order']) ? (int)$opt['sort_order'] : ($idx + 1),
+            ':act' => $isOptActive,
         ]);
     }
 }

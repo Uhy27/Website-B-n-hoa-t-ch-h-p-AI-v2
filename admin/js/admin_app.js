@@ -24,7 +24,7 @@ let deliveryStage = 'all';
 // Bảng ánh xạ & hàm định dạng
 const STATUS_MAP = {
   'pending_payment': { text: '0. Chờ thanh toán', bg: 'bg-amber-50 text-amber-700 border border-amber-200', border: 'border-amber-300' },
-  'confirmed': { text: '1. Đã xác nhận TT', bg: 'bg-emerald-100 text-emerald-800', border: 'border-emerald-300' },
+  'confirmed': { text: '1. Đã xác nhận đơn', bg: 'bg-emerald-100 text-emerald-800', border: 'border-emerald-300' },
   'received': { text: '1. Tiếp nhận', bg: 'bg-stone-100 text-stone-700', border: 'border-stone-300' },
   'preparing': { text: '2. Đang cắm hoa', bg: 'bg-amber-100 text-amber-800', border: 'border-amber-300' },
   'photo_ready': { text: '3. Đã chụp ảnh QC', bg: 'bg-blue-100 text-blue-800', border: 'border-blue-300' },
@@ -42,15 +42,15 @@ const PAYMENT_METHOD_MAP = {
 };
 
 const PAYMENT_STATUS_MAP = {
-  'paid': { text: '✓ Đã thanh toán', cls: 'bg-emerald-100 text-emerald-800' },
-  'pending': { text: '⏳ Chờ thanh toán', cls: 'bg-amber-100 text-amber-800' },
-  'processing': { text: '🔄 Đang xác minh', cls: 'bg-sky-100 text-sky-800' },
-  'unpaid': { text: '💵 Chờ thu (COD)', cls: 'bg-stone-100 text-stone-700' },
-  'failed': { text: '✕ Thất bại', cls: 'bg-rose-100 text-rose-800' },
-  'expired': { text: '⌛ Hết hạn', cls: 'bg-stone-200 text-stone-700' },
+  'paid': { text: 'Đã thanh toán', cls: 'bg-emerald-100 text-emerald-800' },
+  'pending': { text: 'Chờ thanh toán', cls: 'bg-amber-100 text-amber-800' },
+  'processing': { text: 'Đang xác minh', cls: 'bg-sky-100 text-sky-800' },
+  'unpaid': { text: 'Chờ thu (COD)', cls: 'bg-stone-100 text-stone-700' },
+  'failed': { text: 'Thất bại', cls: 'bg-rose-100 text-rose-800' },
+  'expired': { text: 'Hết hạn', cls: 'bg-stone-200 text-stone-700' },
   'cancelled': { text: 'Đã hủy GD', cls: 'bg-stone-200 text-stone-600' },
-  'partially_refunded': { text: '↩ Hoàn 1 phần', cls: 'bg-purple-100 text-purple-800' },
-  'refunded': { text: '↩ Đã hoàn tiền', cls: 'bg-purple-100 text-purple-900' }
+  'partially_refunded': { text: 'Hoàn 1 phần', cls: 'bg-purple-100 text-purple-800' },
+  'refunded': { text: 'Đã hoàn tiền', cls: 'bg-purple-100 text-purple-900' }
 };
 
 const PROVIDER_LABEL_MAP = {
@@ -93,7 +93,7 @@ function showAdminToast(message, type = 'success') {
       : 'bg-stone-900 text-white';
   const icon = type === 'error' ? 'ph-x-circle' : type === 'warning' ? 'ph-warning-circle' : 'ph-check-circle';
   el.className = `pointer-events-auto px-4 py-3 rounded-2xl shadow-xl text-xs font-semibold flex items-center gap-2 max-w-sm ${styles}`;
-  el.innerHTML = `<i class="ph-fill ${icon} text-base flex-shrink-0"></i><span>${escapeHtml(message)}</span>`;
+  el.innerHTML = `<i class="ph ${icon} text-base flex-shrink-0"></i><span>${escapeHtml(message)}</span>`;
   box.appendChild(el);
   setTimeout(() => {
     el.style.opacity = '0';
@@ -184,6 +184,7 @@ const VIEW_METADATA = {
   'promotions': { title: 'Chiến Dịch Khuyến Mãi & Vouchers', breadcrumb: 'Marketing / Khuyến Mãi & Vouchers' },
   'reviews':    { title: 'Kiểm Duyệt Đánh Giá & Ảnh Thực Tế', breadcrumb: 'Marketing / Đánh Giá & Ảnh Thực Tế' },
   'customers':  { title: 'Hồ Sơ Khách Hàng & Phân Khúc VIP', breadcrumb: 'Marketing / Khách Hàng & VIP' },
+  'contacts':   { title: 'Quản Lý Liên Hệ & Hỗ Trợ Khách Hàng', breadcrumb: 'Marketing / Liên Hệ Khách Hàng' },
   'news':       { title: 'Quản Lý Tin Tức Hoa & Bài Viết', breadcrumb: 'Marketing / Tin Tức Hoa' },
   'news-ai':    { title: 'AI Tự Động Cập Nhật Tin Tức Hoa', breadcrumb: 'Marketing / AI Tin Tức Tự Động' },
   'reports':    { title: 'Báo Cáo Hoạt Động & Doanh Thu Chi Tiết', breadcrumb: 'Báo Cáo / Doanh Thu & Hiệu Suất' },
@@ -273,6 +274,9 @@ function dispatchViewLoader(viewName) {
       break;
     case 'customers':
       loadAdminCustomers();
+      break;
+    case 'contacts':
+      if (typeof loadAdminContacts === 'function') loadAdminContacts(1);
       break;
     case 'news':
       loadAdminNews();
@@ -704,7 +708,7 @@ async function openOrderDetailModal(orderId) {
         <div>
           <h4 class="font-bold text-stone-800 text-xs mb-1">Thông Tin Người Nhận Hoa:</h4>
           <p class="font-semibold text-stone-900">${escapeHtml(o.receiver_name)} - ${escapeHtml(o.receiver_phone)}</p>
-          <p class="text-stone-600">${escapeHtml(o.receiver_address)}, ${escapeHtml(o.city || 'TP. HCM')}</p>
+          <p class="text-stone-600">${escapeHtml(o.receiver_address)}${o.city ? ', ' + escapeHtml(o.city) : ''}</p>
           <p class="text-rose-600 font-semibold mt-1">Giao: ${escapeHtml(o.delivery_date)} (${escapeHtml(o.delivery_time_slot)})</p>
         </div>
         <div>
@@ -831,7 +835,7 @@ function preparePrintInvoice(o) {
         <div style="width: 48%; border: 1px solid #eee; padding: 10px; border-radius: 8px;">
           <h3 style="font-size: 12px; margin: 0 0 6px 0; text-transform: uppercase; color: #555;">Người Nhận Hoa:</h3>
           <p style="margin: 3px 0;"><strong>${escapeHtml(o.receiver_name)}</strong> - ${escapeHtml(o.receiver_phone)}</p>
-          <p style="margin: 3px 0;">Địa chỉ: ${escapeHtml(o.receiver_address)}, ${escapeHtml(o.city || 'TP. HCM')}</p>
+          <p style="margin: 3px 0;">Địa chỉ: ${escapeHtml(o.receiver_address)}${o.city ? ', ' + escapeHtml(o.city) : ''}</p>
           <p style="margin: 3px 0; color: #be123c;"><strong>Giao ngày: ${escapeHtml(o.delivery_date)} (${escapeHtml(o.delivery_time_slot)})</strong></p>
         </div>
         <div style="width: 48%; border: 1px solid #eee; padding: 10px; border-radius: 8px;">
@@ -1937,6 +1941,15 @@ function snapshotCurrentDynamicInputs() {
       const checked = Array.from(wrapper.querySelectorAll('input[type="checkbox"]:checked')).map(c => c.value);
       const customNote = wrapper.querySelector('[data-multi-custom]')?.value.trim() || '';
       modalAttrValuesState[code] = { value_json: checked, value_text: customNote || checked.join(', ') };
+    } else if (dtype === 'color') {
+      const sel = wrapper.querySelector('select');
+      if (sel && sel.value !== '') {
+        modalAttrValuesState[code] = { value_json: { value: sel.value, label: sel.options[sel.selectedIndex]?.text || sel.value }, value_text: sel.value };
+      } else {
+        const hex = wrapper.querySelector('[data-color-hex]')?.value || '';
+        const lbl = wrapper.querySelector('[data-color-label]')?.value.trim() || '';
+        if (lbl) modalAttrValuesState[code] = { value_json: { value: lbl, label: lbl, color_hex: hex }, value_text: lbl };
+      }
     } else if (dtype === 'dimension') {
       const h = wrapper.querySelector('[data-dim="height"]')?.value;
       const w = wrapper.querySelector('[data-dim="width"]')?.value;
@@ -2014,7 +2027,9 @@ function renderDynamicProductAttributes(typeId) {
 
   container.innerHTML = schemas.map(sch => {
     const code = sch.code;
+    const isVariantAttr = Number(sch.is_variant) === 1;
     const reqMark = sch.is_required == 1 ? '<span class="text-rose-600">*</span>' : '';
+    const varBadge = isVariantAttr ? ' <span class="ml-1 px-1.5 py-0.5 rounded bg-purple-100 text-purple-700 text-[9px] font-bold uppercase">Biến thể</span>' : '';
     const unitHint = sch.unit ? ` <span class="text-stone-400 font-normal">(${escapeHtml(sch.unit)})</span>` : '';
     const saved = modalAttrValuesState[code] || null;
     const savedText = saved?.value_text ?? sch.default_value ?? '';
@@ -2033,6 +2048,49 @@ function renderDynamicProductAttributes(typeId) {
         <option value="">-- Chọn ${escapeHtml(sch.name)} --</option>
         ${(sch.options || []).map(o => `<option value="${escapeHtml(o.option_value)}" ${String(currentVal) === String(o.option_value) ? 'selected' : ''}>${escapeHtml(o.option_label)}</option>`).join('')}
       </select>`;
+    } else if (sch.data_type === 'color') {
+      let curVal = '';
+      let curHex = '#E11D48';
+      let curLabel = '';
+      if (savedJson && typeof savedJson === 'object') {
+        curVal = savedJson.value || '';
+        curHex = savedJson.color_hex || curHex;
+        curLabel = savedJson.label || savedText || '';
+      } else if (savedText) {
+        curLabel = savedText;
+        const matchOpt = (sch.options || []).find(o => o.option_value === savedText || o.option_label === savedText);
+        if (matchOpt) {
+          curVal = matchOpt.option_value;
+          if (matchOpt.color_hex) curHex = matchOpt.color_hex;
+        }
+      }
+      if ((sch.options || []).length > 0) {
+        fieldHtml = `
+          <div class="space-y-1.5">
+            <select class="w-full bg-stone-50 border border-stone-300 rounded-xl px-3 py-2 text-stone-800 focus:outline-none">
+              <option value="">-- Chọn ${escapeHtml(sch.name)} --</option>
+              ${(sch.options || []).map(o => `<option value="${escapeHtml(o.option_value)}" data-hex="${escapeHtml(o.color_hex || '')}" ${String(curVal) === String(o.option_value) ? 'selected' : ''}>${escapeHtml(o.option_label)}${o.color_hex ? ' (' + escapeHtml(o.color_hex) + ')' : ''}</option>`).join('')}
+            </select>
+            <div class="flex flex-wrap gap-1.5">
+              ${(sch.options || []).map(o => `
+                <button type="button" onclick="pickDynamicColorOption(this, '${escapeHtml(o.option_value)}')"
+                  class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full border border-stone-200 bg-white hover:border-rose-400 text-[10px] text-stone-700">
+                  <span class="w-2.5 h-2.5 rounded-full border border-stone-300" style="background:${escapeHtml(o.color_hex || '#e5e7eb')}"></span>
+                  <span>${escapeHtml(o.option_label)}</span>
+                </button>
+              `).join('')}
+            </div>
+          </div>`;
+      } else {
+        fieldHtml = `
+          <div class="flex items-center gap-2">
+            <input type="color" data-color-hex="1" value="${escapeHtml(/^#[0-9a-fA-F]{6}$/.test(curHex) ? curHex : '#E11D48')}"
+              oninput="const lbl=this.parentElement.querySelector('[data-color-label]'); if(lbl && (!lbl.value || lbl.value.startsWith('#'))) lbl.value=this.value.toUpperCase();"
+              class="w-10 h-9 rounded-lg border border-stone-300 bg-white p-0.5 cursor-pointer shrink-0" />
+            <input type="text" data-color-label="1" value="${escapeHtml(curLabel)}" placeholder="Tên màu (VD: Hồng phấn #F472B6)"
+              class="flex-1 bg-stone-50 border border-stone-300 rounded-xl px-3 py-2 text-stone-800 focus:outline-none" />
+          </div>`;
+      }
     } else if (sch.data_type === 'multi_select') {
       const selectedArr = Array.isArray(savedJson) ? savedJson : [];
       const customDisplay = (savedText && !selectedArr.every(v => savedText.includes(v))) ? savedText : '';
@@ -2049,7 +2107,8 @@ function renderDynamicProductAttributes(typeId) {
           <input type="text" data-multi-custom="1" value="${escapeHtml(customDisplay)}" placeholder="Mô tả chi tiết hiển thị (VD: Hồng Đỏ Ecuador & Baby...)" class="w-full bg-white border border-stone-200 rounded-lg px-2.5 py-1.5 text-[11px]" />
         </div>`;
     } else if (sch.data_type === 'boolean') {
-      const bVal = savedNum === 1 || savedNum === '1' || savedText === 'Có' ? '1' : (savedNum === 0 || savedNum === '0' || savedText === 'Không' ? '0' : '');
+      const defBool = sch.default_value === '1' || sch.default_value === 'Có' ? '1' : (sch.default_value === '0' || sch.default_value === 'Không' ? '0' : '');
+      const bVal = savedNum === 1 || savedNum === '1' || savedText === 'Có' ? '1' : (savedNum === 0 || savedNum === '0' || savedText === 'Không' ? '0' : defBool);
       fieldHtml = `<select class="w-full bg-stone-50 border border-stone-300 rounded-xl px-3 py-2 text-stone-800 focus:outline-none">
         <option value="">-- Chọn --</option>
         <option value="1" ${bVal === '1' ? 'selected' : ''}>Có</option>
@@ -2057,7 +2116,8 @@ function renderDynamicProductAttributes(typeId) {
       </select>`;
     } else if (sch.data_type === 'number' || sch.data_type === 'decimal') {
       const step = sch.data_type === 'decimal' ? '0.01' : '1';
-      fieldHtml = `<input type="number" min="0" step="${step}" value="${escapeHtml(savedNum !== '' && savedNum !== null ? savedNum : '')}" placeholder="Nhập số${unitHint ? ' (' + escapeHtml(sch.unit) + ')' : ''}" class="w-full bg-stone-50 border border-stone-300 rounded-xl px-3 py-2 text-stone-800 focus:outline-none" />`;
+      const numVal = (savedNum !== '' && savedNum !== null) ? savedNum : (sch.default_value || '');
+      fieldHtml = `<input type="number" min="0" step="${step}" value="${escapeHtml(numVal)}" placeholder="Nhập số${unitHint ? ' (' + escapeHtml(sch.unit) + ')' : ''}" class="w-full bg-stone-50 border border-stone-300 rounded-xl px-3 py-2 text-stone-800 focus:outline-none" />`;
     } else if (sch.data_type === 'dimension') {
       const dj = (savedJson && typeof savedJson === 'object') ? savedJson : {};
       fieldHtml = `
@@ -2077,12 +2137,20 @@ function renderDynamicProductAttributes(typeId) {
 
     const spanFull = (sch.data_type === 'multi_select' || sch.data_type === 'textarea') ? 'sm:col-span-2' : '';
     return `
-      <div class="${spanFull}" data-attr-code="${escapeHtml(code)}" data-attr-type="${escapeHtml(sch.data_type)}" data-attr-req="${sch.is_required}">
-        <label class="block font-semibold text-stone-700 mb-1">${escapeHtml(sch.name)} ${reqMark}${unitHint}</label>
+      <div class="${spanFull}" data-attr-code="${escapeHtml(code)}" data-attr-name="${escapeHtml(sch.name)}" data-attr-type="${escapeHtml(sch.data_type)}" data-attr-req="${sch.is_required}" data-attr-variant="${isVariantAttr ? 1 : 0}">
+        <label class="block font-semibold text-stone-700 mb-1">${escapeHtml(sch.name)} ${reqMark}${unitHint}${varBadge}</label>
         ${fieldHtml}
       </div>
     `;
   }).join('');
+
+  renderProductVariantsRows();
+}
+
+function pickDynamicColorOption(btn, optVal) {
+  const wrapper = btn.closest('[data-attr-code]');
+  const sel = wrapper?.querySelector('select');
+  if (sel) sel.value = optVal;
 }
 
 function collectDynamicAttributePayload() {
@@ -2098,6 +2166,26 @@ function collectDynamicAttributePayload() {
       const customNote = wrapper.querySelector('[data-multi-custom]')?.value.trim() || '';
       if (checked.length > 0) {
         payload[code] = customNote ? { values: checked, display_text: customNote } : checked;
+      }
+    } else if (dtype === 'color') {
+      const sel = wrapper.querySelector('select');
+      if (sel) {
+        if (sel.value.trim() !== '') payload[code] = sel.value.trim();
+      } else {
+        const hex = wrapper.querySelector('[data-color-hex]')?.value || '';
+        const lbl = wrapper.querySelector('[data-color-label]')?.value.trim() || '';
+        if (lbl) {
+          payload[code] = { value: lbl, label: lbl, color_hex: hex };
+        }
+      }
+    } else if (dtype === 'color') {
+      const sel = wrapper.querySelector('select');
+      if (sel && sel.value !== '') {
+        modalAttrValuesState[code] = { value_json: { value: sel.value, label: sel.options[sel.selectedIndex]?.text || sel.value }, value_text: sel.value };
+      } else {
+        const hex = wrapper.querySelector('[data-color-hex]')?.value || '';
+        const lbl = wrapper.querySelector('[data-color-label]')?.value.trim() || '';
+        if (lbl) modalAttrValuesState[code] = { value_json: { value: lbl, label: lbl, color_hex: hex }, value_text: lbl };
       }
     } else if (dtype === 'dimension') {
       const h = wrapper.querySelector('[data-dim="height"]')?.value;
@@ -2216,14 +2304,88 @@ function renderProductImagesGallery() {
   `).join('');
 }
 
-// Quản lý biến thể sản phẩm
+// Quản lý biến thể sản phẩm & liên kết thuộc tính biến thể
+function getVariantAttributesForCurrentType() {
+  const typeId = parseInt(document.getElementById('prodProductTypeId')?.value || '0', 10);
+  const pt = currentProductTypes.find(t => t.id == typeId);
+  if (!pt || !Array.isArray(pt.attributes)) return [];
+  return pt.attributes.filter(a => Number(a.is_variant) === 1);
+}
+
+function autoGenerateVariantsFromAttributes() {
+  const varAttrs = getVariantAttributesForCurrentType();
+  if (varAttrs.length === 0) return;
+
+  const baseSku = (document.getElementById('prodSku')?.value.trim() || 'SKU').toUpperCase();
+  const basePrice = parseFloat(document.getElementById('prodPrice')?.value || 0) || 0;
+  const baseCost = parseFloat(document.getElementById('prodCostPrice')?.value || 0) || 0;
+
+  // Lấy tối đa 2 thuộc tính có danh sách lựa chọn để tránh bùng nổ tổ hợp
+  const pickAttrs = varAttrs.filter(a => Array.isArray(a.options) && a.options.length > 0).slice(0, 2);
+  if (pickAttrs.length === 0) {
+    addProductVariantRow();
+    return;
+  }
+
+  let combos = [{}];
+  pickAttrs.forEach(a => {
+    const next = [];
+    combos.forEach(c => {
+      a.options.slice(0, 5).forEach(o => {
+        next.push({ ...c, [a.code]: o.option_label || o.option_value });
+      });
+    });
+    combos = next;
+  });
+
+  const existingNames = new Set(modalProductVariants.map(v => String(v.variant_name || '').toLowerCase()));
+  let added = 0;
+  combos.forEach((attrObj, idx) => {
+    const vName = Object.values(attrObj).join(' - ');
+    if (existingNames.has(vName.toLowerCase())) return;
+    const skuSuffix = vName.replace(/[^a-zA-Z0-9]+/g, '').toUpperCase().slice(0, 6) || `V${modalProductVariants.length + 1}`;
+    modalProductVariants.push({
+      id: null,
+      variant_name: vName,
+      sku: `${baseSku}-${skuSuffix}`,
+      attributes_json: attrObj,
+      price: basePrice,
+      original_price: '',
+      cost_price: baseCost,
+      stock_quantity: 10,
+      status: 'active'
+    });
+    existingNames.add(vName.toLowerCase());
+    added++;
+  });
+
+  if (added > 0) {
+    renderProductVariantsRows();
+    showAdminToast(`Đã tạo nhanh ${added} biến thể từ thuộc tính.`);
+  } else {
+    showAdminToast('Các tổ hợp biến thể đã tồn tại sẵn.', 'warning');
+  }
+}
+
 function addProductVariantRow() {
   const baseSku = (document.getElementById('prodSku')?.value.trim() || 'SKU').toUpperCase();
   const idx = modalProductVariants.length + 1;
+  const varAttrs = getVariantAttributesForCurrentType();
+  const initAttrObj = {};
+  const labelParts = [];
+  varAttrs.forEach(a => {
+    if (Array.isArray(a.options) && a.options.length > 0) {
+      const opt = a.options[(idx - 1) % a.options.length];
+      initAttrObj[a.code] = opt.option_label || opt.option_value;
+      labelParts.push(opt.option_label || opt.option_value);
+    }
+  });
+
   modalProductVariants.push({
     id: null,
-    variant_name: `Size ${idx === 1 ? 'S' : idx === 2 ? 'M' : 'L'}`,
+    variant_name: labelParts.length > 0 ? labelParts.join(' - ') : `Size ${idx === 1 ? 'S' : idx === 2 ? 'M' : 'L'}`,
     sku: `${baseSku}-V${idx}`,
+    attributes_json: Object.keys(initAttrObj).length > 0 ? initAttrObj : null,
     price: parseFloat(document.getElementById('prodPrice')?.value || 0) || 0,
     original_price: '',
     cost_price: parseFloat(document.getElementById('prodCostPrice')?.value || 0) || 0,
@@ -2238,18 +2400,76 @@ function removeProductVariantRow(idx) {
   renderProductVariantsRows();
 }
 
+function updateVariantAttrField(varIdx, attrCode, val) {
+  const v = modalProductVariants[varIdx];
+  if (!v) return;
+  if (!v.attributes_json || typeof v.attributes_json !== 'object') v.attributes_json = {};
+  if (String(val).trim() === '') {
+    delete v.attributes_json[attrCode];
+  } else {
+    v.attributes_json[attrCode] = String(val).trim();
+  }
+  const vals = Object.values(v.attributes_json).filter(Boolean);
+  if (vals.length > 0 && (!v.variant_name || v._autoNamed)) {
+    v.variant_name = vals.join(' - ');
+    v._autoNamed = true;
+    const nameInput = document.getElementById(`prodVarName_${varIdx}`);
+    if (nameInput) nameInput.value = v.variant_name;
+  }
+}
+
 function renderProductVariantsRows() {
   const box = document.getElementById('prodVariantsContainer');
+  const summaryEl = document.getElementById('prodVariantAttrSummary');
+  const genBtn = document.getElementById('btnAutoGenVariants');
+  const varAttrs = getVariantAttributesForCurrentType();
+
+  if (summaryEl) {
+    summaryEl.textContent = varAttrs.length > 0
+      ? `Thuộc tính tạo biến thể của loại này: ${varAttrs.map(a => a.name).join(', ')}`
+      : 'Không bắt buộc nếu sản phẩm chỉ bán 1 phiên bản tiêu chuẩn (gán thêm thuộc tính "Biến thể" ở Loại SP nếu muốn)';
+  }
+  if (genBtn) {
+    const hasSelectOpts = varAttrs.some(a => Array.isArray(a.options) && a.options.length > 0);
+    genBtn.classList.toggle('hidden', !hasSelectOpts);
+  }
+
   if (!box) return;
   if (modalProductVariants.length === 0) {
     box.innerHTML = `<div class="text-stone-400 italic py-1">Chưa cấu hình biến thể (Sản phẩm bán theo 1 giá và 1 tồn kho chung).</div>`;
     return;
   }
-  box.innerHTML = modalProductVariants.map((v, idx) => `
-    <div class="grid grid-cols-12 gap-2 items-center p-2 bg-stone-50 border border-stone-200 rounded-xl">
+
+  box.innerHTML = modalProductVariants.map((v, idx) => {
+    const attrObj = (v.attributes_json && typeof v.attributes_json === 'object') ? v.attributes_json : {};
+    const varAttrInputs = varAttrs.length > 0 ? `
+      <div class="col-span-12 flex flex-wrap gap-2 pb-2 mb-1 border-b border-stone-200/70">
+        ${varAttrs.map(a => {
+          const curVal = attrObj[a.code] ?? '';
+          if (Array.isArray(a.options) && a.options.length > 0) {
+            return `
+              <label class="flex items-center gap-1.5 text-[11px]">
+                <span class="font-semibold text-purple-800">${escapeHtml(a.name)}:</span>
+                <select onchange="updateVariantAttrField(${idx}, '${escapeHtml(a.code)}', this.value)" class="bg-white border border-purple-200 rounded-lg px-2 py-1 text-[11px]">
+                  <option value="">-- Chọn --</option>
+                  ${a.options.map(o => `<option value="${escapeHtml(o.option_label)}" ${curVal === o.option_label || curVal === o.option_value ? 'selected' : ''}>${escapeHtml(o.option_label)}</option>`).join('')}
+                </select>
+              </label>`;
+          }
+          return `
+            <label class="flex items-center gap-1.5 text-[11px]">
+              <span class="font-semibold text-purple-800">${escapeHtml(a.name)}:</span>
+              <input type="text" value="${escapeHtml(curVal)}" oninput="updateVariantAttrField(${idx}, '${escapeHtml(a.code)}', this.value)" placeholder="${escapeHtml(a.unit || a.name)}" class="w-24 bg-white border border-purple-200 rounded-lg px-2 py-1 text-[11px]" />
+            </label>`;
+        }).join('')}
+      </div>` : '';
+
+    return `
+    <div class="grid grid-cols-12 gap-2 items-center p-2.5 bg-stone-50 border border-stone-200 rounded-xl">
+      ${varAttrInputs}
       <div class="col-span-3">
         <label class="block text-[10px] text-stone-500">Tên biến thể *</label>
-        <input type="text" value="${escapeHtml(v.variant_name || '')}" oninput="modalProductVariants[${idx}].variant_name=this.value" placeholder="Size M (20 cành)" class="w-full bg-white border border-stone-300 rounded-lg px-2 py-1 text-xs" />
+        <input id="prodVarName_${idx}" type="text" value="${escapeHtml(v.variant_name || '')}" oninput="modalProductVariants[${idx}].variant_name=this.value; modalProductVariants[${idx}]._autoNamed=false;" placeholder="Size M (10 bông)" class="w-full bg-white border border-stone-300 rounded-lg px-2 py-1 text-xs" />
       </div>
       <div class="col-span-2">
         <label class="block text-[10px] text-stone-500">SKU *</label>
@@ -2271,10 +2491,11 @@ function renderProductVariantsRows() {
         </select>
       </div>
       <div class="col-span-1 text-right pt-3">
-        <button type="button" onclick="removeProductVariantRow(${idx})" class="p-1.5 bg-rose-50 hover:bg-rose-100 text-rose-600 rounded-lg"><i class="ph ph-trash"></i></button>
+        <button type="button" onclick="removeProductVariantRow(${idx})" aria-label="Xóa biến thể" class="p-1.5 bg-rose-50 hover:bg-rose-100 text-rose-600 rounded-lg"><i class="ph ph-trash"></i></button>
       </div>
     </div>
-  `).join('');
+  `;
+  }).join('');
 }
 
 // Quản lý thành phần Combo
@@ -2345,6 +2566,24 @@ async function handleProductSubmit(e) {
 
   if (modalProductImages.length === 0) {
     showFormAlert('prodFormAlert', 'Sản phẩm phải có ít nhất 1 hình ảnh đại diện.');
+    return;
+  }
+
+  // Kiểm tra các thuộc tính bắt buộc ở Frontend trước khi gửi API
+  const attrPayload = collectDynamicAttributePayload();
+  const hasVariantsNow = modalProductVariants.length > 0;
+  const missingReq = [];
+  document.querySelectorAll('#prodDynamicAttrsContainer [data-attr-code]').forEach(w => {
+    const isReq = w.getAttribute('data-attr-req') === '1';
+    const isVarAttr = w.getAttribute('data-attr-variant') === '1';
+    const code = w.getAttribute('data-attr-code');
+    const aName = w.getAttribute('data-attr-name') || code;
+    if (isReq && !(hasVariantsNow && isVarAttr) && (attrPayload[code] === undefined || attrPayload[code] === '')) {
+      missingReq.push(aName);
+    }
+  });
+  if (missingReq.length > 0) {
+    showFormAlert('prodFormAlert', `Vui lòng nhập thuộc tính bắt buộc: ${missingReq.join(', ')}.`);
     return;
   }
 
@@ -2431,23 +2670,30 @@ async function openProductDetailModal(id) {
       ? (p.visible_attributes || []).map(a => `
           <div class="p-2.5 bg-stone-50 rounded-xl border border-stone-200/70">
             <span class="text-[10px] uppercase font-bold text-stone-400 block">${escapeHtml(a.name)}</span>
-            <strong class="text-stone-800 text-xs">${escapeHtml(a.value_text || (a.value_number !== null ? String(a.value_number) : '--'))}</strong>
+            <strong class="text-stone-800 text-xs inline-flex items-center gap-1.5 mt-0.5">
+              ${a.color_hex ? `<span class="w-3 h-3 rounded-full border border-stone-300 shrink-0" style="background:${escapeHtml(a.color_hex)}"></span>` : ''}
+              <span>${escapeHtml(a.value_text || (a.value_number !== null ? String(a.value_number) : '--'))}</span>
+            </strong>
           </div>`).join('')
       : `<div class="col-span-full text-stone-400 italic">Chưa nhập thuộc tính riêng.</div>`;
 
     const varsHtml = (p.variants || []).length > 0
       ? `<table class="w-full text-left border border-stone-200 rounded-xl overflow-hidden text-xs">
           <thead class="bg-stone-50 text-[10px] uppercase text-stone-400">
-            <tr><th class="py-2 px-3">Biến thể</th><th class="py-2 px-3">SKU</th><th class="py-2 px-3">Giá bán</th><th class="py-2 px-3">Tồn kho</th><th class="py-2 px-3">Trạng thái</th></tr>
+            <tr><th class="py-2 px-3">Biến thể</th><th class="py-2 px-3">Thuộc tính</th><th class="py-2 px-3">SKU</th><th class="py-2 px-3">Giá bán</th><th class="py-2 px-3">Tồn kho</th><th class="py-2 px-3">Trạng thái</th></tr>
           </thead>
           <tbody class="divide-y divide-stone-100">
-            ${p.variants.map(v => `<tr>
+            ${p.variants.map(v => {
+              const aJson = (v.attributes_json && typeof v.attributes_json === 'object') ? Object.entries(v.attributes_json).map(([k, val]) => `${escapeHtml(k)}: ${escapeHtml(val)}`).join(' • ') : '--';
+              return `<tr>
               <td class="py-2 px-3 font-semibold">${escapeHtml(v.variant_name)}</td>
+              <td class="py-2 px-3 text-[11px] text-stone-500">${aJson}</td>
               <td class="py-2 px-3 font-mono">${escapeHtml(v.sku)}</td>
               <td class="py-2 px-3 font-bold text-rose-600">${formatMoney(v.price)}</td>
               <td class="py-2 px-3">${v.stock_quantity}</td>
               <td class="py-2 px-3">${v.status === 'active' ? 'Đang bán' : 'Ngừng bán'}</td>
-            </tr>`).join('')}
+            </tr>`;
+            }).join('')}
           </tbody>
         </table>`
       : `<p class="text-stone-400 italic">Sản phẩm không chia biến thể.</p>`;
@@ -2553,16 +2799,41 @@ async function handleDeleteProduct(id, name) {
 // ==========================================================================
 // 5B. PHÂN HỆ QUẢN LÝ LOẠI SẢN PHẨM & THUỘC TÍNH ĐỘNG
 // ==========================================================================
+const ATTR_GROUP_LABELS = {
+  floral: 'Hoa & Thành phần',
+  appearance: 'Màu sắc & Kiểu dáng',
+  packaging: 'Bao bì & Phụ kiện',
+  specification: 'Kích thước & Thông số',
+  variant: 'Quy cách & Biến thể',
+  policy: 'Chính sách & Nội dung',
+  general: 'Nhóm chung'
+};
+
+let currentProductTypeSubTab = 'attributes';
+let selectedMappingTypeId = null;
+let mappingDraftRows = [];
+let modalAttrOptionsState = [];
+let attrCodeManuallyEdited = false;
+
 function switchProductTypeSubTab(tab) {
+  currentProductTypeSubTab = tab;
+  const isAttrs = tab === 'attributes';
+  const isMapping = tab === 'mapping';
   const isTypes = tab === 'types';
-  document.getElementById('productTypesPanel').classList.toggle('hidden', !isTypes);
-  document.getElementById('attributesPanel').classList.toggle('hidden', isTypes);
-  document.getElementById('btnSubTabTypes').className = isTypes
-    ? 'px-4 py-2 rounded-xl text-xs font-bold bg-rose-600 text-white shadow-sm flex items-center space-x-1.5'
-    : 'px-4 py-2 rounded-xl text-xs font-bold bg-white text-stone-600 hover:text-stone-900 border border-stone-200 flex items-center space-x-1.5';
-  document.getElementById('btnSubTabAttrs').className = !isTypes
-    ? 'px-4 py-2 rounded-xl text-xs font-bold bg-rose-600 text-white shadow-sm flex items-center space-x-1.5'
-    : 'px-4 py-2 rounded-xl text-xs font-bold bg-white text-stone-600 hover:text-stone-900 border border-stone-200 flex items-center space-x-1.5';
+
+  document.getElementById('attributesPanel')?.classList.toggle('hidden', !isAttrs);
+  document.getElementById('typeMappingPanel')?.classList.toggle('hidden', !isMapping);
+  document.getElementById('productTypesPanel')?.classList.toggle('hidden', !isTypes);
+
+  const activeCls = 'px-4 py-2 rounded-xl text-xs font-bold bg-rose-600 text-white shadow-sm flex items-center space-x-1.5';
+  const idleCls = 'px-4 py-2 rounded-xl text-xs font-bold bg-white text-stone-600 hover:text-stone-900 border border-stone-200 flex items-center space-x-1.5';
+  if (document.getElementById('btnSubTabAttrs')) document.getElementById('btnSubTabAttrs').className = isAttrs ? activeCls : idleCls;
+  if (document.getElementById('btnSubTabMapping')) document.getElementById('btnSubTabMapping').className = isMapping ? activeCls : idleCls;
+  if (document.getElementById('btnSubTabTypes')) document.getElementById('btnSubTabTypes').className = isTypes ? activeCls : idleCls;
+
+  if (isMapping) {
+    renderTypeMappingPanel();
+  }
 }
 
 async function loadProductTypesAndAttributes() {
@@ -2577,9 +2848,21 @@ async function loadProductTypesAndAttributes() {
     if (jsonA.success) currentAllAttributes = jsonA.data || [];
     renderProductTypesTable();
     renderAttributesTable();
+    if (!selectedMappingTypeId && currentProductTypes.length > 0) {
+      selectedMappingTypeId = currentProductTypes[0].id;
+    }
+    if (currentProductTypeSubTab === 'mapping') {
+      renderTypeMappingPanel();
+    }
   } catch (e) {
     showAdminToast('Không thể tải dữ liệu loại sản phẩm & thuộc tính.', 'error');
   }
+}
+
+function openTypeMappingForType(typeId) {
+  selectedMappingTypeId = parseInt(typeId, 10);
+  mappingDraftRows = [];
+  switchProductTypeSubTab('mapping');
 }
 
 function renderProductTypesTable() {
@@ -2591,7 +2874,7 @@ function renderProductTypesTable() {
   }
   tbody.innerHTML = currentProductTypes.map(t => {
     const chips = (t.attributes || []).slice(0, 6).map(a =>
-      `<span class="inline-block px-1.5 py-0.5 bg-stone-100 text-stone-700 rounded text-[10px] mr-1 mb-1">${escapeHtml(a.name)}${a.is_required == 1 ? '<span class="text-rose-600">*</span>' : ''}</span>`
+      `<span class="inline-block px-1.5 py-0.5 ${a.is_variant == 1 ? 'bg-purple-50 text-purple-700 border border-purple-200' : 'bg-stone-100 text-stone-700'} rounded text-[10px] mr-1 mb-1">${escapeHtml(a.name)}${a.is_required == 1 ? '<span class="text-rose-600">*</span>' : ''}</span>`
     ).join('') + ((t.attributes || []).length > 6 ? `<span class="text-[10px] text-stone-400">+${t.attributes.length - 6} khác</span>` : '');
     const isActive = t.status === 'active';
     return `
@@ -2610,13 +2893,211 @@ function renderProductTypesTable() {
           <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${isActive ? 'bg-emerald-100 text-emerald-800' : 'bg-stone-200 text-stone-600'}">${isActive ? 'Hiển thị' : 'Đang ẩn'}</span>
         </td>
         <td class="py-3 px-4 text-right whitespace-nowrap space-x-1">
-          <button onclick="openProductTypeModal(${t.id})" class="px-2.5 py-1 bg-stone-100 hover:bg-stone-200 text-stone-800 rounded-lg text-[11px] font-semibold">Sửa &amp; Thuộc tính</button>
+          <button onclick="openTypeMappingForType(${t.id})" class="px-2.5 py-1 bg-rose-50 hover:bg-rose-100 text-rose-700 rounded-lg text-[11px] font-semibold">Gán Thuộc Tính</button>
+          <button onclick="openProductTypeModal(${t.id})" class="px-2.5 py-1 bg-stone-100 hover:bg-stone-200 text-stone-800 rounded-lg text-[11px] font-semibold">Sửa</button>
           <button onclick="toggleProductTypeStatus(${t.id}, '${t.status}')" class="p-1.5 hover:bg-amber-50 text-amber-600 rounded-lg" title="${isActive ? 'Ẩn loại' : 'Hiện loại'}"><i class="ph ${isActive ? 'ph-eye-slash' : 'ph-eye'}"></i></button>
           <button onclick="deleteProductType(${t.id}, '${escapeHtml(t.name).replace(/'/g, "\\'")}', ${t.total_product_count || 0})" class="p-1.5 hover:bg-rose-100 text-rose-600 rounded-lg" title="Xóa an toàn"><i class="ph ph-trash"></i></button>
         </td>
       </tr>
     `;
   }).join('');
+}
+
+// ---------- C. GÁN THUỘC TÍNH CHO TỪNG LOẠI SẢN PHẨM ----------
+function renderTypeMappingPanel() {
+  const listEl = document.getElementById('mappingTypesList');
+  if (!listEl) return;
+
+  if (currentProductTypes.length === 0) {
+    listEl.innerHTML = `<div class="p-4 text-xs text-stone-400 text-center">Chưa có loại sản phẩm nào.</div>`;
+    return;
+  }
+  if (!selectedMappingTypeId || !currentProductTypes.some(t => t.id == selectedMappingTypeId)) {
+    selectedMappingTypeId = currentProductTypes[0].id;
+  }
+
+  const selType = currentProductTypes.find(t => t.id == selectedMappingTypeId);
+  if (document.getElementById('mappingSelectedTypeName')) {
+    document.getElementById('mappingSelectedTypeName').textContent = selType ? selType.name : '--';
+  }
+
+  // Nạp lại bản nháp theo loại đang chọn
+  mappingDraftRows = (selType?.attributes || []).map((a, idx) => ({
+    attribute_id: Number(a.id),
+    name: a.name,
+    code: a.code,
+    data_type: a.data_type,
+    options: a.options || [],
+    is_required: Number(a.is_required) === 1 ? 1 : 0,
+    is_filterable: Number(a.type_filterable ?? a.is_filterable) === 1 ? 1 : 0,
+    is_variant: Number(a.is_variant) === 1 ? 1 : 0,
+    is_visible: Number(a.is_visible) === 1 ? 1 : 0,
+    sort_order: Number(a.sort_order ?? (idx + 1)),
+    default_value: a.default_value || ''
+  }));
+
+  listEl.innerHTML = currentProductTypes.map(t => {
+    const active = t.id == selectedMappingTypeId;
+    return `
+      <button type="button" onclick="selectedMappingTypeId=${t.id}; renderTypeMappingPanel();"
+        class="w-full text-left px-3 py-2.5 rounded-xl flex items-center justify-between gap-2 transition ${active ? 'bg-rose-50 text-rose-900 border border-rose-200 font-bold' : 'hover:bg-stone-50 text-stone-700 border border-transparent'}">
+        <div class="min-w-0">
+          <div class="text-xs truncate">${escapeHtml(t.name)}</div>
+          <div class="text-[10px] text-stone-400 font-mono">${escapeHtml(t.code)} • ${t.total_product_count || 0} SP</div>
+        </div>
+        <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${active ? 'bg-rose-600 text-white' : 'bg-stone-100 text-stone-600'}">${(t.attributes || []).length}</span>
+      </button>
+    `;
+  }).join('');
+
+  renderMappingAttributesTable();
+}
+
+function renderMappingAttributesTable() {
+  const tbody = document.getElementById('mappingAttributesTableBody');
+  const addSel = document.getElementById('mappingAddAttrSelect');
+  if (!tbody) return;
+
+  mappingDraftRows.sort((a, b) => Number(a.sort_order) - Number(b.sort_order));
+  const assignedIds = new Set(mappingDraftRows.map(r => Number(r.attribute_id)));
+
+  if (addSel) {
+    const available = currentAllAttributes.filter(a => Number(a.is_active) === 1 && !assignedIds.has(Number(a.id)));
+    addSel.innerHTML = `<option value="">-- Chọn thuộc tính để gắn (${available.length} khả dụng) --</option>` +
+      available.map(a => `<option value="${a.id}">${escapeHtml(a.name)} [${escapeHtml(a.code)}] (${escapeHtml(String(a.data_type).toUpperCase())})</option>`).join('');
+  }
+
+  if (mappingDraftRows.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="8" class="text-center py-8 text-stone-400">Loại sản phẩm này chưa có thuộc tính nào. Hãy chọn thuộc tính phía trên để gắn.</td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = mappingDraftRows.map((row, idx) => {
+    let defaultInputHtml = `<input type="text" value="${escapeHtml(row.default_value || '')}" oninput="mappingDraftRows[${idx}].default_value=this.value" placeholder="Mặc định..." class="w-32 bg-stone-50 border border-stone-200 rounded-lg px-2 py-1 text-[11px]" />`;
+    if ((row.data_type === 'select' || row.data_type === 'color') && Array.isArray(row.options) && row.options.length > 0) {
+      defaultInputHtml = `
+        <select onchange="mappingDraftRows[${idx}].default_value=this.value" class="w-32 bg-stone-50 border border-stone-200 rounded-lg px-2 py-1 text-[11px]">
+          <option value="">-- Không --</option>
+          ${row.options.map(o => `<option value="${escapeHtml(o.option_value)}" ${row.default_value === o.option_value ? 'selected' : ''}>${escapeHtml(o.option_label)}</option>`).join('')}
+        </select>`;
+    } else if (row.data_type === 'boolean') {
+      defaultInputHtml = `
+        <select onchange="mappingDraftRows[${idx}].default_value=this.value" class="w-24 bg-stone-50 border border-stone-200 rounded-lg px-2 py-1 text-[11px]">
+          <option value="">-- Không --</option>
+          <option value="1" ${row.default_value === '1' ? 'selected' : ''}>Có</option>
+          <option value="0" ${row.default_value === '0' ? 'selected' : ''}>Không</option>
+        </select>`;
+    }
+
+    return `
+      <tr class="hover:bg-stone-50/80">
+        <td class="py-2.5 px-3">
+          <div class="flex items-center gap-1">
+            <input type="number" min="0" value="${row.sort_order}" onchange="mappingDraftRows[${idx}].sort_order=parseInt(this.value||'0',10); renderMappingAttributesTable();" class="w-12 bg-stone-50 border border-stone-200 rounded px-1.5 py-1 text-center font-mono text-[11px]" />
+            <div class="flex flex-col">
+              <button type="button" onclick="moveMappingRow(${idx}, -1)" ${idx === 0 ? 'disabled' : ''} class="text-stone-400 hover:text-stone-900 disabled:opacity-30 leading-none"><i class="ph ph-caret-up"></i></button>
+              <button type="button" onclick="moveMappingRow(${idx}, 1)" ${idx === mappingDraftRows.length - 1 ? 'disabled' : ''} class="text-stone-400 hover:text-stone-900 disabled:opacity-30 leading-none"><i class="ph ph-caret-down"></i></button>
+            </div>
+          </div>
+        </td>
+        <td class="py-2.5 px-3">
+          <strong class="text-stone-900 block">${escapeHtml(row.name)}</strong>
+          <span class="font-mono text-[10px] text-stone-400">${escapeHtml(row.code)} • ${escapeHtml(String(row.data_type).toUpperCase())}</span>
+        </td>
+        <td class="py-2.5 px-3 text-center"><input type="checkbox" ${row.is_required == 1 ? 'checked' : ''} onchange="mappingDraftRows[${idx}].is_required=this.checked?1:0" class="w-4 h-4 rounded text-rose-600" /></td>
+        <td class="py-2.5 px-3 text-center"><input type="checkbox" ${row.is_filterable == 1 ? 'checked' : ''} onchange="mappingDraftRows[${idx}].is_filterable=this.checked?1:0" class="w-4 h-4 rounded text-rose-600" /></td>
+        <td class="py-2.5 px-3 text-center"><input type="checkbox" ${row.is_variant == 1 ? 'checked' : ''} onchange="mappingDraftRows[${idx}].is_variant=this.checked?1:0" class="w-4 h-4 rounded text-purple-600" /></td>
+        <td class="py-2.5 px-3 text-center"><input type="checkbox" ${row.is_visible == 1 ? 'checked' : ''} onchange="mappingDraftRows[${idx}].is_visible=this.checked?1:0" class="w-4 h-4 rounded text-emerald-600" /></td>
+        <td class="py-2.5 px-3">${defaultInputHtml}</td>
+        <td class="py-2.5 px-3 text-right">
+          <button type="button" onclick="removeAttrFromMapping(${idx})" aria-label="Gỡ thuộc tính" class="p-1.5 text-rose-600 hover:bg-rose-50 rounded-lg"><i class="ph ph-x"></i></button>
+        </td>
+      </tr>
+    `;
+  }).join('');
+}
+
+function moveMappingRow(idx, dir) {
+  const target = idx + dir;
+  if (target < 0 || target >= mappingDraftRows.length) return;
+  const tmp = mappingDraftRows[idx];
+  mappingDraftRows[idx] = mappingDraftRows[target];
+  mappingDraftRows[target] = tmp;
+  mappingDraftRows.forEach((r, i) => { r.sort_order = i + 1; });
+  renderMappingAttributesTable();
+}
+
+function addAttrToSelectedTypeMapping() {
+  const sel = document.getElementById('mappingAddAttrSelect');
+  const aid = parseInt(sel?.value || '0', 10);
+  if (!aid) return;
+  const attr = currentAllAttributes.find(a => Number(a.id) === aid);
+  if (!attr) return;
+  if (mappingDraftRows.some(r => Number(r.attribute_id) === aid)) return;
+
+  mappingDraftRows.push({
+    attribute_id: aid,
+    name: attr.name,
+    code: attr.code,
+    data_type: attr.data_type,
+    options: attr.options || [],
+    is_required: 0,
+    is_filterable: Number(attr.is_filterable) === 1 ? 1 : 0,
+    is_variant: attr.attribute_group === 'variant' ? 1 : 0,
+    is_visible: 1,
+    sort_order: mappingDraftRows.length + 1,
+    default_value: ''
+  });
+  renderMappingAttributesTable();
+}
+
+function removeAttrFromMapping(idx) {
+  mappingDraftRows.splice(idx, 1);
+  mappingDraftRows.forEach((r, i) => { r.sort_order = i + 1; });
+  renderMappingAttributesTable();
+}
+
+async function saveTypeMappingConfig(confirmRemoveUsed = false) {
+  if (!selectedMappingTypeId) return;
+  const btn = document.getElementById('mappingSaveBtn');
+  if (btn) { btn.disabled = true; btn.textContent = 'Đang lưu...'; }
+  try {
+    const res = await fetch(`../api/admin/product_types.php?id=${selectedMappingTypeId}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        mapping_only: 1,
+        confirm_remove_used: confirmRemoveUsed ? 1 : 0,
+        attributes: mappingDraftRows.map((r, i) => ({
+          attribute_id: r.attribute_id,
+          is_required: r.is_required ? 1 : 0,
+          is_filterable: r.is_filterable ? 1 : 0,
+          is_variant: r.is_variant ? 1 : 0,
+          is_visible: r.is_visible ? 1 : 0,
+          sort_order: Number(r.sort_order || (i + 1)),
+          default_value: r.default_value || ''
+        }))
+      })
+    });
+    const json = await res.json();
+    if (res.status === 409 && json.code === 'ATTRIBUTES_IN_USE') {
+      if (confirm(json.message)) {
+        return saveTypeMappingConfig(true);
+      }
+      return;
+    }
+    if (json.success) {
+      showAdminToast('Đã lưu cấu hình thuộc tính cho loại sản phẩm!');
+      await loadProductTypesAndAttributes();
+      renderTypeMappingPanel();
+    } else {
+      showAdminToast(json.message || 'Lỗi lưu cấu hình.', 'error');
+    }
+  } catch (e) {
+    showAdminToast('Lỗi kết nối máy chủ.', 'error');
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = 'Lưu Cấu Hình Loại SP'; }
+  }
 }
 
 function openProductTypeModal(typeId = null) {
@@ -2647,11 +3128,12 @@ function openProductTypeModal(typeId = null) {
           <span class="font-semibold text-stone-800">${escapeHtml(a.name)}</span>
           <span class="text-[10px] font-mono text-stone-400">(${escapeHtml(a.data_type)})</span>
         </label>
-        <div class="flex items-center gap-3 text-[11px]">
+        <div class="flex items-center flex-wrap gap-2.5 text-[11px]">
           <label class="flex items-center gap-1 cursor-pointer"><input type="checkbox" class="pt-attr-req rounded text-rose-600" ${link && link.is_required == 1 ? 'checked' : ''} /><span>Bắt buộc</span></label>
           <label class="flex items-center gap-1 cursor-pointer"><input type="checkbox" class="pt-attr-filt rounded text-rose-600" ${link ? (link.type_filterable == 1 ? 'checked' : '') : (a.is_filterable == 1 ? 'checked' : '')} /><span>Lọc Client</span></label>
+          <label class="flex items-center gap-1 cursor-pointer"><input type="checkbox" class="pt-attr-var rounded text-purple-600" ${link && link.is_variant == 1 ? 'checked' : ''} /><span>Biến thể</span></label>
           <label class="flex items-center gap-1 cursor-pointer"><input type="checkbox" class="pt-attr-vis rounded text-rose-600" ${!link || link.is_visible == 1 ? 'checked' : ''} /><span>Hiện SP</span></label>
-          <input type="number" min="0" value="${link ? (link.sort_order ?? 1) : 99}" class="pt-attr-sort w-14 bg-white border border-stone-300 rounded px-1.5 py-0.5 text-center" title="Thứ tự" />
+          <input type="number" min="0" value="${link ? (link.sort_order ?? 1) : 99}" class="pt-attr-sort w-12 bg-white border border-stone-300 rounded px-1.5 py-0.5 text-center" title="Thứ tự" />
         </div>
       </div>
     `;
@@ -2675,6 +3157,7 @@ async function handleProductTypeSubmit(e, confirmRemoveUsed = false) {
         attribute_id: parseInt(row.getAttribute('data-pt-attr-id'), 10),
         is_required: row.querySelector('.pt-attr-req')?.checked ? 1 : 0,
         is_filterable: row.querySelector('.pt-attr-filt')?.checked ? 1 : 0,
+        is_variant: row.querySelector('.pt-attr-var')?.checked ? 1 : 0,
         is_visible: row.querySelector('.pt-attr-vis')?.checked ? 1 : 0,
         sort_order: parseInt(row.querySelector('.pt-attr-sort')?.value || '99', 10),
       });
@@ -2745,55 +3228,227 @@ async function deleteProductType(id, name, prodCount) {
   else showAdminToast(json.message || 'Không thể xóa.', 'error');
 }
 
+// ---------- A. DANH SÁCH THUỘC TÍNH & B. CHI TIẾT / QUẢN LÝ GIÁ TRỊ ----------
 function renderAttributesTable() {
   const tbody = document.getElementById('attributesTableBody');
   if (!tbody) return;
   const q = (document.getElementById('attrSearchInput')?.value || '').trim().toLowerCase();
-  const list = currentAllAttributes.filter(a => !q || a.name.toLowerCase().includes(q) || a.code.toLowerCase().includes(q));
+  const grpFilter = document.getElementById('attrGroupFilter')?.value || 'all';
+  const typeFilter = document.getElementById('attrTypeFilter')?.value || 'all';
+  const statusFilter = document.getElementById('attrStatusFilter')?.value || 'all';
+
+  const list = currentAllAttributes.filter(a => {
+    const matchQ = !q || a.name.toLowerCase().includes(q) || a.code.toLowerCase().includes(q) || (a.description || '').toLowerCase().includes(q);
+    const matchGrp = grpFilter === 'all' || (a.attribute_group || 'general') === grpFilter;
+    const matchType = typeFilter === 'all' || a.data_type === typeFilter;
+    const matchStatus = statusFilter === 'all' || (statusFilter === 'active' ? a.is_active == 1 : a.is_active != 1);
+    return matchQ && matchGrp && matchType && matchStatus;
+  });
+
   if (list.length === 0) {
-    tbody.innerHTML = `<tr><td colspan="7" class="text-center py-8 text-stone-400">Không tìm thấy thuộc tính.</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="7" class="text-center py-8 text-stone-400">Không tìm thấy thuộc tính phù hợp.</td></tr>`;
     return;
   }
   tbody.innerHTML = list.map(a => {
-    const typesHtml = (a.assigned_types || []).map(tl => `<span class="inline-block px-1.5 py-0.5 bg-rose-50 text-rose-700 rounded text-[10px] mr-1 mb-0.5">${escapeHtml(tl.type_name)}</span>`).join('');
+    const grpLabel = ATTR_GROUP_LABELS[a.attribute_group || 'general'] || a.attribute_group || 'Chung';
+    const optPreview = (a.options || []).slice(0, 4).map(o =>
+      `<span class="inline-flex items-center gap-1 px-1.5 py-0.5 bg-stone-50 border border-stone-200 rounded text-[10px] mr-1 mb-0.5">
+        ${o.color_hex ? `<span class="w-2.5 h-2.5 rounded-full border border-stone-300" style="background:${escapeHtml(o.color_hex)}"></span>` : ''}
+        <span>${escapeHtml(o.option_label)}</span>
+      </span>`
+    ).join('') + ((a.options || []).length > 4 ? `<span class="text-[10px] text-stone-400">+${a.options.length - 4}</span>` : '');
+    const active = Number(a.is_active) === 1;
+
     return `
       <tr class="hover:bg-stone-50">
-        <td class="py-3 px-4"><strong class="text-stone-900 block">${escapeHtml(a.name)}</strong><span class="font-mono text-[10px] text-stone-400">${escapeHtml(a.code)}</span></td>
-        <td class="py-3 px-4"><span class="px-2 py-0.5 rounded bg-stone-100 font-mono text-[11px]">${escapeHtml(a.data_type)}</span></td>
-        <td class="py-3 px-4 text-[11px]">${a.unit ? `ĐV: <strong>${escapeHtml(a.unit)}</strong>` : ''} ${a.options?.length ? `<span class="text-stone-500">(${a.options.length} lựa chọn)</span>` : ''}</td>
-        <td class="py-3 px-4">${a.is_filterable == 1 ? '<span class="text-emerald-700 font-bold">Có lọc</span>' : '<span class="text-stone-400">Không</span>'}</td>
-        <td class="py-3 px-4 max-w-xs">${typesHtml || '<span class="text-stone-400 italic">Chưa gán</span>'}</td>
-        <td class="py-3 px-4 text-center font-mono">${a.values_count || 0}</td>
+        <td class="py-3 px-4">
+          <strong class="text-stone-900 block">${escapeHtml(a.name)}</strong>
+          <span class="font-mono text-[10px] text-stone-400">${escapeHtml(a.code)} • TT: ${a.sort_order ?? 0}</span>
+        </td>
+        <td class="py-3 px-4">
+          <span class="px-2 py-0.5 rounded bg-stone-100 font-mono text-[10px] font-bold text-stone-800 uppercase">${escapeHtml(a.data_type)}</span>
+          <span class="block text-[10px] text-stone-400 mt-1">${escapeHtml(grpLabel)}</span>
+        </td>
+        <td class="py-3 px-4 max-w-xs">
+          ${a.unit ? `<div class="text-[10px] text-stone-500 mb-0.5">Đơn vị: <strong>${escapeHtml(a.unit)}</strong></div>` : ''}
+          ${(a.options || []).length > 0 ? `<div>${optPreview}</div>` : '<span class="text-[10px] text-stone-400 italic">Nhập trực tiếp</span>'}
+        </td>
+        <td class="py-3 px-4 text-center">
+          <span class="px-2 py-0.5 rounded-full bg-rose-50 text-rose-700 font-bold text-[11px]">${a.types_count || 0} loại</span>
+        </td>
+        <td class="py-3 px-4 text-center font-mono font-semibold">${a.values_count || 0}</td>
+        <td class="py-3 px-4 text-center">
+          <button type="button" onclick="toggleAttributeActive(${a.id}, ${active ? 1 : 0})"
+            class="px-2 py-0.5 rounded-full text-[10px] font-bold transition ${active ? 'bg-emerald-100 text-emerald-800 hover:bg-emerald-200' : 'bg-stone-200 text-stone-600 hover:bg-stone-300'}">
+            ${active ? 'Hoạt động' : 'Đang tắt'}
+          </button>
+        </td>
         <td class="py-3 px-4 text-right whitespace-nowrap space-x-1">
-          <button onclick="openAttributeModal(${a.id})" class="px-2.5 py-1 bg-stone-100 hover:bg-stone-200 rounded-lg text-[11px] font-semibold">Sửa</button>
-          <button onclick="deleteAttribute(${a.id}, '${escapeHtml(a.name).replace(/'/g, "\\'")}', ${a.values_count || 0})" class="p-1.5 hover:bg-rose-100 text-rose-600 rounded-lg"><i class="ph ph-trash"></i></button>
+          <button onclick="openAttributeModal(${a.id})" class="px-2.5 py-1 bg-stone-100 hover:bg-stone-200 text-stone-800 rounded-lg text-[11px] font-semibold">Chi tiết / Sửa</button>
+          <button onclick="deleteAttribute(${a.id}, '${escapeHtml(a.name).replace(/'/g, "\\'")}', ${a.values_count || 0})" aria-label="Xóa thuộc tính" class="p-1.5 hover:bg-rose-100 text-rose-600 rounded-lg"><i class="ph ph-trash"></i></button>
         </td>
       </tr>
     `;
   }).join('');
 }
 
-function toggleAttrOptionsBlock() {
-  const dt = document.getElementById('attrDataType')?.value;
-  document.getElementById('attrOptionsBlock').classList.toggle('hidden', dt !== 'select' && dt !== 'multi_select');
+function slugifyAttrKeyClient(text) {
+  return String(text || '')
+    .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .replace(/đ/g, 'd').replace(/Đ/g, 'D')
+    .toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '');
 }
 
-function openAttributeModal(attrId = null) {
+function onAttributeNameInput() {
+  const id = document.getElementById('attrEditId')?.value;
+  if (id || attrCodeManuallyEdited) return;
+  const nameEl = document.getElementById('attrName');
+  const codeEl = document.getElementById('attrCode');
+  if (nameEl && codeEl) codeEl.value = slugifyAttrKeyClient(nameEl.value);
+}
+
+function toggleAttrOptionsBlock() {
+  const dt = document.getElementById('attrDataType')?.value;
+  const showOpts = dt === 'select' || dt === 'multi_select' || dt === 'color';
+  document.getElementById('attrOptionsBlock')?.classList.toggle('hidden', !showOpts);
+  if (showOpts) {
+    if (modalAttrOptionsState.length === 0) {
+      addAttrOptionRow();
+    } else {
+      renderAttrOptionsRows();
+    }
+  }
+}
+
+function addAttrOptionRow() {
+  modalAttrOptionsState.push({
+    option_label: '',
+    option_value: '',
+    color_hex: document.getElementById('attrDataType')?.value === 'color' ? '#E11D48' : '',
+    sort_order: modalAttrOptionsState.length + 1
+  });
+  renderAttrOptionsRows();
+}
+
+function removeAttrOptionRow(idx) {
+  modalAttrOptionsState.splice(idx, 1);
+  renderAttrOptionsRows();
+}
+
+function renderAttrOptionsRows() {
+  const box = document.getElementById('attrOptionsRowsList');
+  if (!box) return;
+  const dt = document.getElementById('attrDataType')?.value || 'select';
+  const isColorType = dt === 'color' || document.getElementById('attrCode')?.value === 'dominant_color';
+
+  if (modalAttrOptionsState.length === 0) {
+    box.innerHTML = `<div class="text-stone-400 italic text-[11px] py-2">Chưa có giá trị nào. Nhấn "+ Thêm Giá Trị" để thêm.</div>`;
+    return;
+  }
+
+  box.innerHTML = modalAttrOptionsState.map((opt, idx) => `
+    <div class="grid grid-cols-12 gap-2 items-center bg-white p-2 rounded-xl border border-stone-200">
+      <div class="${isColorType ? 'col-span-4' : 'col-span-5'}">
+        <input type="text" value="${escapeHtml(opt.option_label || '')}" placeholder="Tên hiển thị (VD: Hồng, Size M)"
+          oninput="modalAttrOptionsState[${idx}].option_label=this.value; if(!modalAttrOptionsState[${idx}]._customVal){modalAttrOptionsState[${idx}].option_value=slugifyAttrKeyClient(this.value).replace(/_/g,'-'); const vEl=document.getElementById('attrOptVal_${idx}'); if(vEl)vEl.value=modalAttrOptionsState[${idx}].option_value;}"
+          class="w-full bg-stone-50 border border-stone-200 rounded-lg px-2 py-1 text-xs" />
+      </div>
+      <div class="${isColorType ? 'col-span-3' : 'col-span-4'}">
+        <input id="attrOptVal_${idx}" type="text" value="${escapeHtml(opt.option_value || '')}" placeholder="Mã (VD: hong)"
+          oninput="modalAttrOptionsState[${idx}].option_value=this.value; modalAttrOptionsState[${idx}]._customVal=true;"
+          class="w-full bg-stone-50 border border-stone-200 rounded-lg px-2 py-1 font-mono text-[11px]" />
+      </div>
+      ${isColorType ? `
+        <div class="col-span-3 flex items-center gap-1">
+          <input type="color" value="${escapeHtml(/^#[0-9a-fA-F]{6}$/.test(opt.color_hex || '') ? opt.color_hex : '#E11D48')}"
+            onchange="modalAttrOptionsState[${idx}].color_hex=this.value.toUpperCase(); this.nextElementSibling.value=this.value.toUpperCase();"
+            class="w-7 h-7 rounded border border-stone-200 cursor-pointer shrink-0 p-0.5" />
+          <input type="text" value="${escapeHtml(opt.color_hex || '')}" placeholder="#hex"
+            oninput="modalAttrOptionsState[${idx}].color_hex=this.value"
+            class="w-full bg-stone-50 border border-stone-200 rounded-lg px-1.5 py-1 font-mono text-[10px]" />
+        </div>
+      ` : ''}
+      <div class="${isColorType ? 'col-span-1' : 'col-span-2'}">
+        <input type="number" min="1" value="${opt.sort_order ?? (idx + 1)}"
+          oninput="modalAttrOptionsState[${idx}].sort_order=parseInt(this.value||'1',10)"
+          class="w-full bg-stone-50 border border-stone-200 rounded-lg px-1 py-1 text-center text-[11px]" title="Thứ tự" />
+      </div>
+      <div class="col-span-1 text-right">
+        <button type="button" onclick="removeAttrOptionRow(${idx})" aria-label="Xóa giá trị" class="p-1 text-rose-600 hover:bg-rose-50 rounded-lg"><i class="ph ph-x"></i></button>
+      </div>
+    </div>
+  `).join('');
+}
+
+async function openAttributeModal(attrId = null) {
   showFormAlert('attrFormAlert', '');
+  attrCodeManuallyEdited = false;
   const a = attrId ? currentAllAttributes.find(x => x.id == attrId) : null;
-  document.getElementById('attrModalTitle').textContent = a ? `Sửa Thuộc Tính: ${a.name}` : 'Thêm Thuộc Tính Động Mới';
+  document.getElementById('attrModalTitle').textContent = a ? `Chi Tiết & Sửa Thuộc Tính: ${a.name}` : 'Thêm Thuộc Tính Động Mới';
   document.getElementById('attrEditId').value = a ? a.id : '';
   document.getElementById('attrName').value = a ? a.name : '';
   document.getElementById('attrCode').value = a ? a.code : '';
   document.getElementById('attrCode').readOnly = Boolean(a);
+  document.getElementById('attrGroup').value = a ? (a.attribute_group || 'general') : 'general';
   document.getElementById('attrDataType').value = a ? a.data_type : 'text';
   document.getElementById('attrUnit').value = a ? (a.unit || '') : '';
+  document.getElementById('attrSortOrder').value = a ? (a.sort_order ?? 0) : (currentAllAttributes.length + 1);
   document.getElementById('attrDesc').value = a ? (a.description || '') : '';
   document.getElementById('attrIsFilterable').checked = a ? a.is_filterable == 1 : false;
   document.getElementById('attrIsActive').checked = a ? a.is_active == 1 : true;
-  document.getElementById('attrOptionsText').value = (a && a.options) ? a.options.map(o => `${o.option_value} | ${o.option_label}`).join('\n') : '';
+
+  modalAttrOptionsState = (a && Array.isArray(a.options))
+    ? a.options.map((o, idx) => ({
+        option_label: o.option_label || '',
+        option_value: o.option_value || '',
+        color_hex: o.color_hex || '',
+        sort_order: o.sort_order ?? (idx + 1),
+        _customVal: true
+      }))
+    : [];
+
   toggleAttrOptionsBlock();
+
+  const usageBox = document.getElementById('attrUsageDetailSection');
+  if (a) {
+    usageBox?.classList.remove('hidden');
+    renderAttrUsageSummary(a.assigned_types || [], a.values_count || 0, []);
+    try {
+      const res = await fetch(`../api/admin/attributes.php?id=${a.id}`);
+      const json = await res.json();
+      if (json.success && json.data) {
+        renderAttrUsageSummary(json.data.assigned_types || [], json.data.values_count || 0, json.data.sample_products || []);
+      }
+    } catch (e) {}
+  } else {
+    usageBox?.classList.add('hidden');
+  }
+
   document.getElementById('attributeModal').classList.remove('hidden');
+}
+
+function renderAttrUsageSummary(assignedTypes, valCount, sampleProducts) {
+  const badge = document.getElementById('attrUsageCountBadge');
+  const typesWrap = document.getElementById('attrAssignedTypesSummary');
+  const prodsWrap = document.getElementById('attrSampleProductsSummary');
+  if (badge) badge.textContent = `${valCount} sản phẩm đang lưu giá trị`;
+  if (typesWrap) {
+    typesWrap.innerHTML = assignedTypes.length > 0
+      ? assignedTypes.map(tl => `
+          <button type="button" onclick="closeAttributeModal(); openTypeMappingForType(${tl.product_type_id});"
+            class="px-2.5 py-1 rounded-full bg-white border border-rose-200 text-rose-800 text-[11px] font-semibold hover:bg-rose-100 transition">
+            ${escapeHtml(tl.type_name)}
+            ${tl.is_required == 1 ? '• Bắt buộc' : ''}
+            ${tl.is_filterable == 1 ? '• Lọc' : ''}
+            ${tl.is_variant == 1 ? '• Biến thể' : ''}
+          </button>`).join('')
+      : `<span class="text-stone-400 italic text-[11px]">Chưa gắn vào loại sản phẩm nào.</span>`;
+  }
+  if (prodsWrap) {
+    prodsWrap.innerHTML = sampleProducts.length > 0
+      ? `Sản phẩm mẫu đang dùng: ${sampleProducts.slice(0, 5).map(p => `<span class="font-medium text-stone-700">${escapeHtml(p.name)}</span>`).join(', ')}`
+      : '';
+  }
 }
 
 function closeAttributeModal() {
@@ -2805,24 +3460,25 @@ async function handleAttributeSubmit(e) {
   const id = document.getElementById('attrEditId').value;
   const isEdit = id !== '';
   const dt = document.getElementById('attrDataType').value;
-  const options = [];
-  if (dt === 'select' || dt === 'multi_select') {
-    const lines = document.getElementById('attrOptionsText').value.split('\n').map(s => s.trim()).filter(Boolean);
-    lines.forEach((line, idx) => {
-      if (line.includes('|')) {
-        const [val, lbl] = line.split('|').map(x => x.trim());
-        options.push({ option_value: val, option_label: lbl || val, sort_order: idx + 1 });
-      } else {
-        options.push({ option_label: line, sort_order: idx + 1 });
-      }
-    });
+  let options = [];
+  if (dt === 'select' || dt === 'multi_select' || dt === 'color') {
+    options = modalAttrOptionsState
+      .filter(o => String(o.option_label || '').trim() !== '')
+      .map((o, idx) => ({
+        option_label: String(o.option_label).trim(),
+        option_value: String(o.option_value || '').trim(),
+        color_hex: String(o.color_hex || '').trim(),
+        sort_order: Number(o.sort_order || (idx + 1))
+      }));
   }
 
   const payload = {
     name: document.getElementById('attrName').value.trim(),
     code: document.getElementById('attrCode').value.trim(),
+    attribute_group: document.getElementById('attrGroup').value,
     data_type: dt,
     unit: document.getElementById('attrUnit').value.trim(),
+    sort_order: parseInt(document.getElementById('attrSortOrder').value || '0', 10),
     description: document.getElementById('attrDesc').value.trim(),
     is_filterable: document.getElementById('attrIsFilterable').checked ? 1 : 0,
     is_active: document.getElementById('attrIsActive').checked ? 1 : 0,
@@ -2844,15 +3500,30 @@ async function handleAttributeSubmit(e) {
   }
 }
 
+async function toggleAttributeActive(id, curActive) {
+  const res = await fetch(`../api/admin/attributes.php?id=${id}`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ is_active: curActive ? 0 : 1 })
+  });
+  const json = await res.json();
+  if (json.success) {
+    showAdminToast(json.message);
+    loadProductTypesAndAttributes();
+  }
+}
+
 async function deleteAttribute(id, name, valCnt) {
-  let url = `../api/admin/attributes.php?id=${id}`;
   if (valCnt > 0) {
-    if (!confirm(`Thuộc tính "${name}" đang có ${valCnt} dữ liệu sản phẩm. Bạn có chắc muốn xóa kèm toàn bộ giá trị này khỏi các sản phẩm không?`)) return;
-    url += '&force_clear_values=1';
-  } else if (!confirm(`Xác nhận xóa thuộc tính "${name}"?`)) {
+    if (confirm(`Không thể xóa thuộc tính "${name}" vì đang có ${valCnt} dữ liệu sản phẩm sử dụng.\n\nBạn có muốn chuyển thuộc tính này sang trạng thái "Đang tắt" thay cho xóa không?`)) {
+      return toggleAttributeActive(id, 1);
+    }
     return;
   }
-  const res = await fetch(url, { method: 'DELETE' });
+  if (!confirm(`Xác nhận xóa thuộc tính "${name}"?`)) {
+    return;
+  }
+  const res = await fetch(`../api/admin/attributes.php?id=${id}`, { method: 'DELETE' });
   const json = await res.json();
   if (json.success) { showAdminToast(json.message); loadProductTypesAndAttributes(); }
   else showAdminToast(json.message || 'Không thể xóa.', 'error');
@@ -4341,7 +5012,7 @@ function renderAdminReviewsTable(reviews) {
       replyHtml = `
         <button onclick="openReplyModal(${r.id}, '${escapeHtml(r.user_name || 'Khách hàng')}', '${escapeHtml(r.comment || '')}')" 
                 class="text-[11px] font-semibold text-rose-600 hover:text-rose-700 flex items-center space-x-1 hover:underline">
-          <i class="ph ph-chat-text-bold"></i>
+          <i class="ph ph-chat-text"></i>
           <span>Gửi phản hồi shop</span>
         </button>
       `;

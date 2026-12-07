@@ -92,11 +92,15 @@ if ($method === 'POST') {
     }
 
     $sessionId = ChatValidator::sanitizeSessionId((string)($input['session_id'] ?? ''));
+    $contextProductId = isset($input['product_id']) ? (int)$input['product_id'] : null;
+    if ($contextProductId !== null && $contextProductId <= 0) {
+        $contextProductId = null;
+    }
 
     try {
         $aiService = new AIService();
         // Tuyệt đối chỉ truyền $sessionUserId lấy từ $_SESSION['user_id'], bỏ qua mọi user_id từ body
-        $result = $aiService->handleMessage($sessionId, (string)$validated['clean_message'], $sessionUserId);
+        $result = $aiService->handleMessage($sessionId, (string)$validated['clean_message'], $sessionUserId, $contextProductId);
 
         if (empty($result['success'])) {
             $status = ($result['error_code'] ?? '') === 'INVALID_INPUT' ? 400 : 503;

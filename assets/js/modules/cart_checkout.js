@@ -629,7 +629,7 @@ async function handleCheckoutSubmit(event) {
     receiverName: receiverName,
     receiverPhone: receiverPhone,
     address: address,
-    city: 'TP. Hồ Chí Minh',
+    city: (form.city && form.city.value) ? form.city.value.trim() : 'Đắk Lắk',
     deliveryDate: form.deliveryDate.value,
     deliveryTime: form.deliveryTime.value,
     bannerMessage: form.bannerMessage.value.trim(),
@@ -950,7 +950,7 @@ function renderPaymentStatusView(payment, order = null, hintResult = null) {
     stopPaymentTimers();
     headerHtml = `
       <div class="w-16 h-16 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mx-auto mb-3 text-3xl">
-        <i class="ph ph-check-circle-bold"></i>
+        <i class="ph ph-check-circle"></i>
       </div>
       <h3 class="text-2xl font-bold text-stone-900 mb-1 font-serif-title">Đặt Hoa Thành Công (COD)!</h3>
       <p class="text-xs text-stone-500 mb-4">Mã đơn: <strong class="text-rose-600 font-mono text-sm">${escapeHtml(orderCode)}</strong> • Trạng thái tiền: <span class="font-bold text-amber-700">Chưa thu (Trả khi nhận hoa)</span></p>
@@ -965,7 +965,7 @@ function renderPaymentStatusView(payment, order = null, hintResult = null) {
     stopPaymentTimers();
     headerHtml = `
       <div class="w-16 h-16 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mx-auto mb-3 text-3xl">
-        <i class="ph ph-seal-check-bold"></i>
+        <i class="ph ph-seal-check"></i>
       </div>
       <h3 class="text-2xl font-bold text-emerald-700 mb-1 font-serif-title">Thanh Toán Thành Công!</h3>
       <p class="text-xs text-stone-500 mb-4">Đơn hàng <strong class="text-rose-600 font-mono text-sm">${escapeHtml(orderCode)}</strong> đã được tự động xác nhận.</p>

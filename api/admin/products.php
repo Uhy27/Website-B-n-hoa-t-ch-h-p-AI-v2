@@ -91,8 +91,14 @@ try {
         $where = [];
         $params = [];
         if ($search !== '') {
-            $where[] = '(p.name LIKE :s1 OR p.sku LIKE :s2 OR p.primary_flower LIKE :s3 OR p.secondary_flower LIKE :s4 OR EXISTS (SELECT 1 FROM product_variants pv WHERE pv.product_id = p.id AND pv.sku LIKE :s5))';
+            $slugKw = bloomora_slugify($search);
             $kw = "%{$search}%";
+            if ($slugKw !== '') {
+                $where[] = '(p.name LIKE :s1 OR p.sku LIKE :s2 OR p.primary_flower LIKE :s3 OR p.secondary_flower LIKE :s4 OR p.slug LIKE :s6 OR EXISTS (SELECT 1 FROM product_variants pv WHERE pv.product_id = p.id AND pv.sku LIKE :s5))';
+                $params[':s6'] = "%{$slugKw}%";
+            } else {
+                $where[] = '(p.name LIKE :s1 OR p.sku LIKE :s2 OR p.primary_flower LIKE :s3 OR p.secondary_flower LIKE :s4 OR EXISTS (SELECT 1 FROM product_variants pv WHERE pv.product_id = p.id AND pv.sku LIKE :s5))';
+            }
             $params[':s1'] = $kw;
             $params[':s2'] = $kw;
             $params[':s3'] = $kw;
@@ -308,8 +314,9 @@ try {
         $newId = (int)$pdo->lastInsertId();
 
         // Lưu giá trị thuộc tính động (kiểm tra kiểu dữ liệu & trường bắt buộc)
+        $hasVariantsInput = !empty($in['variants']) && is_array($in['variants']);
         $attrValues = is_array($in['attributes'] ?? null) ? $in['attributes'] : [];
-        ProductService::saveProductAttributes($pdo, $newId, $productTypeId, $attrValues, true, true);
+        ProductService::saveProductAttributes($pdo, $newId, $productTypeId, $attrValues, true, true, $hasVariantsInput);
         ProductService::syncLegacyMirrorColumns($pdo, $newId, $productTypeId);
 
         // Lưu thư viện hình ảnh
@@ -450,11 +457,12 @@ try {
             $pdo->prepare('UPDATE products SET ' . implode(', ', $sets) . ', updated_at = NOW() WHERE id = :id')->execute($params);
         }
 
+        $hasVariantsInput = !empty($in['variants']) && is_array($in['variants']);
         if (isset($in['attributes']) && is_array($in['attributes'])) {
-            ProductService::saveProductAttributes($pdo, $id, $newTypeId, $in['attributes'], true, true);
+            ProductService::saveProductAttributes($pdo, $id, $newTypeId, $in['attributes'], true, true, $hasVariantsInput);
             ProductService::syncLegacyMirrorColumns($pdo, $id, $newTypeId);
         } elseif ($typeChanged) {
-            ProductService::saveProductAttributes($pdo, $id, $newTypeId, [], true, true);
+            ProductService::saveProductAttributes($pdo, $id, $newTypeId, [], true, true, $hasVariantsInput);
             ProductService::syncLegacyMirrorColumns($pdo, $id, $newTypeId);
         }
 

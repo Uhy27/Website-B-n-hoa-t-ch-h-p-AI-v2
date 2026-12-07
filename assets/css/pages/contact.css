@@ -1,0 +1,29 @@
+/* Bloomora Contact Us Styles */
+.contact-hero-bg {
+  background: radial-gradient(circle at top right, rgba(251, 207, 232, 0.28), transparent 45%),
+              linear-gradient(180deg, #fffaf5 0%, #fffdf9 100%);
+}
+
+.contact-honeypot-wrap {
+  position: absolute;
+  left: -9999px;
+  top: -9999px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.contact-field-error {
+  color: #be123c;
+  font-size: 12px;
+  font-weight: 500;
+  margin-top: 5px;
+  min-height: 16px;
+}
+
+.contact-input-invalid {
+  border-color: #e11d48 !important;
+  background-color: #fff5f6 !important;
+}

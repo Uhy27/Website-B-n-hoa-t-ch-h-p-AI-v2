@@ -140,7 +140,7 @@ $adminRole = $roleLabels[$rawRole] ?? 'Nhân Viên';
           <span class="px-3 text-[10px] font-bold tracking-wider text-stone-300 uppercase block mb-1.5">TỔNG QUAN</span>
           <div class="space-y-1">
             <button onclick="switchView('dashboard')" id="nav-dashboard" class="sidebar-link w-full flex items-center space-x-3 px-3 py-2 rounded-xl text-stone-300 hover:text-white hover:bg-stone-800/80 transition">
-              <i class="ph ph-squares-four text-lg text-rose-400"></i>
+              <i class="ph ph-squares-four text-lg text-stone-400"></i>
               <span>Bảng Điều Khiển</span>
             </button>
           </div>
@@ -152,18 +152,18 @@ $adminRole = $roleLabels[$rawRole] ?? 'Nhân Viên';
           <div class="space-y-1">
             <button onclick="switchView('orders')" id="nav-orders" class="sidebar-link w-full flex items-center justify-between px-3 py-2 rounded-xl text-stone-300 hover:text-white hover:bg-stone-800/80 transition">
               <div class="flex items-center space-x-3">
-                <i class="ph ph-shopping-cart text-lg text-rose-400"></i>
+                <i class="ph ph-shopping-cart text-lg text-stone-400"></i>
                 <span>Quản Lý Đơn Hàng</span>
               </div>
               <span id="badgeActiveOrders" class="hidden px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-rose-600 text-white">0</span>
             </button>
             <button onclick="switchView('payments')" id="nav-payments" class="sidebar-link w-full flex items-center space-x-3 px-3 py-2 rounded-xl text-stone-300 hover:text-white hover:bg-stone-800/80 transition">
-              <i class="ph ph-credit-card text-lg text-emerald-400"></i>
+              <i class="ph ph-credit-card text-lg text-stone-400"></i>
               <span>Thanh Toán & Đối Soát</span>
             </button>
             <button onclick="switchView('delivery')" id="nav-delivery" class="sidebar-link w-full flex items-center justify-between px-3 py-2 rounded-xl text-stone-300 hover:text-white hover:bg-stone-800/80 transition">
               <div class="flex items-center space-x-3">
-                <i class="ph ph-truck text-lg text-amber-400"></i>
+                <i class="ph ph-truck text-lg text-stone-400"></i>
                 <span>Điều Phối & QC Giao Hoa</span>
               </div>
               <span id="badgePendingQC" class="hidden px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-500 text-white">0</span>
@@ -176,24 +176,24 @@ $adminRole = $roleLabels[$rawRole] ?? 'Nhân Viên';
           <span class="px-3 text-[10px] font-bold tracking-wider text-stone-300 uppercase block mb-1.5">DANH MỤC & KHO HOA</span>
           <div class="space-y-1">
             <button onclick="switchView('products')" id="nav-products" class="sidebar-link w-full flex items-center space-x-3 px-3 py-2 rounded-xl text-stone-300 hover:text-white hover:bg-stone-800/80 transition">
-              <i class="ph ph-flower-tulip text-lg text-rose-400"></i>
+              <i class="ph ph-flower-tulip text-lg text-stone-400"></i>
               <span>Sản Phẩm Hoa Tươi</span>
             </button>
             <button onclick="switchView('product-types')" id="nav-product-types" class="sidebar-link w-full flex items-center space-x-3 px-3 py-2 rounded-xl text-stone-300 hover:text-white hover:bg-stone-800/80 transition">
-              <i class="ph ph-sliders-horizontal text-lg text-amber-400"></i>
+              <i class="ph ph-sliders-horizontal text-lg text-stone-400"></i>
               <span>Loại SP &amp; Thuộc Tính</span>
             </button>
             <button onclick="switchView('images')" id="nav-images" class="sidebar-link w-full flex items-center space-x-3 px-3 py-2 rounded-xl text-stone-300 hover:text-white hover:bg-stone-800/80 transition">
-              <i class="ph ph-images text-lg text-sky-400"></i>
+              <i class="ph ph-images text-lg text-stone-400"></i>
               <span>Thư Viện Hình Ảnh</span>
             </button>
             <button onclick="switchView('categories')" id="nav-categories" class="sidebar-link w-full flex items-center space-x-3 px-3 py-2 rounded-xl text-stone-300 hover:text-white hover:bg-stone-800/80 transition">
-              <i class="ph ph-tag text-lg text-purple-400"></i>
+              <i class="ph ph-tag text-lg text-stone-400"></i>
               <span>Danh Mục Hoa</span>
             </button>
             <button onclick="switchView('inventory')" id="nav-inventory" class="sidebar-link w-full flex items-center justify-between px-3 py-2 rounded-xl text-stone-300 hover:text-white hover:bg-stone-800/80 transition">
               <div class="flex items-center space-x-3">
-                <i class="ph ph-package text-lg text-blue-400"></i>
+                <i class="ph ph-package text-lg text-stone-400"></i>
                 <span>Kho & Nguyên Phụ Liệu</span>
               </div>
               <span id="badgeLowStock" class="hidden px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-rose-500 text-white">0</span>
@@ -206,26 +206,33 @@ $adminRole = $roleLabels[$rawRole] ?? 'Nhân Viên';
           <span class="px-3 text-[10px] font-bold tracking-wider text-stone-300 uppercase block mb-1.5">MARKETING & CHĂM SÓC</span>
           <div class="space-y-1">
             <button onclick="switchView('promotions')" id="nav-promotions" class="sidebar-link w-full flex items-center space-x-3 px-3 py-2 rounded-xl text-stone-300 hover:text-white hover:bg-stone-800/80 transition">
-              <i class="ph ph-ticket text-lg text-amber-400"></i>
+              <i class="ph ph-ticket text-lg text-stone-400"></i>
               <span>Khuyến Mãi & Vouchers</span>
             </button>
             <button onclick="switchView('reviews')" id="nav-reviews" class="sidebar-link w-full flex items-center justify-between px-3 py-2 rounded-xl text-stone-300 hover:text-white hover:bg-stone-800/80 transition">
               <div class="flex items-center space-x-3">
-                <i class="ph ph-star text-lg text-amber-400"></i>
+                <i class="ph ph-star text-lg text-stone-400"></i>
                 <span>Đánh Giá & Ảnh Thực Tế</span>
               </div>
               <span id="badgePendingReviews" class="hidden px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-500 text-white">0</span>
             </button>
             <button onclick="switchView('customers')" id="nav-customers" class="sidebar-link w-full flex items-center space-x-3 px-3 py-2 rounded-xl text-stone-300 hover:text-white hover:bg-stone-800/80 transition">
-              <i class="ph ph-users text-lg text-teal-400"></i>
+              <i class="ph ph-users text-lg text-stone-400"></i>
               <span>Khách Hàng & VIP</span>
             </button>
+            <button onclick="switchView('contacts')" id="nav-contacts" class="sidebar-link w-full flex items-center justify-between px-3 py-2 rounded-xl text-stone-300 hover:text-white hover:bg-stone-800/80 transition">
+              <div class="flex items-center space-x-3">
+                <i class="ph ph-envelope-simple text-lg text-stone-400"></i>
+                <span>Liên Hệ Khách Hàng</span>
+              </div>
+              <span id="badgeNewContacts" class="hidden px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-rose-600 text-white">0</span>
+            </button>
             <button onclick="switchView('news')" id="nav-news" class="sidebar-link w-full flex items-center space-x-3 px-3 py-2 rounded-xl text-stone-300 hover:text-white hover:bg-stone-800/80 transition">
-              <i class="ph ph-newspaper text-lg text-rose-300"></i>
+              <i class="ph ph-newspaper text-lg text-stone-400"></i>
               <span>Tin Tức Hoa</span>
             </button>
             <button onclick="switchView('news-ai')" id="nav-news-ai" class="sidebar-link w-full flex items-center space-x-3 px-3 py-2 rounded-xl text-stone-300 hover:text-white hover:bg-stone-800/80 transition">
-              <i class="ph ph-sparkle text-lg text-amber-300"></i>
+              <i class="ph ph-sparkle text-lg text-stone-400"></i>
               <span>AI Tin Tức Tự Động</span>
             </button>
           </div>
@@ -236,11 +243,11 @@ $adminRole = $roleLabels[$rawRole] ?? 'Nhân Viên';
           <span class="px-3 text-[10px] font-bold tracking-wider text-stone-300 uppercase block mb-1.5">BÁO CÁO & HỆ THỐNG</span>
           <div class="space-y-1">
             <button onclick="switchView('reports')" id="nav-reports" class="sidebar-link w-full flex items-center space-x-3 px-3 py-2 rounded-xl text-stone-300 hover:text-white hover:bg-stone-800/80 transition">
-              <i class="ph ph-chart-line-up text-lg text-emerald-400"></i>
+              <i class="ph ph-chart-line-up text-lg text-stone-400"></i>
               <span>Báo Cáo & Phân Tích</span>
             </button>
             <button onclick="switchView('staff')" id="nav-staff" class="sidebar-link w-full flex items-center space-x-3 px-3 py-2 rounded-xl text-stone-300 hover:text-white hover:bg-stone-800/80 transition">
-              <i class="ph ph-shield-check text-lg text-rose-400"></i>
+              <i class="ph ph-shield-check text-lg text-stone-400"></i>
               <span>Nhân Sự & Phân Quyền</span>
             </button>
             <button onclick="switchView('settings')" id="nav-settings" class="sidebar-link w-full flex items-center space-x-3 px-3 py-2 rounded-xl text-stone-300 hover:text-white hover:bg-stone-800/80 transition">
@@ -331,7 +338,7 @@ $adminRole = $roleLabels[$rawRole] ?? 'Nhân Viên';
               <h3 id="dashTotalRevenue" class="text-2xl font-bold text-stone-900 font-serif-title">-- ₫</h3>
               <span class="text-[11px] text-emerald-600 font-medium">Hôm nay: <strong id="dashTodayRevenue" class="font-bold">-- ₫</strong></span>
             </div>
-            <div class="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-2xl shadow-sm">
+            <div class="w-10 h-10 rounded-xl bg-stone-50 border border-stone-200/80 text-stone-600 flex items-center justify-center text-xl">
               <i class="ph ph-money"></i>
             </div>
           </div>
@@ -343,7 +350,7 @@ $adminRole = $roleLabels[$rawRole] ?? 'Nhân Viên';
               <h3 id="dashTotalOrders" class="text-2xl font-bold text-stone-900 font-serif-title">--</h3>
               <span class="text-[11px] text-blue-600 font-medium">Khách hàng & vãng lai</span>
             </div>
-            <div class="w-12 h-12 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center text-2xl shadow-sm">
+            <div class="w-10 h-10 rounded-xl bg-stone-50 border border-stone-200/80 text-stone-600 flex items-center justify-center text-xl">
               <i class="ph ph-shopping-cart"></i>
             </div>
           </div>
@@ -355,7 +362,7 @@ $adminRole = $roleLabels[$rawRole] ?? 'Nhân Viên';
               <h3 id="dashPendingOrders" class="text-2xl font-bold text-amber-600 font-serif-title">--</h3>
               <span class="text-[11px] text-purple-600 font-medium">Đang giao: <strong id="dashDeliveringOrders">--</strong></span>
             </div>
-            <div class="w-12 h-12 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center text-2xl shadow-sm">
+            <div class="w-10 h-10 rounded-xl bg-stone-50 border border-stone-200/80 text-stone-600 flex items-center justify-center text-xl">
               <i class="ph ph-flower-lotus"></i>
             </div>
           </div>
@@ -367,7 +374,7 @@ $adminRole = $roleLabels[$rawRole] ?? 'Nhân Viên';
               <h3 id="dashLowStockCount" class="text-2xl font-bold text-rose-600 font-serif-title">--</h3>
               <span class="text-[11px] text-rose-500 font-medium">Sản phẩm & vật tư sắp hết</span>
             </div>
-            <div class="w-12 h-12 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center text-2xl shadow-sm">
+            <div class="w-10 h-10 rounded-xl bg-rose-50/80 border border-rose-200/70 text-rose-600 flex items-center justify-center text-xl">
               <i class="ph ph-warning-circle"></i>
             </div>
           </div>
@@ -484,7 +491,7 @@ $adminRole = $roleLabels[$rawRole] ?? 'Nhân Viên';
                 <span>Lọc</span>
               </button>
               <button onclick="openCreateOrderModal()" class="px-3.5 py-2 bg-rose-600 hover:bg-rose-700 text-white rounded-xl font-bold shadow transition flex items-center space-x-1">
-                <i class="ph ph-plus-bold"></i>
+                <i class="ph ph-plus"></i>
                 <span>Tạo Đơn Hàng</span>
               </button>
             </div>
@@ -496,13 +503,11 @@ $adminRole = $roleLabels[$rawRole] ?? 'Nhân Viên';
               <thead class="bg-stone-50 text-[11px] text-stone-400 uppercase border-b border-stone-200/80">
                 <tr>
                   <th class="py-3 px-4 font-semibold">Mã Đơn</th>
-                  <th class="py-3 px-4 font-semibold">Khách Hàng / Nhận</th>
-                  <th class="py-3 px-4 font-semibold">Giao Hàng</th>
-                  <th class="py-3 px-4 font-semibold">Sản Phẩm Hoa</th>
-                  <th class="py-3 px-4 font-semibold">Thiệp / Băng Rôn</th>
+                  <th class="py-3 px-4 font-semibold">Khách Hàng</th>
+                  <th class="py-3 px-4 font-semibold">Ngày Đặt</th>
                   <th class="py-3 px-4 font-semibold">Tổng Tiền</th>
-                  <th class="py-3 px-4 font-semibold">Trạng Thái</th>
-                  <th class="py-3 px-4 font-semibold">Ảnh Thành Phẩm</th>
+                  <th class="py-3 px-4 font-semibold">Thanh Toán</th>
+                  <th class="py-3 px-4 font-semibold">Trạng Thái Đơn</th>
                   <th class="py-3 px-4 font-semibold text-right">Thao Tác</th>
                 </tr>
               </thead>
@@ -855,30 +860,34 @@ $adminRole = $roleLabels[$rawRole] ?? 'Nhân Viên';
       <!-- ================= 6B. VIEW: PRODUCT TYPES & DYNAMIC ATTRIBUTES ================= -->
       <section id="view-product-types" class="hidden space-y-5">
         <div class="flex flex-wrap items-center justify-between gap-3">
-          <div class="flex items-center space-x-2">
-            <button onclick="switchProductTypeSubTab('types')" id="btnSubTabTypes" class="px-4 py-2 rounded-xl text-xs font-bold bg-rose-600 text-white shadow-sm flex items-center space-x-1.5">
-              <i class="ph ph-squares-four"></i>
-              <span>Quản Lý Loại Sản Phẩm</span>
-            </button>
-            <button onclick="switchProductTypeSubTab('attributes')" id="btnSubTabAttrs" class="px-4 py-2 rounded-xl text-xs font-bold bg-white text-stone-600 hover:text-stone-900 border border-stone-200 flex items-center space-x-1.5">
+          <div class="flex flex-wrap items-center gap-2">
+            <button onclick="switchProductTypeSubTab('attributes')" id="btnSubTabAttrs" class="px-4 py-2 rounded-xl text-xs font-bold bg-rose-600 text-white shadow-sm flex items-center space-x-1.5">
               <i class="ph ph-sliders"></i>
-              <span>Quản Lý Thuộc Tính Động</span>
+              <span>Thư Viện Thuộc Tính</span>
+            </button>
+            <button onclick="switchProductTypeSubTab('mapping')" id="btnSubTabMapping" class="px-4 py-2 rounded-xl text-xs font-bold bg-white text-stone-600 hover:text-stone-900 border border-stone-200 flex items-center space-x-1.5">
+              <i class="ph ph-tree-structure"></i>
+              <span>Gán Thuộc Tính Theo Loại SP</span>
+            </button>
+            <button onclick="switchProductTypeSubTab('types')" id="btnSubTabTypes" class="px-4 py-2 rounded-xl text-xs font-bold bg-white text-stone-600 hover:text-stone-900 border border-stone-200 flex items-center space-x-1.5">
+              <i class="ph ph-squares-four"></i>
+              <span>Loại Sản Phẩm</span>
             </button>
           </div>
           <div class="flex items-center space-x-2">
-            <button onclick="openProductTypeModal()" class="px-4 py-2 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-xs font-bold shadow-sm flex items-center space-x-1.5">
-              <i class="ph ph-plus-circle text-base"></i>
+            <button onclick="openProductTypeModal()" class="px-4 py-2 bg-white hover:bg-stone-50 text-stone-700 border border-stone-200 rounded-xl text-xs font-bold shadow-xs flex items-center space-x-1.5">
+              <i class="ph ph-plus text-base"></i>
               <span>Thêm Loại Sản Phẩm</span>
             </button>
-            <button onclick="openAttributeModal()" class="px-4 py-2 bg-stone-900 hover:bg-black text-white rounded-xl text-xs font-bold shadow-sm flex items-center space-x-1.5">
-              <i class="ph ph-plus-circle text-base"></i>
+            <button onclick="openAttributeModal()" class="px-4 py-2 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-xs font-bold shadow-sm flex items-center space-x-1.5">
+              <i class="ph ph-plus text-base"></i>
               <span>Thêm Thuộc Tính</span>
             </button>
           </div>
         </div>
 
         <!-- Panel 1: Product Types -->
-        <div id="productTypesPanel" class="bg-white rounded-3xl border border-stone-200 shadow-sm overflow-hidden">
+        <div id="productTypesPanel" class="hidden bg-white rounded-3xl border border-stone-200 shadow-sm overflow-hidden">
           <div class="p-5 border-b border-stone-100">
             <h3 class="text-base font-bold text-stone-900 font-serif-title">Danh Sách Loại Sản Phẩm &amp; Bộ Thuộc Tính Riêng</h3>
             <p class="text-xs text-stone-400">Mỗi loại sản phẩm sở hữu bộ thuộc tính độc lập (Bó hoa, Giỏ hoa, Hộp hoa, Bình hoa, Kệ hoa, Vòng hoa, Chậu lan, Combo...)</p>
@@ -901,30 +910,115 @@ $adminRole = $roleLabels[$rawRole] ?? 'Nhân Viên';
           </div>
         </div>
 
-        <!-- Panel 2: Attributes -->
-        <div id="attributesPanel" class="hidden bg-white rounded-3xl border border-stone-200 shadow-sm overflow-hidden">
-          <div class="p-5 border-b border-stone-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <!-- Panel 2: Attributes Library (A. Danh sách thuộc tính) -->
+        <div id="attributesPanel" class="bg-white rounded-3xl border border-stone-200 shadow-sm overflow-hidden">
+          <div class="p-5 border-b border-stone-100 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
             <div>
               <h3 class="text-base font-bold text-stone-900 font-serif-title">Thư Viện Thuộc Tính Động</h3>
-              <p class="text-xs text-stone-400">Quản lý tên, mã, kiểu dữ liệu, đơn vị, lựa chọn (Options) và quyền lọc phía khách hàng</p>
+              <p class="text-xs text-stone-400">Quản lý tên, mã thuộc tính, nhóm, kiểu dữ liệu (TEXT, SELECT, MULTI_SELECT, NUMBER, BOOLEAN, COLOR...), giá trị và trạng thái</p>
             </div>
-            <input type="text" id="attrSearchInput" oninput="renderAttributesTable()" placeholder="Tìm thuộc tính..." class="bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-xs text-stone-700 focus:outline-none w-56" />
+            <div class="flex flex-wrap items-center gap-2">
+              <input type="text" id="attrSearchInput" oninput="renderAttributesTable()" placeholder="Tìm tên hoặc mã thuộc tính..." class="bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-xs text-stone-700 focus:outline-none w-52" />
+              <select id="attrGroupFilter" onchange="renderAttributesTable()" class="bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-xs text-stone-700 focus:outline-none">
+                <option value="all">Tất cả nhóm</option>
+                <option value="floral">Hoa &amp; Thành phần</option>
+                <option value="appearance">Màu sắc &amp; Kiểu dáng</option>
+                <option value="packaging">Bao bì &amp; Phụ kiện</option>
+                <option value="specification">Kích thước &amp; Thông số</option>
+                <option value="variant">Quy cách &amp; Biến thể</option>
+                <option value="policy">Chính sách &amp; Nội dung</option>
+                <option value="general">Nhóm chung</option>
+              </select>
+              <select id="attrTypeFilter" onchange="renderAttributesTable()" class="bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-xs text-stone-700 focus:outline-none">
+                <option value="all">Tất cả kiểu dữ liệu</option>
+                <option value="text">TEXT</option>
+                <option value="select">SELECT</option>
+                <option value="multi_select">MULTI_SELECT</option>
+                <option value="number">NUMBER</option>
+                <option value="decimal">DECIMAL</option>
+                <option value="boolean">BOOLEAN</option>
+                <option value="color">COLOR</option>
+                <option value="dimension">DIMENSION</option>
+                <option value="date">DATE</option>
+                <option value="textarea">TEXTAREA</option>
+              </select>
+              <select id="attrStatusFilter" onchange="renderAttributesTable()" class="bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-xs text-stone-700 focus:outline-none">
+                <option value="all">Tất cả trạng thái</option>
+                <option value="active">Đang hoạt động</option>
+                <option value="inactive">Đang tắt</option>
+              </select>
+            </div>
           </div>
           <div class="overflow-x-auto">
             <table class="w-full text-left text-xs text-stone-600">
               <thead class="bg-stone-50 text-[11px] text-stone-400 uppercase border-b border-stone-200">
                 <tr>
-                  <th class="py-3 px-4 font-semibold">Tên &amp; Mã Thuộc Tính</th>
-                  <th class="py-3 px-4 font-semibold">Kiểu Dữ Liệu</th>
-                  <th class="py-3 px-4 font-semibold">Đơn Vị / Lựa Chọn</th>
-                  <th class="py-3 px-4 font-semibold">Bộ Lọc Client</th>
-                  <th class="py-3 px-4 font-semibold">Loại SP Áp Dụng</th>
+                  <th class="py-3 px-4 font-semibold">Thuộc Tính &amp; Mã</th>
+                  <th class="py-3 px-4 font-semibold">Nhóm &amp; Kiểu Dữ Liệu</th>
+                  <th class="py-3 px-4 font-semibold">Giá Trị / Đơn Vị</th>
+                  <th class="py-3 px-4 font-semibold text-center">Loại SP Dùng</th>
                   <th class="py-3 px-4 font-semibold text-center">Dữ Liệu SP</th>
+                  <th class="py-3 px-4 font-semibold text-center">Trạng Thái</th>
                   <th class="py-3 px-4 font-semibold text-right">Thao Tác</th>
                 </tr>
               </thead>
               <tbody id="attributesTableBody" class="divide-y divide-stone-100"></tbody>
             </table>
+          </div>
+        </div>
+
+        <!-- Panel 3: Assign Attributes to Product Types (C. Gán thuộc tính) -->
+        <div id="typeMappingPanel" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+          <!-- Cột trái: Danh sách loại sản phẩm -->
+          <div class="lg:col-span-4 bg-white rounded-3xl border border-stone-200 shadow-sm overflow-hidden">
+            <div class="p-4 border-b border-stone-100">
+              <h3 class="text-sm font-bold text-stone-900 font-serif-title">1. Chọn Loại Sản Phẩm</h3>
+              <p class="text-[11px] text-stone-400">Chọn loại để cấu hình bộ thuộc tính riêng</p>
+            </div>
+            <div id="mappingTypesList" class="divide-y divide-stone-100 max-h-[540px] overflow-y-auto p-2 space-y-1"></div>
+          </div>
+
+          <!-- Cột phải: Bảng cấu hình thuộc tính đã gắn -->
+          <div class="lg:col-span-8 bg-white rounded-3xl border border-stone-200 shadow-sm overflow-hidden">
+            <div class="p-5 border-b border-stone-100 flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h3 class="text-base font-bold text-stone-900 font-serif-title">
+                  2. Thuộc Tính Của: <span id="mappingSelectedTypeName" class="text-rose-600">--</span>
+                </h3>
+                <p class="text-xs text-stone-400">Cấu hình Bắt buộc, Cho phép lọc Client, Tạo biến thể, Giá trị mặc định và Thứ tự hiển thị</p>
+              </div>
+              <button type="button" id="mappingSaveBtn" onclick="saveTypeMappingConfig()" class="px-4 py-2 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-xs font-bold shadow-sm transition">
+                Lưu Cấu Hình Loại SP
+              </button>
+            </div>
+
+            <!-- Thanh thêm thuộc tính vào loại -->
+            <div class="px-5 py-3 bg-stone-50/80 border-b border-stone-100 flex flex-wrap items-center gap-2 text-xs">
+              <select id="mappingAddAttrSelect" class="flex-1 min-w-[220px] bg-white border border-stone-300 rounded-xl px-3 py-2 text-stone-800 focus:outline-none">
+                <option value="">-- Chọn thuộc tính để gắn vào loại này --</option>
+              </select>
+              <button type="button" onclick="addAttrToSelectedTypeMapping()" class="px-3.5 py-2 bg-stone-900 hover:bg-black text-white rounded-xl font-bold transition flex items-center gap-1">
+                <i class="ph ph-plus"></i><span>Gắn Thuộc Tính</span>
+              </button>
+            </div>
+
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-xs text-stone-600">
+                <thead class="bg-stone-50 text-[11px] text-stone-400 uppercase border-b border-stone-200">
+                  <tr>
+                    <th class="py-2.5 px-3 font-semibold w-20">Thứ tự</th>
+                    <th class="py-2.5 px-3 font-semibold">Thuộc Tính</th>
+                    <th class="py-2.5 px-3 font-semibold text-center">Bắt buộc</th>
+                    <th class="py-2.5 px-3 font-semibold text-center">Lọc Client</th>
+                    <th class="py-2.5 px-3 font-semibold text-center">Biến thể</th>
+                    <th class="py-2.5 px-3 font-semibold text-center">Hiện SP</th>
+                    <th class="py-2.5 px-3 font-semibold">Giá Trị Mặc Định</th>
+                    <th class="py-2.5 px-3 font-semibold text-right">Gỡ</th>
+                  </tr>
+                </thead>
+                <tbody id="mappingAttributesTableBody" class="divide-y divide-stone-100"></tbody>
+              </table>
+            </div>
           </div>
         </div>
       </section>
@@ -1268,10 +1362,10 @@ $adminRole = $roleLabels[$rawRole] ?? 'Nhân Viên';
             <div class="flex flex-wrap items-center gap-2 text-xs">
               <select id="statusReviewFilter" onchange="loadAdminReviews(1)" class="bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-stone-700 font-medium focus:outline-none">
                 <option value="all">Tất cả trạng thái</option>
-                <option value="pending">⏳ Chờ duyệt (Pending)</option>
-                <option value="approved">✓ Đã duyệt (Approved)</option>
-                <option value="hidden">👁️ Tạm ẩn (Hidden)</option>
-                <option value="rejected">✕ Bị từ chối (Rejected)</option>
+                <option value="pending">Chờ duyệt (Pending)</option>
+                <option value="approved">Đã duyệt (Approved)</option>
+                <option value="hidden">Tạm ẩn (Hidden)</option>
+                <option value="rejected">Bị từ chối (Rejected)</option>
               </select>
 
               <select id="ratingReviewFilter" onchange="loadAdminReviews(1)" class="bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-stone-700 font-medium focus:outline-none">
@@ -1287,7 +1381,7 @@ $adminRole = $roleLabels[$rawRole] ?? 'Nhân Viên';
                 <i class="ph ph-arrows-clockwise text-base"></i>
               </button>
               <button onclick="openReviewCrudModal()" class="px-3.5 py-2 bg-rose-600 hover:bg-rose-700 text-white rounded-xl font-bold shadow transition flex items-center space-x-1">
-                <i class="ph ph-plus-bold"></i>
+                <i class="ph ph-plus"></i>
                 <span>Thêm Đánh Giá</span>
               </button>
             </div>
@@ -1334,7 +1428,7 @@ $adminRole = $roleLabels[$rawRole] ?? 'Nhân Viên';
                 Tìm Kiếm
               </button>
               <button onclick="openCustomerModal()" class="px-3.5 py-2 bg-rose-600 hover:bg-rose-700 text-white rounded-xl font-bold shadow transition flex items-center space-x-1">
-                <i class="ph ph-plus-bold"></i>
+                <i class="ph ph-plus"></i>
                 <span>Thêm Khách Hàng</span>
               </button>
             </div>
@@ -1545,6 +1639,77 @@ $adminRole = $roleLabels[$rawRole] ?? 'Nhân Viên';
         <div class="bg-white p-5 rounded-3xl border border-stone-200 shadow-sm space-y-3 text-xs">
           <h3 class="font-serif-title text-base font-bold text-stone-900">Nhật Ký Chạy Tự Động (Jobs &amp; Logs)</h3>
           <div id="newsAiLogsBox" class="space-y-1.5 max-h-52 overflow-y-auto font-mono text-[11px]"></div>
+        </div>
+      </section>
+
+      <!-- ================= 10D. VIEW: QUẢN LÝ LIÊN HỆ KHÁCH HÀNG ================= -->
+      <section id="view-contacts" class="hidden space-y-5">
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="bg-white p-4 rounded-2xl border border-stone-200 shadow-sm">
+            <span class="text-xs text-stone-400 font-semibold block">Tổng Liên Hệ</span>
+            <h3 id="statContactsTotal" class="text-2xl font-bold text-stone-900 font-serif-title mt-1">0</h3>
+          </div>
+          <div class="bg-white p-4 rounded-2xl border border-stone-200 shadow-sm">
+            <span class="text-xs text-stone-400 font-semibold block">Mới Chờ Xử Lý</span>
+            <h3 id="statContactsNew" class="text-2xl font-bold text-rose-600 font-serif-title mt-1">0</h3>
+          </div>
+          <div class="bg-white p-4 rounded-2xl border border-stone-200 shadow-sm">
+            <span class="text-xs text-stone-400 font-semibold block">Đã Phản Hồi</span>
+            <h3 id="statContactsReplied" class="text-2xl font-bold text-emerald-600 font-serif-title mt-1">0</h3>
+          </div>
+          <div class="bg-white p-4 rounded-2xl border border-stone-200 shadow-sm">
+            <span class="text-xs text-stone-400 font-semibold block">Email Lỗi / Chưa Gửi</span>
+            <h3 id="statContactsEmailIssue" class="text-2xl font-bold text-amber-600 font-serif-title mt-1">0</h3>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-3xl border border-stone-200 shadow-sm overflow-hidden">
+          <div class="p-5 sm:p-6 border-b border-stone-100 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <div>
+              <h2 class="text-lg font-bold text-stone-900 font-serif-title">Danh Sách Liên Hệ Từ Khách Hàng</h2>
+              <p class="text-xs text-stone-400">Tra cứu theo tên, email, mã đơn hàng, lọc trạng thái và phản hồi nhanh qua Email</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 text-xs">
+              <input type="text" id="contactsSearchInput" onkeyup="if(event.key==='Enter') loadAdminContacts(1)"
+                placeholder="Tìm tên, email, mã đơn..." class="bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 w-52 focus:outline-none">
+              <select id="contactsStatusFilter" onchange="loadAdminContacts(1)" class="bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 focus:outline-none">
+                <option value="">Tất cả trạng thái</option>
+                <option value="NEW">Mới (NEW)</option>
+                <option value="PROCESSING">Đang xử lý</option>
+                <option value="REPLIED">Đã phản hồi</option>
+                <option value="CLOSED">Đã đóng</option>
+              </select>
+              <select id="contactsEmailFilter" onchange="loadAdminContacts(1)" class="bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 focus:outline-none">
+                <option value="">Trạng thái Gmail</option>
+                <option value="SENT">Đã gửi Gmail</option>
+                <option value="FAILED">Gửi thất bại</option>
+                <option value="NOT_CONFIGURED">Chưa cấu hình SMTP</option>
+              </select>
+              <button type="button" onclick="loadAdminContacts(1)" class="px-3.5 py-2 bg-rose-600 hover:bg-rose-700 text-white rounded-xl font-bold transition">Lọc</button>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs text-stone-600">
+              <thead class="bg-stone-50 text-[11px] text-stone-400 uppercase border-b border-stone-200/80">
+                <tr>
+                  <th class="py-3 px-4 font-semibold">Khách Hàng</th>
+                  <th class="py-3 px-4 font-semibold">Chủ Đề &amp; Mã Đơn</th>
+                  <th class="py-3 px-4 font-semibold">Nội Dung Tóm Tắt</th>
+                  <th class="py-3 px-4 font-semibold">Trạng Thái</th>
+                  <th class="py-3 px-4 font-semibold">Gmail SMTP</th>
+                  <th class="py-3 px-4 font-semibold">Thời Gian</th>
+                  <th class="py-3 px-4 font-semibold text-right">Thao Tác</th>
+                </tr>
+              </thead>
+              <tbody id="contactsTableBody" class="divide-y divide-stone-100"></tbody>
+            </table>
+          </div>
+
+          <div class="px-5 py-3.5 border-t border-stone-100 bg-stone-50/50 flex items-center justify-between">
+            <span id="contactsPaginationInfo" class="text-xs text-stone-500">Tổng 0 liên hệ</span>
+            <div id="contactsPaginationControls" class="flex items-center gap-2"></div>
+          </div>
         </div>
       </section>
 
@@ -1936,7 +2101,7 @@ $adminRole = $roleLabels[$rawRole] ?? 'Nhân Viên';
           <!-- Cảnh báo khi đổi loại sản phẩm đã có dữ liệu thuộc tính -->
           <div id="prodTypeChangeWarning" class="hidden bg-amber-50 border border-amber-300 rounded-xl p-3 text-xs text-amber-900 space-y-2">
             <div class="font-bold flex items-center gap-1.5 text-amber-800">
-              <i class="ph-fill ph-warning text-base text-amber-600"></i>
+              <i class="ph ph-warning text-base text-amber-600"></i>
               <span>Cảnh báo chuyển đổi loại sản phẩm</span>
             </div>
             <div id="prodTypeChangePreviewDetails" class="text-[11px] leading-relaxed"></div>
@@ -2087,13 +2252,18 @@ $adminRole = $roleLabels[$rawRole] ?? 'Nhân Viên';
             <div>
               <h4 class="font-bold text-stone-800 uppercase tracking-wider text-[11px] flex items-center gap-1.5">
                 <i class="ph ph-git-branch text-purple-600"></i>
-                <span>6. Biến Thể Sản Phẩm (Size S / M / L — SKU, Giá &amp; Tồn Kho Riêng)</span>
+                <span>6. Biến Thể Sản Phẩm (SKU, Giá &amp; Tồn Kho Riêng)</span>
               </h4>
-              <p class="text-[11px] text-stone-400">Không bắt buộc nếu sản phẩm chỉ bán 1 phiên bản tiêu chuẩn</p>
+              <p id="prodVariantAttrSummary" class="text-[11px] text-stone-400">Không bắt buộc nếu sản phẩm chỉ bán 1 phiên bản tiêu chuẩn</p>
             </div>
-            <button type="button" onclick="addProductVariantRow()" class="px-3 py-1.5 bg-purple-600 hover:bg-purple-700 text-white rounded-xl font-bold text-[11px] flex items-center gap-1">
-              <i class="ph ph-plus"></i><span>Thêm Biến Thể</span>
-            </button>
+            <div class="flex items-center gap-2">
+              <button type="button" id="btnAutoGenVariants" onclick="autoGenerateVariantsFromAttributes()" class="hidden px-3 py-1.5 bg-purple-50 hover:bg-purple-100 text-purple-700 border border-purple-200 rounded-xl font-bold text-[11px] transition">
+                Tạo nhanh từ thuộc tính biến thể
+              </button>
+              <button type="button" onclick="addProductVariantRow()" class="px-3 py-1.5 bg-purple-600 hover:bg-purple-700 text-white rounded-xl font-bold text-[11px] flex items-center gap-1">
+                <i class="ph ph-plus"></i><span>Thêm Biến Thể</span>
+              </button>
+            </div>
           </div>
           <div id="prodVariantsContainer" class="space-y-2"></div>
         </div>
@@ -2174,7 +2344,7 @@ $adminRole = $roleLabels[$rawRole] ?? 'Nhân Viên';
           <textarea id="ptDesc" rows="2" class="w-full bg-stone-50 border border-stone-300 rounded-xl p-2.5"></textarea>
         </div>
         <div>
-          <label class="block font-semibold text-stone-700 mb-1.5">Bộ Thuộc Tính Áp Dụng Cho Loại Này (Tick chọn, thiết lập Bắt buộc / Lọc / Hiện Client / Thứ tự)</label>
+          <label class="block font-semibold text-stone-700 mb-1.5">Bộ Thuộc Tính Áp Dụng Cho Loại Này (Tick chọn, thiết lập Bắt buộc / Lọc / Biến thể / Hiện SP / Thứ tự)</label>
           <div id="ptAttributesAssignList" class="border border-stone-200 rounded-2xl max-h-60 overflow-y-auto divide-y divide-stone-100 bg-stone-50/50 p-2 space-y-1"></div>
         </div>
         <div class="pt-3 border-t border-stone-100 flex justify-end gap-2">
@@ -2185,13 +2355,13 @@ $adminRole = $roleLabels[$rawRole] ?? 'Nhân Viên';
     </div>
   </div>
 
-  <!-- MODAL: CREATE / EDIT DYNAMIC ATTRIBUTE -->
+  <!-- MODAL: CREATE / EDIT / DETAIL DYNAMIC ATTRIBUTE -->
   <div id="attributeModal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4">
     <div onclick="closeAttributeModal()" class="fixed inset-0 bg-stone-900/60 backdrop-blur-sm"></div>
-    <div class="relative bg-white rounded-3xl max-w-xl w-full p-6 shadow-2xl z-10 border border-stone-200 max-h-[90vh] overflow-y-auto">
+    <div class="relative bg-white rounded-3xl max-w-2xl w-full p-6 shadow-2xl z-10 border border-stone-200 max-h-[92vh] overflow-y-auto">
       <div class="flex items-center justify-between pb-3 border-b border-stone-100 mb-4">
         <h3 id="attrModalTitle" class="font-bold text-base text-stone-900 font-serif-title">Quản Lý Thuộc Tính Động</h3>
-        <button type="button" onclick="closeAttributeModal()" class="w-8 h-8 rounded-full hover:bg-stone-100 flex items-center justify-center text-stone-400"><i class="ph ph-x"></i></button>
+        <button type="button" onclick="closeAttributeModal()" aria-label="Đóng thuộc tính" class="w-8 h-8 rounded-full hover:bg-stone-100 flex items-center justify-center text-stone-400"><i class="ph ph-x"></i></button>
       </div>
       <div id="attrFormAlert" class="hidden"></div>
       <form onsubmit="handleAttributeSubmit(event)" class="space-y-4 text-xs">
@@ -2199,53 +2369,91 @@ $adminRole = $roleLabels[$rawRole] ?? 'Nhân Viên';
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <label class="block font-semibold text-stone-700 mb-1">Tên Thuộc Tính *</label>
-            <input type="text" id="attrName" required placeholder="VD: Số tầng, Chất liệu chậu..." class="w-full bg-stone-50 border border-stone-300 rounded-xl px-3 py-2" />
+            <input type="text" id="attrName" required oninput="onAttributeNameInput()" placeholder="VD: Số tầng, Màu sắc, Kiểu gói..." class="w-full bg-stone-50 border border-stone-300 rounded-xl px-3 py-2" />
           </div>
           <div>
-            <label class="block font-semibold text-stone-700 mb-1">Mã Thuộc Tính</label>
-            <input type="text" id="attrCode" placeholder="Tự sinh nếu để trống" class="w-full bg-stone-50 border border-stone-300 rounded-xl px-3 py-2 font-mono" />
+            <label class="block font-semibold text-stone-700 mb-1">Mã Thuộc Tính (Key / Slug)</label>
+            <input type="text" id="attrCode" placeholder="Tự sinh nếu để trống (VD: color)" class="w-full bg-stone-50 border border-stone-300 rounded-xl px-3 py-2 font-mono" />
+          </div>
+          <div>
+            <label class="block font-semibold text-stone-700 mb-1">Nhóm Thuộc Tính</label>
+            <select id="attrGroup" class="w-full bg-stone-50 border border-stone-300 rounded-xl px-3 py-2">
+              <option value="floral">Hoa &amp; Thành phần</option>
+              <option value="appearance">Màu sắc &amp; Kiểu dáng</option>
+              <option value="packaging">Bao bì &amp; Phụ kiện</option>
+              <option value="specification">Kích thước &amp; Thông số</option>
+              <option value="variant">Quy cách &amp; Biến thể</option>
+              <option value="policy">Chính sách &amp; Nội dung</option>
+              <option value="general" selected>Nhóm chung</option>
+            </select>
           </div>
           <div>
             <label class="block font-semibold text-stone-700 mb-1">Kiểu Dữ Liệu *</label>
             <select id="attrDataType" onchange="toggleAttrOptionsBlock()" class="w-full bg-stone-50 border border-stone-300 rounded-xl px-3 py-2">
-              <option value="text">Text (Chuỗi ngắn)</option>
-              <option value="number">Number (Số nguyên)</option>
-              <option value="decimal">Decimal (Số thập phân)</option>
-              <option value="boolean">Boolean (Có / Không)</option>
-              <option value="select">Select (Chọn 1)</option>
-              <option value="multi_select">Multi-select (Chọn nhiều)</option>
-              <option value="dimension">Dimension (Kích thước D×R×C)</option>
-              <option value="date">Date (Ngày tháng)</option>
-              <option value="textarea">Textarea (Đoạn văn dài)</option>
-              <option value="image">Image (Ảnh minh họa)</option>
+              <option value="text">TEXT (Nhập nội dung tự do)</option>
+              <option value="select">SELECT (Chọn 1 giá trị)</option>
+              <option value="multi_select">MULTI_SELECT (Chọn nhiều giá trị)</option>
+              <option value="number">NUMBER (Số nguyên)</option>
+              <option value="decimal">DECIMAL (Số thập phân)</option>
+              <option value="boolean">BOOLEAN (Có / Không)</option>
+              <option value="color">COLOR (Chọn màu sắc)</option>
+              <option value="dimension">DIMENSION (Kích thước D×R×C)</option>
+              <option value="date">DATE (Ngày tháng)</option>
+              <option value="textarea">TEXTAREA (Đoạn văn dài)</option>
             </select>
           </div>
           <div>
             <label class="block font-semibold text-stone-700 mb-1">Đơn Vị Đo (nếu có)</label>
-            <input type="text" id="attrUnit" placeholder="cm, cành, tầng, gram..." class="w-full bg-stone-50 border border-stone-300 rounded-xl px-3 py-2" />
+            <input type="text" id="attrUnit" placeholder="cm, cành, tầng, bông..." class="w-full bg-stone-50 border border-stone-300 rounded-xl px-3 py-2" />
+          </div>
+          <div>
+            <label class="block font-semibold text-stone-700 mb-1">Thứ Tự Hiển Thị</label>
+            <input type="number" id="attrSortOrder" min="0" value="0" class="w-full bg-stone-50 border border-stone-300 rounded-xl px-3 py-2" />
           </div>
         </div>
         <div>
           <label class="block font-semibold text-stone-700 mb-1">Mô Tả Ngắn</label>
-          <input type="text" id="attrDesc" class="w-full bg-stone-50 border border-stone-300 rounded-xl px-3 py-2" />
+          <input type="text" id="attrDesc" placeholder="Giải thích ý nghĩa thuộc tính cho nhân viên nhập liệu..." class="w-full bg-stone-50 border border-stone-300 rounded-xl px-3 py-2" />
         </div>
-        <div id="attrOptionsBlock" class="hidden space-y-1.5">
-          <label class="block font-semibold text-stone-700">Danh Sách Lựa Chọn (Mỗi dòng 1 lựa chọn, định dạng: <code>Tên hiển thị</code> hoặc <code>ma_luu | Tên hiển thị</code>)</label>
-          <textarea id="attrOptionsText" rows="4" placeholder="giay-kraft | Giấy kraft&#10;giay-lua-han | Giấy lụa Hàn Quốc" class="w-full bg-stone-50 border border-stone-300 rounded-xl p-2.5 font-mono"></textarea>
+
+        <!-- B. Quản lý danh sách giá trị trực quan -->
+        <div id="attrOptionsBlock" class="hidden bg-stone-50/80 border border-stone-200 rounded-2xl p-3.5 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <span class="font-bold text-stone-800 block">Danh Sách Giá Trị Thuộc Tính</span>
+              <span class="text-[11px] text-stone-400">Thêm, sửa, sắp xếp hoặc xóa các lựa chọn cho thuộc tính này</span>
+            </div>
+            <button type="button" onclick="addAttrOptionRow()" class="px-3 py-1.5 bg-stone-900 hover:bg-black text-white rounded-xl font-bold text-[11px] flex items-center gap-1">
+              <i class="ph ph-plus"></i><span>Thêm Giá Trị</span>
+            </button>
+          </div>
+          <div id="attrOptionsRowsList" class="space-y-2 max-h-56 overflow-y-auto pr-1"></div>
         </div>
-        <div class="flex items-center gap-5">
+
+        <div class="flex flex-wrap items-center gap-5">
           <label class="flex items-center gap-2 cursor-pointer">
             <input type="checkbox" id="attrIsFilterable" class="w-4 h-4 rounded text-rose-600" />
-            <span class="font-medium text-stone-700">Cho phép dùng làm bộ lọc Client</span>
+            <span class="font-medium text-stone-700">Mặc định cho phép lọc Client</span>
           </label>
           <label class="flex items-center gap-2 cursor-pointer">
             <input type="checkbox" id="attrIsActive" checked class="w-4 h-4 rounded text-rose-600" />
             <span class="font-medium text-stone-700">Đang hoạt động</span>
           </label>
         </div>
+
+        <!-- Thông tin loại SP đang sử dụng thuộc tính này (hiện khi Sửa/Chi tiết) -->
+        <div id="attrUsageDetailSection" class="hidden bg-rose-50/50 border border-rose-200/70 rounded-2xl p-3.5 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="font-bold text-rose-900">Loại Sản Phẩm Đang Sử Dụng Thuộc Tính Này</span>
+            <span id="attrUsageCountBadge" class="text-[11px] font-semibold text-rose-700"></span>
+          </div>
+          <div id="attrAssignedTypesSummary" class="flex flex-wrap gap-1.5"></div>
+          <div id="attrSampleProductsSummary" class="text-[11px] text-stone-500"></div>
+        </div>
+
         <div class="pt-3 border-t border-stone-100 flex justify-end gap-2">
-          <button type="button" onclick="closeAttributeModal()" class="px-4 py-2 bg-stone-100 text-stone-600 rounded-xl">Hủy</button>
-          <button type="submit" id="attrSaveBtn" class="px-5 py-2 bg-stone-900 text-white rounded-xl font-bold">Lưu Thuộc Tính</button>
+          <button type="button" onclick="closeAttributeModal()" class="px-4 py-2 bg-stone-100 hover:bg-stone-200 text-stone-600 rounded-xl font-semibold">Hủy</button>
+          <button type="submit" id="attrSaveBtn" class="px-5 py-2 bg-rose-600 hover:bg-rose-700 text-white rounded-xl font-bold shadow-sm">Lưu Thuộc Tính</button>
         </div>
       </form>
     </div>
@@ -2851,7 +3059,7 @@ $adminRole = $roleLabels[$rawRole] ?? 'Nhân Viên';
             Hủy
           </button>
           <button type="submit" id="replySubmitBtn" class="px-5 py-2 bg-rose-600 hover:bg-rose-700 text-white rounded-xl font-bold shadow transition flex items-center space-x-1.5">
-            <i class="ph ph-paper-plane-right-bold"></i>
+            <i class="ph ph-paper-plane-right"></i>
             <span>Đăng Phản Hồi</span>
           </button>
         </div>
@@ -3166,87 +3374,162 @@ $adminRole = $roleLabels[$rawRole] ?? 'Nhân Viên';
   </div>
 
   <!-- MODAL: TẠO ĐƠN HÀNG MỚI (ADMIN) -->
-  <div id="createOrderModal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4">
+  <div id="createOrderModal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-3 sm:p-4">
     <div onclick="closeCreateOrderModal()" class="fixed inset-0 bg-stone-900/60 backdrop-blur-sm"></div>
-    <div class="relative bg-white rounded-3xl max-w-lg w-full max-h-[90vh] overflow-y-auto shadow-2xl z-10 border border-stone-200">
-      <div class="px-6 py-4 border-b border-stone-100 flex items-center justify-between bg-stone-50">
-        <h3 class="text-base font-bold text-stone-900 font-serif-title">Tạo Đơn Hàng Mới (Tại Quầy / Đặt Hộ)</h3>
+    <div class="relative bg-white rounded-3xl max-w-5xl w-full max-h-[92vh] overflow-y-auto shadow-2xl z-10 border border-stone-200">
+      <div class="px-6 py-4 border-b border-stone-100 flex items-center justify-between bg-stone-50 sticky top-0 z-20">
+        <div>
+          <h3 class="text-base font-bold text-stone-900 font-serif-title">Tạo Đơn Hàng Mới (Tại Quầy / Đặt Hộ)</h3>
+          <p class="text-[11px] text-stone-400">Tìm kiếm sản phẩm theo tên, SKU hoặc danh mục, chọn biến thể và kiểm tra tồn kho tự động</p>
+        </div>
         <button type="button" onclick="closeCreateOrderModal()" class="p-1.5 text-stone-400 hover:text-stone-700 rounded-lg"><i class="ph ph-x text-lg"></i></button>
       </div>
-      <form onsubmit="handleCreateOrderSubmit(event)" class="p-6 space-y-3 text-xs">
-        <div class="grid grid-cols-3 gap-3">
-          <div class="col-span-2">
-            <label class="block font-semibold text-stone-700 mb-1">Sản Phẩm Hoa <span class="text-rose-500">*</span></label>
-            <select id="createOrderProductId" required class="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 focus:outline-none"></select>
+
+      <form onsubmit="handleCreateOrderSubmit(event)" class="p-5 sm:p-6 text-xs">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+          <!-- CỘT TRÁI: PRODUCT PICKER -->
+          <div class="lg:col-span-7 space-y-3 bg-[#FFFDF9] p-4 rounded-2xl border border-stone-200/80">
+            <div class="flex items-center justify-between">
+              <span class="font-bold text-stone-800 text-sm flex items-center gap-1.5">
+                <i class="ph ph-magnifying-glass text-rose-600"></i>
+                <span>Chọn Sản Phẩm Hoa</span>
+              </span>
+              <button type="button" id="pickerClearFilterBtn" onclick="resetAdminProductPickerFilters()"
+                class="hidden text-[11px] font-bold text-rose-600 hover:text-rose-800 underline">
+                Xóa bộ lọc
+              </button>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+              <div class="sm:col-span-7 relative">
+                <i class="ph ph-magnifying-glass text-stone-400 absolute left-3 top-1/2 -translate-y-1/2 text-sm pointer-events-none"></i>
+                <input type="text" id="pickerSearchInput" oninput="onAdminPickerSearchInput()"
+                  placeholder="Tìm tên hoa, SKU, không dấu..."
+                  class="w-full bg-white border border-stone-200 rounded-xl pl-9 pr-3 py-2 focus:border-rose-500 focus:outline-none">
+              </div>
+              <div class="sm:col-span-5">
+                <select id="pickerCategorySelect" onchange="onAdminPickerCategoryChange()"
+                  class="w-full bg-white border border-stone-200 rounded-xl px-3 py-2 focus:border-rose-500 focus:outline-none">
+                  <option value="0">Tất cả danh mục</option>
+                </select>
+              </div>
+            </div>
+
+            <div id="pickerProductResults" class="space-y-2 max-h-[380px] overflow-y-auto pr-1">
+              <!-- Render từ admin_product_picker.js -->
+            </div>
+
+            <div id="pickerPaginationBar" class="flex items-center justify-between pt-2 border-t border-stone-200/70 text-[11px] text-stone-500"></div>
           </div>
-          <div>
-            <label class="block font-semibold text-stone-700 mb-1">Số Lượng <span class="text-rose-500">*</span></label>
-            <input type="number" id="createOrderQty" min="1" value="1" required class="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 focus:outline-none">
+
+          <!-- CỘT PHẢI: SẢN PHẨM ĐÃ CHỌN & THÔNG TIN ĐƠN -->
+          <div class="lg:col-span-5 space-y-4">
+            <div class="bg-stone-50 p-4 rounded-2xl border border-stone-200/80 space-y-2.5">
+              <div class="flex items-center justify-between">
+                <span class="font-bold text-stone-800 text-sm">Sản Phẩm Đã Chọn</span>
+                <span id="pickerSelectedCount" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-rose-100 text-rose-700">0 món</span>
+              </div>
+
+              <div id="pickerSelectedList" class="space-y-2 max-h-48 overflow-y-auto">
+                <div class="text-center py-4 text-stone-400 italic">Chưa chọn sản phẩm nào. Hãy bấm "+ Thêm" ở cột bên trái.</div>
+              </div>
+
+              <div class="pt-2 border-t border-stone-200 space-y-1 text-xs">
+                <div class="flex justify-between text-stone-500">
+                  <span>Tạm tính:</span>
+                  <strong id="pickerSubtotalVal" class="text-stone-800">0₫</strong>
+                </div>
+                <div class="flex justify-between text-stone-500">
+                  <span>Phí giao dự kiến (Miễn phí &ge; 500k):</span>
+                  <strong id="pickerShippingVal" class="text-stone-800">0₫</strong>
+                </div>
+                <div class="flex justify-between text-sm font-bold pt-1 border-t border-stone-200/70">
+                  <span class="text-stone-900">Tổng tiền dự kiến:</span>
+                  <span id="pickerTotalVal" class="text-rose-700">0₫</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="space-y-3">
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label class="block font-semibold text-stone-700 mb-1">Tên Người Nhận <span class="text-rose-500">*</span></label>
+                  <input type="text" id="createOrderReceiverName" required class="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 focus:outline-none">
+                </div>
+                <div>
+                  <label class="block font-semibold text-stone-700 mb-1">SĐT Người Nhận <span class="text-rose-500">*</span></label>
+                  <input type="text" id="createOrderReceiverPhone" required class="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 focus:outline-none">
+                </div>
+              </div>
+              <div>
+                <label class="block font-semibold text-stone-700 mb-1">Địa Chỉ Giao Hoa <span class="text-rose-500">*</span></label>
+                <input type="text" id="createOrderAddress" required class="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 focus:outline-none">
+              </div>
+              <div class="grid grid-cols-3 gap-2">
+                <div>
+                  <label class="block font-semibold text-stone-700 mb-1">Ngày Giao</label>
+                  <input type="date" id="createOrderDate" required class="w-full bg-stone-50 border border-stone-200 rounded-xl px-2.5 py-2 focus:outline-none">
+                </div>
+                <div>
+                  <label class="block font-semibold text-stone-700 mb-1">Khung Giờ</label>
+                  <select id="createOrderSlot" class="w-full bg-stone-50 border border-stone-200 rounded-xl px-2.5 py-2 focus:outline-none">
+                    <option value="09:00 - 11:00">09:00 - 11:00</option>
+                    <option value="11:00 - 14:00">11:00 - 14:00</option>
+                    <option value="14:00 - 17:00">14:00 - 17:00</option>
+                    <option value="17:00 - 20:00">17:00 - 20:00</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block font-semibold text-stone-700 mb-1">Thanh Toán</label>
+                  <select id="createOrderPayment" class="w-full bg-stone-50 border border-stone-200 rounded-xl px-2.5 py-2 focus:outline-none">
+                    <option value="cod">COD (Tiền mặt)</option>
+                    <option value="vietqr">SePay / VietQR</option>
+                  </select>
+                </div>
+              </div>
+              <div>
+                <label class="block font-semibold text-stone-700 mb-1">Lời Chúc Thiệp / Băng Rôn</label>
+                <input type="text" id="createOrderRibbon" placeholder="Chúc mừng / Tặng yêu thương..." class="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 focus:outline-none">
+              </div>
+              <div>
+                <label class="block font-semibold text-stone-700 mb-1">Ghi Chú Đơn Hàng</label>
+                <textarea id="createOrderNotes" rows="2" class="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 focus:outline-none"></textarea>
+              </div>
+            </div>
+
+            <div class="pt-3 border-t border-stone-100 flex justify-end space-x-2">
+              <button type="button" onclick="closeCreateOrderModal()" class="px-4 py-2 bg-stone-100 hover:bg-stone-200 text-stone-700 rounded-xl font-semibold">Đóng</button>
+              <button type="submit" id="createOrderSubmitBtn" class="px-5 py-2 bg-rose-600 hover:bg-rose-700 disabled:opacity-50 text-white rounded-xl font-bold shadow">Tạo Đơn Hàng</button>
+            </div>
           </div>
-        </div>
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label class="block font-semibold text-stone-700 mb-1">Tên Người Nhận <span class="text-rose-500">*</span></label>
-            <input type="text" id="createOrderReceiverName" required class="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 focus:outline-none">
-          </div>
-          <div>
-            <label class="block font-semibold text-stone-700 mb-1">SĐT Người Nhận <span class="text-rose-500">*</span></label>
-            <input type="text" id="createOrderReceiverPhone" required class="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 focus:outline-none">
-          </div>
-        </div>
-        <div>
-          <label class="block font-semibold text-stone-700 mb-1">Địa Chỉ Giao Hoa <span class="text-rose-500">*</span></label>
-          <input type="text" id="createOrderAddress" required class="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 focus:outline-none">
-        </div>
-        <div class="grid grid-cols-3 gap-3">
-          <div>
-            <label class="block font-semibold text-stone-700 mb-1">Ngày Giao</label>
-            <input type="date" id="createOrderDate" required class="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 focus:outline-none">
-          </div>
-          <div>
-            <label class="block font-semibold text-stone-700 mb-1">Khung Giờ</label>
-            <select id="createOrderSlot" class="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 focus:outline-none">
-              <option value="09:00 - 11:00">09:00 - 11:00</option>
-              <option value="11:00 - 14:00">11:00 - 14:00</option>
-              <option value="14:00 - 17:00">14:00 - 17:00</option>
-              <option value="17:00 - 20:00">17:00 - 20:00</option>
-            </select>
-          </div>
-          <div>
-            <label class="block font-semibold text-stone-700 mb-1">Thanh Toán</label>
-            <select id="createOrderPayment" class="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 focus:outline-none">
-              <option value="cod">COD (Tiền mặt)</option>
-              <option value="vietqr">SePay / VietQR</option>
-            </select>
-          </div>
-        </div>
-        <div>
-          <label class="block font-semibold text-stone-700 mb-1">Lời Chúc Thiệp / Băng Rôn</label>
-          <input type="text" id="createOrderRibbon" placeholder="Chúc mừng / Tặng yêu thương..." class="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 focus:outline-none">
-        </div>
-        <div>
-          <label class="block font-semibold text-stone-700 mb-1">Ghi Chú Đơn Hàng</label>
-          <textarea id="createOrderNotes" rows="2" class="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 focus:outline-none"></textarea>
-        </div>
-        <div class="pt-3 border-t border-stone-100 flex justify-end space-x-2">
-          <button type="button" onclick="closeCreateOrderModal()" class="px-4 py-2 bg-stone-100 hover:bg-stone-200 text-stone-700 rounded-xl font-semibold">Đóng</button>
-          <button type="submit" class="px-5 py-2 bg-rose-600 hover:bg-rose-700 text-white rounded-xl font-bold shadow">Tạo Đơn Hàng</button>
+
         </div>
       </form>
     </div>
   </div>
 
-  <!-- MODAL: SỬA THÔNG TIN ĐƠN HÀNG -->
+  <!-- MODAL: CHỈNH SỬA ĐẦY ĐỦ ĐƠN HÀNG -->
   <div id="editOrderInfoModal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4">
     <div onclick="closeEditOrderInfoModal()" class="fixed inset-0 bg-stone-900/60 backdrop-blur-sm"></div>
-    <div class="relative bg-white rounded-3xl max-w-lg w-full max-h-[90vh] overflow-y-auto shadow-2xl z-10 border border-stone-200">
-      <div class="px-6 py-4 border-b border-stone-100 flex items-center justify-between bg-stone-50">
-        <h3 id="editOrderInfoTitle" class="text-base font-bold text-stone-900 font-serif-title">Sửa Thông Tin Đơn Hàng</h3>
+    <div class="relative bg-white rounded-3xl max-w-3xl w-full max-h-[92vh] overflow-y-auto shadow-2xl z-10 border border-stone-200">
+      <div class="px-6 py-4 border-b border-stone-100 flex items-center justify-between bg-stone-50 sticky top-0 z-10">
+        <h3 id="editOrderInfoTitle" class="text-base font-bold text-stone-900 font-serif-title">Chỉnh Sửa Đơn Hàng</h3>
         <button type="button" onclick="closeEditOrderInfoModal()" class="p-1.5 text-stone-400 hover:text-stone-700 rounded-lg"><i class="ph ph-x text-lg"></i></button>
       </div>
-      <form onsubmit="handleEditOrderInfoSubmit(event)" class="p-6 space-y-3 text-xs">
+      <form onsubmit="handleEditOrderInfoSubmit(event)" class="p-6 space-y-4 text-xs">
         <input type="hidden" id="editOrdIdInput" value="">
-        <div class="grid grid-cols-2 gap-3">
+        <div id="editOrdLockBanner" class="hidden p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 font-medium"></div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block font-semibold text-stone-700 mb-1">Người Đặt</label>
+            <input type="text" id="editOrdSenderName" class="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 focus:outline-none">
+          </div>
+          <div>
+            <label class="block font-semibold text-stone-700 mb-1">SĐT Người Đặt</label>
+            <input type="text" id="editOrdSenderPhone" class="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 focus:outline-none">
+          </div>
           <div>
             <label class="block font-semibold text-stone-700 mb-1">Tên Người Nhận <span class="text-rose-500">*</span></label>
             <input type="text" id="editOrdReceiverName" required class="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 focus:outline-none">
@@ -3256,11 +3539,19 @@ $adminRole = $roleLabels[$rawRole] ?? 'Nhân Viên';
             <input type="text" id="editOrdReceiverPhone" required class="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 focus:outline-none">
           </div>
         </div>
-        <div>
-          <label class="block font-semibold text-stone-700 mb-1">Địa Chỉ Giao Hoa <span class="text-rose-500">*</span></label>
-          <input type="text" id="editOrdAddress" required class="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 focus:outline-none">
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div class="sm:col-span-2">
+            <label class="block font-semibold text-stone-700 mb-1">Địa Chỉ Giao Hoa <span class="text-rose-500">*</span></label>
+            <input type="text" id="editOrdAddress" required class="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 focus:outline-none">
+          </div>
+          <div>
+            <label class="block font-semibold text-stone-700 mb-1">Tỉnh / Thành Phố</label>
+            <input type="text" id="editOrdCity" class="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 focus:outline-none">
+          </div>
         </div>
-        <div class="grid grid-cols-2 gap-3">
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div>
             <label class="block font-semibold text-stone-700 mb-1">Ngày Giao</label>
             <input type="date" id="editOrdDate" class="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 focus:outline-none">
@@ -3269,19 +3560,66 @@ $adminRole = $roleLabels[$rawRole] ?? 'Nhân Viên';
             <label class="block font-semibold text-stone-700 mb-1">Khung Giờ</label>
             <input type="text" id="editOrdSlot" class="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 focus:outline-none">
           </div>
+          <div>
+            <label class="block font-semibold text-stone-700 mb-1">Phương Thức Thanh Toán</label>
+            <select id="editOrdPaymentMethod" class="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 focus:outline-none">
+              <option value="cod">Tiền mặt (COD)</option>
+              <option value="vietqr">VietQR</option>
+              <option value="bank_transfer">Chuyển khoản</option>
+              <option value="vnpay">VNPay</option>
+              <option value="momo">MoMo</option>
+            </select>
+          </div>
         </div>
-        <div>
-          <label class="block font-semibold text-stone-700 mb-1">Nội Dung Băng Rôn</label>
-          <input type="text" id="editOrdRibbon" class="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 focus:outline-none">
+
+        <!-- Sản phẩm & Số lượng -->
+        <div class="pt-2 border-t border-stone-100 space-y-2.5">
+          <label class="block font-bold text-stone-800">Sản Phẩm &amp; Số Lượng (Backend tự kiểm tra kho &amp; tính lại giá)</label>
+          <div id="editOrderItemsList" class="space-y-2"></div>
+          <div class="flex gap-2">
+            <select id="editOrdAddProductSelect" class="flex-1 bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 focus:outline-none"></select>
+            <button type="button" id="editOrdAddProductBtn" onclick="addProductToEditOrder()"
+              class="px-3.5 py-2 bg-stone-900 hover:bg-black text-white rounded-xl font-semibold transition">+ Thêm SP</button>
+          </div>
         </div>
-        <div>
-          <label class="block font-semibold text-stone-700 mb-1">Lời Chúc Thiệp</label>
-          <textarea id="editOrdCard" rows="2" class="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 focus:outline-none"></textarea>
+
+        <div class="grid grid-cols-1 sm:grid-cols-4 gap-3 bg-stone-50 p-3.5 rounded-2xl border border-stone-200/80 items-end">
+          <div>
+            <label class="block font-semibold text-stone-600 mb-1">Phí Giao Hàng (₫)</label>
+            <input type="number" min="0" step="1000" id="editOrdShippingFee" oninput="recalcEditOrderPreview()"
+              class="w-full bg-white border border-stone-200 rounded-xl px-3 py-2 font-mono">
+          </div>
+          <div>
+            <label class="block font-semibold text-stone-600 mb-1">Giảm Giá (₫)</label>
+            <input type="number" min="0" step="1000" id="editOrdDiscountAmount" oninput="recalcEditOrderPreview()"
+              class="w-full bg-white border border-stone-200 rounded-xl px-3 py-2 font-mono">
+          </div>
+          <div>
+            <span class="block text-[11px] text-stone-400">Tạm tính SP</span>
+            <strong id="editOrdSubtotalPreview" class="text-sm text-stone-800">0₫</strong>
+          </div>
+          <div>
+            <span class="block text-[11px] text-stone-400">Tổng dự kiến</span>
+            <strong id="editOrdTotalPreview" class="text-base text-rose-700">0₫</strong>
+          </div>
         </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block font-semibold text-stone-700 mb-1">Nội Dung Băng Rôn</label>
+            <input type="text" id="editOrdRibbon" class="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 focus:outline-none">
+          </div>
+          <div>
+            <label class="block font-semibold text-stone-700 mb-1">Lời Chúc Thiệp</label>
+            <input type="text" id="editOrdCard" class="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 focus:outline-none">
+          </div>
+        </div>
+
         <div>
-          <label class="block font-semibold text-stone-700 mb-1">Ghi Chú</label>
+          <label class="block font-semibold text-stone-700 mb-1">Ghi Chú Đơn Hàng</label>
           <textarea id="editOrdNotes" rows="2" class="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 focus:outline-none"></textarea>
         </div>
+
         <div class="pt-3 border-t border-stone-100 flex justify-end space-x-2">
           <button type="button" onclick="closeEditOrderInfoModal()" class="px-4 py-2 bg-stone-100 hover:bg-stone-200 text-stone-700 rounded-xl font-semibold">Đóng</button>
           <button type="submit" class="px-5 py-2 bg-rose-600 hover:bg-rose-700 text-white rounded-xl font-bold shadow">Lưu Thay Đổi</button>
@@ -3422,16 +3760,86 @@ $adminRole = $roleLabels[$rawRole] ?? 'Nhân Viên';
 
   <!-- MODAL: LIGHTBOX ZOOM PHOTO -->
   <div id="adminLightboxModal" class="fixed inset-0 z-[70] hidden flex items-center justify-center bg-black/85 backdrop-blur-sm p-4" onclick="closeAdminLightbox()">
-    <button type="button" onclick="closeAdminLightbox()" class="absolute top-4 right-4 text-white hover:text-rose-400 text-2xl p-2 transition">
-      <i class="ph ph-x-bold"></i>
+    <button type="button" onclick="closeAdminLightbox()" aria-label="Đóng ảnh" class="absolute top-4 right-4 text-white hover:text-rose-400 text-2xl p-2 transition">
+      <i class="ph ph-x"></i>
     </button>
     <img id="adminLightboxImg" src="" alt="Ảnh hoa thực tế" class="max-w-full max-h-[90vh] rounded-2xl object-contain shadow-2xl border border-white/20" onclick="event.stopPropagation()" />
+  </div>
+
+  <!-- MODAL: CHI TIẾT & XỬ LÝ LIÊN HỆ KHÁCH HÀNG -->
+  <div id="contactDetailModal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4">
+    <div onclick="closeContactDetailModal()" class="fixed inset-0 bg-stone-900/60 backdrop-blur-sm"></div>
+    <div class="relative bg-white rounded-3xl max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-2xl z-10 border border-stone-200">
+      <div class="px-6 py-4 border-b border-stone-100 flex items-center justify-between bg-stone-50">
+        <div>
+          <h3 class="text-base font-bold text-stone-900 font-serif-title">Chi Tiết Yêu Cầu Liên Hệ</h3>
+          <p class="text-[11px] text-stone-400">Xem đầy đủ nội dung khách hàng và cập nhật tiến độ phản hồi</p>
+        </div>
+        <button type="button" onclick="closeContactDetailModal()" class="p-1.5 text-stone-400 hover:text-stone-700 rounded-lg"><i class="ph ph-x text-lg"></i></button>
+      </div>
+
+      <div class="p-6 space-y-5 text-xs">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-stone-50 p-4 rounded-2xl border border-stone-100">
+          <div><span class="text-stone-400 block">Họ và tên</span><strong id="contactDetailName" class="text-stone-900 text-sm"></strong></div>
+          <div><span class="text-stone-400 block">Email</span><strong id="contactDetailEmail" class="text-rose-700"></strong></div>
+          <div><span class="text-stone-400 block">Số điện thoại</span><strong id="contactDetailPhone" class="text-stone-800 font-mono"></strong></div>
+          <div><span class="text-stone-400 block">Mã đơn hàng</span><strong id="contactDetailOrderCode" class="text-stone-800 font-mono"></strong></div>
+          <div><span class="text-stone-400 block">Chủ đề</span><strong id="contactDetailSubject" class="text-stone-900"></strong></div>
+          <div><span class="text-stone-400 block">Thời gian gửi</span><strong id="contactDetailCreatedAt" class="text-stone-600 font-mono"></strong></div>
+        </div>
+
+        <div>
+          <span class="text-stone-500 font-semibold block mb-1.5">Trạng thái gửi Gmail SMTP:</span>
+          <span id="contactDetailEmailStatus"></span>
+        </div>
+
+        <div>
+          <span class="text-stone-500 font-semibold block mb-1.5">Nội dung liên hệ:</span>
+          <div id="contactDetailMessage" class="p-4 rounded-2xl bg-[#fdfbf8] border border-stone-200 text-stone-800 text-sm leading-relaxed whitespace-pre-line"></div>
+        </div>
+
+        <form onsubmit="saveContactStatusUpdate(event)" class="space-y-4 pt-3 border-t border-stone-100">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block font-semibold text-stone-700 mb-1">Cập nhật trạng thái xử lý</label>
+              <select id="contactDetailStatusSelect" class="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 focus:outline-none">
+                <option value="NEW">Mới (NEW)</option>
+                <option value="PROCESSING">Đang xử lý (PROCESSING)</option>
+                <option value="REPLIED">Đã phản hồi (REPLIED)</option>
+                <option value="CLOSED">Đã đóng (CLOSED)</option>
+              </select>
+            </div>
+            <div class="flex items-end">
+              <a id="contactDetailMailtoBtn" href="#"
+                class="w-full py-2 px-4 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold text-center transition flex items-center justify-center gap-2">
+                <i class="ph ph-envelope-simple text-base"></i>
+                <span>Mở Email Phản Hồi Khách</span>
+              </a>
+            </div>
+          </div>
+
+          <div>
+            <label class="block font-semibold text-stone-700 mb-1">Ghi chú xử lý nội bộ</label>
+            <textarea id="contactDetailAdminNote" rows="2" placeholder="Ghi chú nhân viên đã gọi hoặc phản hồi qua Gmail..."
+              class="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 focus:outline-none"></textarea>
+          </div>
+
+          <div class="flex justify-end gap-2">
+            <button type="button" onclick="closeContactDetailModal()" class="px-4 py-2 bg-stone-100 hover:bg-stone-200 text-stone-700 rounded-xl font-semibold">Đóng</button>
+            <button type="submit" class="px-5 py-2 bg-rose-600 hover:bg-rose-700 text-white rounded-xl font-bold shadow">Lưu Trạng Thái</button>
+          </div>
+        </form>
+      </div>
+    </div>
   </div>
 
   <!-- ADMIN TOAST CONTAINER -->
   <div id="adminToastContainer" class="fixed top-5 right-5 z-[90] flex flex-col items-end space-y-2 pointer-events-none"></div>
 
   <!-- JAVASCRIPT MASTER SPA CONTROLLER -->
-  <script src="js/admin_app.js?v=3.0"></script>
+  <script src="js/admin_app.js?v=3.9"></script>
+  <script src="js/admin_contacts.js?v=3.6"></script>
+  <script src="js/admin_orders_v2.js?v=3.7"></script>
+  <script src="js/admin_product_picker.js?v=3.7"></script>
 </body>
 </html>

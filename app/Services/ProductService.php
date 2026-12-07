@@ -71,9 +71,10 @@ class ProductService
         }
         $visWhere = $onlyVisibleClient ? 'AND pta.is_visible = 1 AND a.is_active = 1' : 'AND a.is_active = 1';
         $st = $pdo->prepare("
-            SELECT a.id, a.name, a.code, a.data_type, a.unit, a.description,
+            SELECT a.id, a.name, a.code, a.data_type, a.attribute_group, a.unit, a.description,
+                   a.sort_order AS attr_sort_order,
                    pta.is_required, pta.is_filterable AS type_filterable, a.is_filterable AS global_filterable,
-                   pta.is_visible, pta.sort_order, pta.default_value
+                   pta.is_variant, pta.is_visible, pta.sort_order, pta.default_value
             FROM product_type_attributes pta
             INNER JOIN attributes a ON a.id = pta.attribute_id
             WHERE pta.product_type_id = :tid {$visWhere}
@@ -88,7 +89,7 @@ class ProductService
         $attrIds = array_column($attrs, 'id');
         $ph = implode(',', array_fill(0, count($attrIds), '?'));
         $optStmt = $pdo->prepare("
-            SELECT id, attribute_id, option_label, option_value, sort_order, is_active
+            SELECT id, attribute_id, option_label, option_value, color_hex, sort_order, is_active
             FROM attribute_options
             WHERE attribute_id IN ({$ph}) AND is_active = 1
             ORDER BY sort_order ASC, id ASC
@@ -104,9 +105,12 @@ class ProductService
         foreach ($attrs as &$a) {
             $a['id'] = (int)$a['id'];
             $a['is_required'] = (int)$a['is_required'];
-            $a['is_filterable'] = ((int)$a['type_filterable'] === 1 || (int)$a['global_filterable'] === 1) ? 1 : 0;
+            $a['is_filterable'] = (int)$a['type_filterable'] === 1 ? 1 : 0;
+            $a['global_filterable'] = (int)$a['global_filterable'];
+            $a['is_variant'] = (int)($a['is_variant'] ?? 0);
             $a['is_visible'] = (int)$a['is_visible'];
             $a['sort_order'] = (int)$a['sort_order'];
+            $a['attr_sort_order'] = (int)($a['attr_sort_order'] ?? 0);
             $a['options'] = $optsByAttr[$a['id']] ?? [];
         }
         return $attrs;
@@ -122,7 +126,8 @@ class ProductService
         int $typeId,
         array $rawValues,
         bool $strictRequired = true,
-        bool $removeIncompatible = true
+        bool $removeIncompatible = true,
+        bool $hasVariants = false
     ): void {
         $typeAttrs = self::getAttributesForType($pdo, $typeId, false);
         $allowedAttrIds = [];
@@ -133,6 +138,7 @@ class ProductService
             $code = (string)$schema['code'];
             $name = (string)$schema['name'];
             $dtype = (string)$schema['data_type'];
+            $isVariantAttr = (int)($schema['is_variant'] ?? 0) === 1;
             $isReq = (int)$schema['is_required'] === 1;
             $allowedAttrIds[] = $aid;
 
@@ -142,7 +148,7 @@ class ProductService
 
             $isEmpty = self::isEmptyAttrValue($raw, $dtype);
             if ($isEmpty) {
-                if ($strictRequired && $isReq) {
+                if ($strictRequired && $isReq && !($hasVariants && $isVariantAttr)) {
                     throw new InvalidArgumentException("Thuộc tính bắt buộc \"{$name}\" chưa được nhập.");
                 }
                 continue;
@@ -331,6 +337,64 @@ class ProductService
                     'value_text'   => sanitize_string($display, 500),
                     'value_number' => null,
                     'value_json'   => json_encode($selectedVals, JSON_UNESCAPED_UNICODE),
+                ];
+
+            case 'color':
+                $valStr = '';
+                $lblStr = '';
+                $hexStr = null;
+                if (is_array($raw)) {
+                    $valStr = trim((string)($raw['value'] ?? $raw['option_value'] ?? $raw['label'] ?? ''));
+                    $lblStr = trim((string)($raw['label'] ?? $raw['option_label'] ?? $valStr));
+                    $hexRaw = trim((string)($raw['color_hex'] ?? $raw['hex'] ?? ''));
+                    if ($hexRaw !== '' && preg_match('/^#[0-9a-fA-F]{3,8}$/', $hexRaw)) {
+                        $hexStr = strtoupper($hexRaw);
+                    }
+                } else {
+                    $rawStr = trim((string)$raw);
+                    if (str_contains($rawStr, '|')) {
+                        [$partA, $partB] = array_map('trim', explode('|', $rawStr, 2));
+                        if (preg_match('/^#[0-9a-fA-F]{3,8}$/', $partA)) {
+                            $hexStr = strtoupper($partA);
+                            $lblStr = $partB !== '' ? $partB : $hexStr;
+                            $valStr = self::slugify($lblStr) ?: strtolower($hexStr);
+                        } else {
+                            $valStr = $partA;
+                            $lblStr = $partB !== '' ? $partB : $partA;
+                        }
+                    } elseif (preg_match('/^#[0-9a-fA-F]{3,8}$/', $rawStr)) {
+                        $hexStr = strtoupper($rawStr);
+                        $valStr = strtolower($hexStr);
+                        $lblStr = $hexStr;
+                    } else {
+                        $valStr = $rawStr;
+                        $lblStr = $rawStr;
+                    }
+                }
+                if (!empty($options)) {
+                    $lkVal = mb_strtolower($valStr, 'UTF-8');
+                    $lkLbl = mb_strtolower($lblStr, 'UTF-8');
+                    $matched = $optByVal[$lkVal] ?? $optByLbl[$lkVal] ?? $optByLbl[$lkLbl] ?? null;
+                    if ($matched) {
+                        $valStr = (string)$matched['option_value'];
+                        $lblStr = (string)$matched['option_label'];
+                        if (!empty($matched['color_hex']) && preg_match('/^#[0-9a-fA-F]{3,8}$/', (string)$matched['color_hex'])) {
+                            $hexStr = strtoupper((string)$matched['color_hex']);
+                        }
+                    } elseif ($hexStr === null) {
+                        throw new InvalidArgumentException("Màu sắc \"{$lblStr}\" không nằm trong danh sách màu hợp lệ của \"{$name}\".");
+                    }
+                }
+                $cleanLabel = sanitize_string($lblStr ?: $valStr, 150);
+                $cleanValue = sanitize_string($valStr ?: self::slugify($cleanLabel), 150);
+                return [
+                    'value_text'   => $cleanLabel,
+                    'value_number' => null,
+                    'value_json'   => json_encode([
+                        'value'     => $cleanValue,
+                        'label'     => $cleanLabel,
+                        'color_hex' => $hexStr,
+                    ], JSON_UNESCAPED_UNICODE),
                 ];
 
             case 'dimension':
@@ -767,10 +831,11 @@ class ProductService
 
         // 2. Giá trị thuộc tính động gắn đúng theo product_type_id của sản phẩm
         $attrSql = "
-            SELECT pav.product_id, pav.attribute_id, a.code, a.name, a.data_type, a.unit,
+            SELECT pav.product_id, pav.attribute_id, a.code, a.name, a.data_type, a.attribute_group, a.unit,
                    pav.value_text, pav.value_number, pav.value_json,
                    COALESCE(pta.is_visible, 1) AS is_visible,
                    COALESCE(pta.is_required, 0) AS is_required,
+                   COALESCE(pta.is_variant, 0) AS is_variant,
                    COALESCE(pta.sort_order, 99) AS sort_order
             FROM product_attribute_values pav
             INNER JOIN products p ON p.id = pav.product_id
@@ -781,26 +846,45 @@ class ProductService
         ";
         $attrStmt = $pdo->prepare($attrSql);
         $attrStmt->execute($pids);
+
+        // Nạp bản đồ color_hex cho các lựa chọn màu sắc
+        $optHexMap = [];
+        foreach ($pdo->query("SELECT attribute_id, option_value, color_hex FROM attribute_options WHERE color_hex IS NOT NULL AND color_hex != ''")->fetchAll(PDO::FETCH_ASSOC) as $oh) {
+            $optHexMap[(int)$oh['attribute_id']][(string)$oh['option_value']] = (string)$oh['color_hex'];
+        }
+
         $attrsByProd = [];
         $attrMapByProd = [];
         foreach ($attrStmt->fetchAll(PDO::FETCH_ASSOC) as $row) {
             $pid = (int)$row['product_id'];
+            $aid = (int)$row['attribute_id'];
             $isVis = (int)$row['is_visible'] === 1;
             if (!$includeInternal && !$isVis) {
                 continue;
             }
             $valJson = !empty($row['value_json']) ? json_decode((string)$row['value_json'], true) : null;
+            $colorHex = null;
+            if (is_array($valJson)) {
+                if (!empty($valJson['color_hex'])) {
+                    $colorHex = (string)$valJson['color_hex'];
+                } elseif (!empty($valJson['value']) && isset($optHexMap[$aid][(string)$valJson['value']])) {
+                    $colorHex = $optHexMap[$aid][(string)$valJson['value']];
+                }
+            }
             $item = [
-                'attribute_id' => (int)$row['attribute_id'],
-                'code'         => $row['code'],
-                'name'         => $row['name'],
-                'data_type'    => $row['data_type'],
-                'unit'         => $row['unit'],
-                'value_text'   => $row['value_text'],
-                'value_number' => $row['value_number'] !== null ? (float)$row['value_number'] : null,
-                'value_json'   => $valJson,
-                'is_required'  => (int)$row['is_required'],
-                'is_visible'   => (int)$row['is_visible'],
+                'attribute_id'    => $aid,
+                'code'            => $row['code'],
+                'name'            => $row['name'],
+                'data_type'       => $row['data_type'],
+                'attribute_group' => $row['attribute_group'] ?? 'general',
+                'unit'            => $row['unit'],
+                'value_text'      => $row['value_text'],
+                'value_number'    => $row['value_number'] !== null ? (float)$row['value_number'] : null,
+                'value_json'      => $valJson,
+                'color_hex'       => $colorHex,
+                'is_required'     => (int)$row['is_required'],
+                'is_variant'      => (int)$row['is_variant'],
+                'is_visible'      => (int)$row['is_visible'],
             ];
             $attrsByProd[$pid][] = $item;
             $attrMapByProd[$pid][$row['code']] = $item;

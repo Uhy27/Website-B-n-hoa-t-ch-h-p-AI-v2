@@ -133,7 +133,7 @@ CREATE TABLE `orders` (
     `receiver_name` VARCHAR(100) NOT NULL,
     `receiver_phone` VARCHAR(20) NOT NULL,
     `receiver_address` VARCHAR(255) NOT NULL,
-    `city` VARCHAR(50) DEFAULT 'TP. Hồ Chí Minh',
+    `city` VARCHAR(50) DEFAULT 'Đắk Lắk',
     `delivery_date` DATE NOT NULL,
     `delivery_time_slot` VARCHAR(50) NOT NULL,
     `card_message` TEXT NULL,

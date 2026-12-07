@@ -22,7 +22,7 @@ try {
     $receiverName  = sanitize_string($input['receiverName'] ?? '', 100);
     $receiverPhone = sanitize_string($input['receiverPhone'] ?? '', 20);
     $address       = sanitize_string($input['address'] ?? '', 255);
-    $city          = sanitize_string($input['city'] ?? 'TP. Hồ Chí Minh', 50);
+    $city          = sanitize_string($input['city'] ?? 'Đắk Lắk', 50);
     $deliveryDate  = sanitize_string($input['deliveryDate'] ?? date('Y-m-d'), 20);
     $deliveryTime  = sanitize_string($input['deliveryTime'] ?? 'Hỏa tốc 60-90 phút', 50);
     $bannerMessage = sanitize_string($input['bannerMessage'] ?? '', 500);

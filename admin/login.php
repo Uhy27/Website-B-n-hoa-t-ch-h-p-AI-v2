@@ -89,7 +89,7 @@ if (isset($_SESSION['user_id']) && in_array($_SESSION['role_name'] ?? '', $admin
               placeholder="admin@bloomora.vn"
               class="w-full bg-stone-900/90 border border-stone-700 rounded-xl px-4 py-3 pl-10 text-xs text-white placeholder-stone-500 focus:outline-none focus:border-rose-500 focus:ring-1 focus:ring-rose-500 transition"
             />
-            <i class="ph ph-envelope text-stone-400 absolute left-3.5 top-3.5 text-base"></i>
+            <i class="ph ph-envelope text-stone-400 absolute left-3.5 top-1/2 -translate-y-1/2 text-base"></i>
           </div>
         </div>
 
@@ -104,12 +104,13 @@ if (isset($_SESSION['user_id']) && in_array($_SESSION['role_name'] ?? '', $admin
               placeholder="••••••••"
               class="w-full bg-stone-900/90 border border-stone-700 rounded-xl px-4 py-3 pl-10 pr-10 text-xs text-white placeholder-stone-500 focus:outline-none focus:border-rose-500 focus:ring-1 focus:ring-rose-500 transition"
             />
-            <i class="ph ph-lock text-stone-400 absolute left-3.5 top-3.5 text-base"></i>
+            <i class="ph ph-lock text-stone-400 absolute left-3.5 top-1/2 -translate-y-1/2 text-base"></i>
             <button 
               type="button" 
               onclick="togglePasswordVisibility()" 
-              class="absolute right-3.5 top-3.5 text-stone-400 hover:text-white text-base"
+              class="absolute right-3.5 top-1/2 -translate-y-1/2 text-stone-400 hover:text-white text-base"
               title="Ẩn/hiện mật khẩu"
+              aria-label="Ẩn hoặc hiện mật khẩu"
             >
               <i id="passwordEyeIcon" class="ph ph-eye"></i>
             </button>
@@ -130,7 +131,6 @@ if (isset($_SESSION['user_id']) && in_array($_SESSION['role_name'] ?? '', $admin
           class="w-full py-3.5 bg-gradient-to-r from-rose-600 to-rose-700 hover:from-rose-700 hover:to-rose-800 text-white rounded-xl font-bold text-xs shadow-lg shadow-rose-600/30 transition flex items-center justify-center space-x-2"
         >
           <span>Đăng Nhập Quản Trị</span>
-          <i class="ph ph-arrow-right-bold"></i>
         </button>
 
       </form>
@@ -188,13 +188,13 @@ if (isset($_SESSION['user_id']) && in_array($_SESSION['role_name'] ?? '', $admin
           alertBox.className = 'mb-4 p-3 rounded-xl text-xs font-semibold bg-rose-900/60 border border-rose-500 text-rose-200 block';
           alertBox.textContent = json.message || 'Email hoặc mật khẩu không chính xác';
           loginBtn.disabled = false;
-          loginBtn.innerHTML = `<span>Đăng Nhập Quản Trị</span><i class="ph ph-arrow-right-bold"></i>`;
+          loginBtn.innerHTML = `<span>Đăng Nhập Quản Trị</span>`;
         }
       } catch (err) {
         alertBox.className = 'mb-4 p-3 rounded-xl text-xs font-semibold bg-rose-900/60 border border-rose-500 text-rose-200 block';
         alertBox.textContent = 'Lỗi kết nối máy chủ. Vui lòng thử lại!';
         loginBtn.disabled = false;
-        loginBtn.innerHTML = `<span>Đăng Nhập Quản Trị</span><i class="ph ph-arrow-right-bold"></i>`;
+        loginBtn.innerHTML = `<span>Đăng Nhập Quản Trị</span>`;
       }
     }
   </script>

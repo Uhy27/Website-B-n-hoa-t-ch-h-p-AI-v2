@@ -134,12 +134,21 @@
               <span>Tin tức hoa</span>
             </a>
           </li>
+
+          <!-- Liên Hệ -->
+          <li>
+            <a href="contact.php"
+              class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold text-stone-800 bg-[#FFFDF9] hover:bg-rose-50 hover:text-rose-700 border border-stone-200 transition shadow-xs">
+              <i class="ph ph-envelope-simple text-sm text-rose-600"></i>
+              <span>Liên hệ</span>
+            </a>
+          </li>
         </ul>
 
         <!-- Hotline đặt hoa nhanh bên góc phải (Thanh lịch & Tối giản) -->
         <div class="hidden xl:flex items-center text-xs text-stone-500 whitespace-nowrap">
           <a href="tel:1900633045" class="flex items-center gap-1.5 font-medium hover:text-rose-600 transition-colors">
-            <i class="ph-fill ph-headset text-rose-500 text-sm"></i>
+            <i class="ph ph-headset text-rose-500 text-sm"></i>
             <span>Hỗ trợ 24/7: <strong class="font-bold text-rose-600">1900 633 045</strong></span>
           </a>
         </div>

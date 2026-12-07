@@ -42,7 +42,7 @@
           <div class="relative">
             <input type="email" name="email" id="loginEmail" required placeholder="nhap-email@gmail.com"
               class="w-full px-3.5 py-2.5 pl-10 bg-stone-50 border border-stone-300 rounded-xl focus:ring-2 focus:ring-rose-500 focus:outline-none" />
-            <i class="ph ph-envelope text-stone-400 absolute left-3.5 top-3 text-base"></i>
+            <i class="ph ph-envelope text-stone-400 absolute left-3.5 top-1/2 -translate-y-1/2 text-base pointer-events-none"></i>
           </div>
         </div>
 
@@ -51,9 +51,9 @@
           <div class="relative">
             <input type="password" name="password" id="loginPassword" required placeholder="••••••••"
               class="w-full px-3.5 py-2.5 pl-10 pr-10 bg-stone-50 border border-stone-300 rounded-xl focus:ring-2 focus:ring-rose-500 focus:outline-none" />
-            <i class="ph ph-lock text-stone-400 absolute left-3.5 top-3 text-base"></i>
-            <button type="button" onclick="toggleInputVisibility('loginPassword', this)"
-              class="absolute right-3.5 top-3 text-stone-400 hover:text-stone-700">
+            <i class="ph ph-lock text-stone-400 absolute left-3.5 top-1/2 -translate-y-1/2 text-base pointer-events-none"></i>
+            <button type="button" aria-label="Hiện/ẩn mật khẩu" onclick="toggleInputVisibility('loginPassword', this)"
+              class="absolute right-3.5 top-1/2 -translate-y-1/2 text-stone-400 hover:text-stone-700">
               <i class="ph ph-eye"></i>
             </button>
           </div>
@@ -70,9 +70,8 @@
         </div>
 
         <button type="submit" id="loginSubmitBtn"
-          class="w-full py-3 bg-rose-600 hover:bg-rose-700 text-white rounded-xl font-bold text-xs shadow-lg shadow-rose-600/30 transition flex items-center justify-center space-x-2">
+          class="w-full py-3 bg-rose-600 hover:bg-rose-700 text-white rounded-xl font-bold text-xs shadow-lg shadow-rose-600/30 transition flex items-center justify-center">
           <span>Đăng Nhập Ngay</span>
-          <i class="ph ph-arrow-right-bold"></i>
         </button>
 
         <!-- Nút điền nhanh tài khoản demo -->
@@ -92,7 +91,7 @@
           <div class="relative">
             <input type="text" name="fullName" id="regFullName" required placeholder="Nguyễn Văn A"
               class="w-full px-3.5 py-2.5 pl-10 bg-stone-50 border border-stone-300 rounded-xl focus:ring-2 focus:ring-rose-500 focus:outline-none" />
-            <i class="ph ph-user text-stone-400 absolute left-3.5 top-3 text-base"></i>
+            <i class="ph ph-user text-stone-400 absolute left-3.5 top-1/2 -translate-y-1/2 text-base pointer-events-none"></i>
           </div>
         </div>
 
@@ -102,7 +101,7 @@
           <div class="relative">
             <input type="tel" name="phone" id="regPhone" required placeholder="0912 345 678"
               class="w-full px-3.5 py-2.5 pl-10 bg-stone-50 border border-stone-300 rounded-xl focus:ring-2 focus:ring-rose-500 focus:outline-none" />
-            <i class="ph ph-phone text-stone-400 absolute left-3.5 top-3 text-base"></i>
+            <i class="ph ph-phone text-stone-400 absolute left-3.5 top-1/2 -translate-y-1/2 text-base pointer-events-none"></i>
           </div>
         </div>
 
@@ -112,7 +111,7 @@
           <div class="relative">
             <input type="email" name="email" id="regEmail" required placeholder="email-cua-ban@gmail.com"
               class="w-full px-3.5 py-2.5 pl-10 bg-stone-50 border border-stone-300 rounded-xl focus:ring-2 focus:ring-rose-500 focus:outline-none" />
-            <i class="ph ph-envelope text-stone-400 absolute left-3.5 top-3 text-base"></i>
+            <i class="ph ph-envelope text-stone-400 absolute left-3.5 top-1/2 -translate-y-1/2 text-base pointer-events-none"></i>
           </div>
         </div>
 
@@ -122,9 +121,9 @@
           <div class="relative">
             <input type="password" name="password" id="regPassword" required placeholder="••••••••"
               class="w-full px-3.5 py-2.5 pl-10 pr-10 bg-stone-50 border border-stone-300 rounded-xl focus:ring-2 focus:ring-rose-500 focus:outline-none" />
-            <i class="ph ph-lock text-stone-400 absolute left-3.5 top-3 text-base"></i>
-            <button type="button" onclick="toggleInputVisibility('regPassword', this)"
-              class="absolute right-3.5 top-3 text-stone-400 hover:text-stone-700">
+            <i class="ph ph-lock text-stone-400 absolute left-3.5 top-1/2 -translate-y-1/2 text-base pointer-events-none"></i>
+            <button type="button" aria-label="Hiện/ẩn mật khẩu" onclick="toggleInputVisibility('regPassword', this)"
+              class="absolute right-3.5 top-1/2 -translate-y-1/2 text-stone-400 hover:text-stone-700">
               <i class="ph ph-eye"></i>
             </button>
           </div>
@@ -136,14 +135,13 @@
           <div class="relative">
             <input type="password" name="confirmPassword" id="regConfirmPassword" required placeholder="••••••••"
               class="w-full px-3.5 py-2.5 pl-10 pr-10 bg-stone-50 border border-stone-300 rounded-xl focus:ring-2 focus:ring-rose-500 focus:outline-none" />
-            <i class="ph ph-shield-check text-stone-400 absolute left-3.5 top-3 text-base"></i>
+            <i class="ph ph-shield-check text-stone-400 absolute left-3.5 top-1/2 -translate-y-1/2 text-base pointer-events-none"></i>
           </div>
         </div>
 
         <button type="submit" id="regSubmitBtn"
-          class="w-full mt-2 py-3 bg-rose-600 hover:bg-rose-700 text-white rounded-xl font-bold text-xs shadow-lg shadow-rose-600/30 transition flex items-center justify-center space-x-2">
+          class="w-full mt-2 py-3 bg-rose-600 hover:bg-rose-700 text-white rounded-xl font-bold text-xs shadow-lg shadow-rose-600/30 transition flex items-center justify-center">
           <span>Tạo Tài Khoản Ngay</span>
-          <i class="ph ph-check-circle-bold"></i>
         </button>
       </form>
 
