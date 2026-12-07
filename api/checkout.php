@@ -14,6 +14,7 @@ api_only_method('POST');
 try {
     $pdo = getDBConnection();
     $input = get_json_input();
+    require_csrf_token($input);
 
     // 1. Thu thập và chuẩn hóa dữ liệu từ Frontend
     $senderName    = sanitize_string($input['senderName'] ?? 'Khách hàng', 100);
@@ -115,7 +116,12 @@ try {
     foreach ($items as $item) {
         $itemId = $item['id'] ?? ($item['productId'] ?? null);
         $reqVariantId = isset($item['variantId']) ? (int)$item['variantId'] : (isset($item['variant_id']) ? (int)$item['variant_id'] : 0);
-        $qty = max(1, (int)($item['quantity'] ?? 1));
+        $rawQty = $item['quantity'] ?? null;
+        if (!is_numeric($rawQty) || (int)$rawQty <= 0 || (int)$rawQty > 999) {
+            $pdo->rollBack();
+            json_response(['success' => false, 'message' => 'Số lượng sản phẩm không hợp lệ (phải từ 1 đến 999).'], 400);
+        }
+        $qty = (int)$rawQty;
         if ($itemId === null || $itemId === '') continue;
 
         $productStmt->execute([':id' => $itemId, ':sku' => (string)$itemId]);

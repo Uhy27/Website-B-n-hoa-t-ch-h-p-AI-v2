@@ -11,7 +11,7 @@ api_only_method('POST');
 try {
     $pdo = getDBConnection();
     $rawBody = (string)file_get_contents('php://input');
-    $params = get_json_input();
+    $params = get_json_input(false);
     $headers = function_exists('getallheaders') ? (getallheaders() ?: []) : [];
     $ip = (string)($_SERVER['REMOTE_ADDR'] ?? '');
 

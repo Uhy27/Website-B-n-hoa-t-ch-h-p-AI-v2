@@ -57,6 +57,7 @@ if ($method === 'GET') {
 
 if ($method === 'POST') {
     try {
+        require_csrf_token();
         if (empty($_SESSION['user_id'])) {
             json_response(['success' => false, 'message' => 'Vui lòng đăng nhập để gửi đánh giá.'], 401);
         }

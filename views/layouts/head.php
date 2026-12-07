@@ -1,9 +1,11 @@
+<?php require_once __DIR__ . '/../../core/bootstrap.php'; ?>
 <!DOCTYPE html>
 <html lang="vi">
 
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="csrf-token" content="<?= htmlspecialchars(csrf_token(), ENT_QUOTES, 'UTF-8') ?>">
   <title>Bloomora | Tiệm Hoa Tươi Trực Tuyến</title>
   <meta name="description"
     content="Bloomora - Nền tảng điện hoa trực tuyến chuyên nghiệp. Hoa khai trương, sinh nhật, 99 bông hồng, lan hồ điệp. Chụp ảnh trước khi giao, miễn phí băng rôn.">

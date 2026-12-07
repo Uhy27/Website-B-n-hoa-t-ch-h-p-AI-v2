@@ -47,25 +47,12 @@ class ContactService
      */
     public function getCsrfToken(): string
     {
-        if (session_status() === PHP_SESSION_NONE && !headers_sent()) {
-            init_secure_session();
-        }
-        if (empty($_SESSION['contact_csrf_token']) || !is_string($_SESSION['contact_csrf_token'])) {
-            $_SESSION['contact_csrf_token'] = bin2hex(random_bytes(32));
-        }
-        return $_SESSION['contact_csrf_token'];
+        return csrf_token();
     }
 
     public function verifyCsrfToken(?string $token): bool
     {
-        if (session_status() === PHP_SESSION_NONE && !headers_sent()) {
-            init_secure_session();
-        }
-        $expected = $_SESSION['contact_csrf_token'] ?? '';
-        if (!is_string($expected) || $expected === '' || !is_string($token) || $token === '') {
-            return false;
-        }
-        return hash_equals($expected, trim($token));
+        return verify_csrf_token($token);
     }
 
     /**

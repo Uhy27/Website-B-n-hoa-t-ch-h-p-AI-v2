@@ -3,6 +3,45 @@
  * Kết nối API Backend: categories.php, products.php, checkout.php, tracking.php, user/orders.php
  */
 
+(function () {
+  if (typeof window === 'undefined' || typeof window.fetch !== 'function' || window.__bloomoraCsrfWrapped) return;
+  window.__bloomoraCsrfWrapped = true;
+  const origFetch = window.fetch.bind(window);
+  const csrfEndpoint = window.location.pathname.includes('/admin/') ? '../api/auth/csrf.php' : 'api/auth/csrf.php';
+  async function getCsrfToken() {
+    let meta = document.querySelector('meta[name="csrf-token"]');
+    if (meta && meta.content) return meta.content;
+    try {
+      const r = await origFetch(csrfEndpoint, { credentials: 'same-origin' });
+      const j = await r.json();
+      if (j && j.csrf_token) {
+        if (!meta) {
+          meta = document.createElement('meta');
+          meta.name = 'csrf-token';
+          document.head.appendChild(meta);
+        }
+        meta.content = j.csrf_token;
+        return j.csrf_token;
+      }
+    } catch (e) {}
+    return '';
+  }
+  window.fetch = async function (input, init = {}) {
+    const method = ((init && init.method) || (input instanceof Request ? input.method : 'GET')).toUpperCase();
+    const urlStr = typeof input === 'string' ? input : (input instanceof Request ? input.url : String(input));
+    const isSameOrigin = !/^https?:\/\//i.test(urlStr) || urlStr.startsWith(window.location.origin);
+    if (isSameOrigin && ['POST', 'PUT', 'PATCH', 'DELETE'].includes(method)) {
+      const token = await getCsrfToken();
+      if (token) {
+        const headers = new Headers(init.headers || (input instanceof Request ? input.headers : undefined));
+        if (!headers.has('X-CSRF-Token')) headers.set('X-CSRF-Token', token);
+        init = Object.assign({}, init, { headers, credentials: init.credentials || 'same-origin' });
+      }
+    }
+    return origFetch(input, init);
+  };
+})();
+
 // Hàm mã hóa chuỗi HTML chống tấn công Stored / Reflected XSS
 function escapeHtml(str) {
   if (str === null || str === undefined) return '';

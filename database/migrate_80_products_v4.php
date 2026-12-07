@@ -1,6 +1,11 @@
 <?php
 declare(strict_types=1);
 
+if (PHP_SAPI !== 'cli') {
+    http_response_code(403);
+    exit('Forbidden');
+}
+
 /**
  * GIAI ĐOẠN 5: CHUẨN HÓA & PHÂN LOẠI TOÀN BỘ 80 SẢN PHẨM HIỆN CÓ CỦA BLOOMORA
  * 1. Khôi phục nguyên văn dấu tiếng Việt bị mất từ seed_80_products.php (theo mã SKU).

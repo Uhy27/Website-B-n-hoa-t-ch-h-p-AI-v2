@@ -4,9 +4,8 @@
  */
 header('Content-Type: text/html; charset=UTF-8');
 
-if (session_status() === PHP_SESSION_NONE) {
-    session_start();
-}
+require_once __DIR__ . '/../config/helpers.php';
+init_secure_session();
 
 // Nếu đã đăng nhập với quyền nội bộ quản trị/nhân viên, chuyển thẳng vào Dashboard
 $adminRoles = ['admin', 'staff', 'manager', 'florist', 'shipper', 'warehouse'];
@@ -20,6 +19,7 @@ if (isset($_SESSION['user_id']) && in_array($_SESSION['role_name'] ?? '', $admin
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="csrf-token" content="<?= htmlspecialchars(csrf_token(), ENT_QUOTES, 'UTF-8') ?>">
   <title>Đăng Nhập Quản Trị | Bloomora Florist Admin</title>
 
   <!-- Google Fonts Chuẩn Tiếng Việt -->
@@ -171,9 +171,10 @@ if (isset($_SESSION['user_id']) && in_array($_SESSION['role_name'] ?? '', $admin
       alertBox.classList.add('hidden');
 
       try {
+        const csrf = document.querySelector('meta[name="csrf-token"]')?.content || '';
         const res = await fetch('../api/auth/login.php', {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': csrf },
           body: JSON.stringify({ email, password, require_admin: true })
         });
         const json = await res.json();

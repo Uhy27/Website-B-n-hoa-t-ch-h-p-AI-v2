@@ -60,6 +60,7 @@ try {
 
     if ($method === 'POST') {
         $in = get_json_input();
+        require_csrf_token($in);
 
         // Đồng bộ danh sách yêu thích từ localStorage khi khách vừa đăng nhập
         if (!empty($in['sync_ids']) && is_array($in['sync_ids'])) {
@@ -123,10 +124,12 @@ try {
 
     if ($method === 'DELETE') {
         $productId = (int)($_GET['product_id'] ?? 0);
+        $in = null;
         if ($productId <= 0) {
             $in = get_json_input();
             $productId = (int)($in['product_id'] ?? 0);
         }
+        require_csrf_token($in);
         if ($productId <= 0) {
             json_response(['success' => false, 'message' => 'Thiếu mã sản phẩm cần xóa.'], 400);
         }

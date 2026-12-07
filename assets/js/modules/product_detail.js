@@ -4,6 +4,8 @@
 function findProductInApp(idOrSlug) {
   const key = String(idOrSlug || '');
   const pools = [
+    ...(AppState.activeDetailProduct ? [AppState.activeDetailProduct] : []),
+    ...(AppState.activeQuickViewProduct ? [AppState.activeQuickViewProduct] : []),
     ...(Array.isArray(AppState.filteredProducts) ? AppState.filteredProducts : []),
     ...(Array.isArray(AppState.products) ? AppState.products : []),
     ...(typeof FLOWER_PRODUCTS !== 'undefined' && Array.isArray(FLOWER_PRODUCTS) ? FLOWER_PRODUCTS : [])
@@ -16,7 +18,11 @@ function cacheHydratedProduct(full) {
   const idxF = AppState.filteredProducts.findIndex(p => String(p.id) === String(full.id));
   if (idxF >= 0) AppState.filteredProducts[idxF] = { ...AppState.filteredProducts[idxF], ...full };
   const idxP = AppState.products.findIndex(p => String(p.id) === String(full.id));
-  if (idxP >= 0) AppState.products[idxP] = { ...AppState.products[idxP], ...full };
+  if (idxP >= 0) {
+    AppState.products[idxP] = { ...AppState.products[idxP], ...full };
+  } else {
+    AppState.products.push(full);
+  }
 }
 
 function getDefaultVariantForProduct(product) {
@@ -350,7 +356,10 @@ function selectProductVariant(mode, variantId) {
   }
   if (discEl) {
     if (orig > 0) {
-      discEl.textContent = `Tiết kiệm ${formatCurrency(orig - Number(variant.price))}`;
+      const pct = Math.round((1 - (Number(variant.price) / orig)) * 100);
+      discEl.textContent = mode === 'detail' && pct > 0
+        ? `Giảm ${pct}% • Tiết kiệm ${formatCurrency(orig - Number(variant.price))}`
+        : `Tiết kiệm ${formatCurrency(orig - Number(variant.price))}`;
       discEl.classList.remove('hidden');
     } else {
       discEl.classList.add('hidden');
@@ -373,11 +382,19 @@ function selectProductVariant(mode, variantId) {
     if (qEl) { if ('value' in qEl) qEl.value = qvQuantity; else qEl.textContent = qvQuantity; }
   }
 
-  // Cập nhật trạng thái nút Thêm giỏ / Mua ngay
+  // Cập nhật trạng thái nút Thêm giỏ / Mua ngay / Số lượng
   const addBtn = document.getElementById(`${mode}AddToCartBtn`);
   const buyBtn = document.getElementById(`${mode}BuyNowBtn`);
   if (addBtn) addBtn.disabled = avail <= 0;
   if (buyBtn) buyBtn.disabled = avail <= 0;
+  if (mode === 'detail') {
+    ['detailQtyDisplay', 'detailQtyDecBtn', 'detailQtyIncBtn'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.disabled = avail <= 0;
+    });
+    const outBanner = document.getElementById('detailOutOfStockBanner');
+    if (outBanner) outBanner.classList.toggle('hidden', avail > 0);
+  }
 
   if (mode === 'detail' && typeof updateMobileStickyBar === 'function') {
     updateMobileStickyBar(variant.price, avail <= 0);
@@ -1058,7 +1075,10 @@ function addDetailProductToCart(buyNow = false) {
   );
   if (!ok) return;
 
-  closeProductDetailModal();
+  const detailModal = document.getElementById('productDetailModal');
+  if (detailModal && !detailModal.classList.contains('hidden')) {
+    closeProductDetailModal();
+  }
   if (buyNow) {
     openCheckoutDrawer();
   }
@@ -1097,6 +1117,7 @@ function renderProductDetailBody(product, targetContainerId = 'productDetailCont
       : 'Ví dụ: Chúc bạn luôn vui vẻ và hạnh phúc...';
 
   const related = Array.isArray(product.related_products) ? product.related_products : [];
+  related.forEach(rp => cacheHydratedProduct(rp));
   const specsHtml = buildProductDynamicSpecsHtml(product, false);
 
   content.innerHTML = `
@@ -1209,6 +1230,15 @@ function renderProductDetailBody(product, targetContainerId = 'productDetailCont
             ${buildComboItemsHtml(product)}
           </div>
 
+          <!-- Thông báo khi sản phẩm / biến thể đang chọn tạm hết hàng -->
+          <div id="detailOutOfStockBanner" class="${isOut ? '' : 'hidden'} mb-4 p-3.5 rounded-2xl bg-amber-50 border border-amber-200 text-xs text-amber-900 flex items-start gap-2.5">
+            <i class="ph ph-warning-circle text-lg text-amber-600 shrink-0 mt-0.5"></i>
+            <div>
+              <strong class="block">Mẫu hoa này hiện tạm hết hàng</strong>
+              <span class="text-[11px] text-amber-800">Bạn có thể lưu vào Yêu thích hoặc bấm "Tư vấn AI về mẫu hoa này" để tìm mẫu tương tự đang có sẵn.</span>
+            </div>
+          </div>
+
           <!-- Tùy chỉnh lời chúc & ghi chú -->
           <div class="bg-stone-50 p-4 rounded-2xl border border-stone-200/80 space-y-2.5 mb-4">
             <span class="text-xs font-bold text-stone-800 block">Tùy chỉnh lời chúc / băng rôn / đóng gói</span>
@@ -1239,13 +1269,13 @@ function renderProductDetailBody(product, targetContainerId = 'productDetailCont
         <div class="pt-4 border-t border-stone-200 space-y-3">
           <div class="flex flex-wrap items-center gap-3">
             <div class="flex items-center border border-stone-300 rounded-xl overflow-hidden bg-white">
-              <button type="button" aria-label="Giảm số lượng" onclick="decrementDetailQty()" class="px-3.5 py-2.5 text-stone-600 hover:bg-stone-100"><i class="ph ph-minus"></i></button>
-              <input id="detailQtyDisplay" type="number" min="1" inputmode="numeric" value="1"
+              <button id="detailQtyDecBtn" type="button" aria-label="Giảm số lượng" onclick="decrementDetailQty()" ${isOut ? 'disabled' : ''} class="px-3.5 py-2.5 text-stone-600 hover:bg-stone-100 disabled:opacity-40"><i class="ph ph-minus"></i></button>
+              <input id="detailQtyDisplay" type="number" min="1" inputmode="numeric" value="1" ${isOut ? 'disabled' : ''}
                 onfocus="this.select()"
                 onkeydown="if(['e','E','+','-','.'].includes(event.key))event.preventDefault();"
                 oninput="setDetailQty(this.value, true)" onchange="setDetailQty(this.value, false)"
-                class="w-14 text-center py-2.5 font-bold text-sm text-stone-900 border-x border-stone-200 focus:bg-rose-50/40 focus:outline-none [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none" />
-              <button type="button" aria-label="Tăng số lượng" onclick="incrementDetailQty()" class="px-3.5 py-2.5 text-stone-600 hover:bg-stone-100"><i class="ph ph-plus"></i></button>
+                class="w-14 text-center py-2.5 font-bold text-sm text-stone-900 border-x border-stone-200 focus:bg-rose-50/40 focus:outline-none disabled:bg-stone-100 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none" />
+              <button id="detailQtyIncBtn" type="button" aria-label="Tăng số lượng" onclick="incrementDetailQty()" ${isOut ? 'disabled' : ''} class="px-3.5 py-2.5 text-stone-600 hover:bg-stone-100 disabled:opacity-40"><i class="ph ph-plus"></i></button>
             </div>
 
             <button id="detailAddToCartBtn" type="button" onclick="addDetailProductToCart(false)" ${isOut ? 'disabled' : ''}
@@ -1338,7 +1368,7 @@ function renderProductDetailBody(product, targetContainerId = 'productDetailCont
       <div data-detail-tab-panel="return" class="hidden text-sm text-stone-700 leading-relaxed">
         ${product.replacement_policy
           ? `<div class="p-4 rounded-2xl bg-stone-50 border border-stone-200/70 whitespace-pre-line">${escapeHtml(product.replacement_policy)}</div>`
-          : '<p class="text-xs text-stone-400 italic">Chính sách đổi trả & hỗ trợ riêng cho sản phẩm này đang được cập nhật.</p>'}
+          : '<p class="text-xs text-stone-400 italic">Chính sách đổi trả &amp; hỗ trợ riêng cho sản phẩm này đang được cập nhật. Nếu cần hỗ trợ nhanh, vui lòng <a href="contact.php" class="text-rose-600 underline font-semibold">liên hệ Bloomora</a>.</p>'}
       </div>
     </div>
 
@@ -1354,6 +1384,7 @@ function renderProductDetailBody(product, targetContainerId = 'productDetailCont
             const rpPrice = Number(rp.price_min ?? rp.price);
             const rpOrig = Number(rp.originalPrice || rp.price);
             const rpHasVars = Array.isArray(rp.variants) && rp.variants.length > 0;
+            const rpOut = !rpHasVars && getEffectiveProductStock(rp) <= 0;
             return `
               <div class="group bg-white rounded-2xl border border-stone-200/80 overflow-hidden hover:border-rose-300 hover:shadow-md transition flex flex-col justify-between">
                 <div onclick="${rpClick}" class="cursor-pointer">
@@ -1373,9 +1404,9 @@ function renderProductDetailBody(product, targetContainerId = 'productDetailCont
                   </div>
                 </div>
                 <div class="px-3 pb-3 pt-1">
-                  <button type="button" onclick="${rpHasVars ? rpClick : `addToCart(${rp.id}, 1)`}"
-                    class="w-full py-1.5 rounded-xl bg-stone-50 hover:bg-rose-50 text-stone-700 hover:text-rose-700 border border-stone-200 hover:border-rose-200 text-[11px] font-bold transition">
-                    ${rpHasVars ? 'Chọn phiên bản' : 'Thêm giỏ'}
+                  <button type="button" ${rpOut ? 'disabled' : ''} onclick="${rpHasVars ? rpClick : `addToCart(${rp.id}, 1)`}"
+                    class="w-full py-1.5 rounded-xl bg-stone-50 hover:bg-rose-50 disabled:bg-stone-100 disabled:text-stone-400 text-stone-700 hover:text-rose-700 border border-stone-200 hover:border-rose-200 text-[11px] font-bold transition">
+                    ${rpOut ? 'Hết hàng' : (rpHasVars ? 'Chọn phiên bản' : 'Thêm giỏ')}
                   </button>
                 </div>
               </div>

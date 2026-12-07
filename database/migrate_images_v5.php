@@ -1,6 +1,11 @@
 <?php
 declare(strict_types=1);
 
+if (PHP_SAPI !== 'cli') {
+    http_response_code(403);
+    exit('Forbidden');
+}
+
 /**
  * BLOOMORA - DI TRÚ & CHUẨN HÓA THƯ VIỆN ẢNH 80 SẢN PHẨM (v5)
  * - Chuyển toàn bộ hotlink hiện có về lưu trữ cục bộ chuẩn WebP 1:1 + thumbnail theo cấu trúc:

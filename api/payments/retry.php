@@ -13,6 +13,7 @@ api_only_method('POST');
 try {
     $pdo = getDBConnection();
     $in = get_json_input();
+    require_csrf_token($in);
     $orderCode = strtoupper(trim((string)($in['order_code'] ?? ($in['orderCode'] ?? ''))));
     $orderId   = (int)($in['order_id'] ?? ($in['orderId'] ?? 0));
     $newMethod = isset($in['payment_method']) ? trim((string)$in['payment_method']) : (isset($in['paymentMethod']) ? trim((string)$in['paymentMethod']) : null);

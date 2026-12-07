@@ -14,6 +14,7 @@ api_only_method('POST');
 try {
     $pdo = getDBConnection();
     $in = get_json_input();
+    require_csrf_token($in);
     $code = strtoupper(trim((string)($in['code'] ?? '')));
     $subtotal = (float)($in['subtotal'] ?? 0);
     $items = (isset($in['items']) && is_array($in['items'])) ? $in['items'] : [];

@@ -12,7 +12,7 @@ api_only_method('POST');
 try {
     $pdo = getDBConnection();
     $rawBody = (string)file_get_contents('php://input');
-    $params = get_json_input();
+    $params = get_json_input(false);
     $headers = function_exists('getallheaders') ? (getallheaders() ?: []) : [];
     if (empty($headers['authorization']) && empty($headers['Authorization']) && !empty($_SERVER['HTTP_AUTHORIZATION'])) {
         $headers['Authorization'] = $_SERVER['HTTP_AUTHORIZATION'];

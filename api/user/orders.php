@@ -65,6 +65,7 @@ try {
 
     if ($method === 'POST') {
         $in = get_json_input();
+        require_csrf_token($in);
         $action = trim((string)($in['action'] ?? ''));
         if ($action !== 'cancel') {
             json_response(['success' => false, 'message' => 'Hành động không hợp lệ.'], 400);

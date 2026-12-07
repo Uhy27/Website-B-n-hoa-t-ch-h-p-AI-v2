@@ -413,11 +413,13 @@
       </div>
 
       <div class="mt-5">
-        <div class="flex space-x-2">
-          <input type="text" id="trackingInput" placeholder="Nhập mã đơn hàng (Ví dụ: BL89241)..."
-            class="flex-1 text-xs px-3.5 py-2.5 bg-stone-50 border border-stone-300 rounded-xl focus:ring-2 focus:ring-rose-500 focus:outline-none font-mono" />
+        <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+          <input type="text" id="trackingInput" placeholder="Mã đơn hàng (VD: BL89241)..."
+            class="sm:col-span-5 text-xs px-3.5 py-2.5 bg-stone-50 border border-stone-300 rounded-xl focus:ring-2 focus:ring-rose-500 focus:outline-none font-mono uppercase" />
+          <input type="tel" id="trackingPhone" placeholder="SĐT đặt hoặc nhận hoa..."
+            class="sm:col-span-4 text-xs px-3.5 py-2.5 bg-stone-50 border border-stone-300 rounded-xl focus:ring-2 focus:ring-rose-500 focus:outline-none font-mono" />
           <button onclick="lookupOrder()"
-            class="px-5 py-2.5 bg-stone-900 hover:bg-black text-white rounded-xl text-xs font-bold transition flex items-center space-x-1">
+            class="sm:col-span-3 px-4 py-2.5 bg-stone-900 hover:bg-black text-white rounded-xl text-xs font-bold transition flex items-center justify-center space-x-1">
             <i class="ph ph-magnifying-glass"></i>
             <span>Tra cứu</span>
           </button>
@@ -426,7 +428,7 @@
         <div id="trackingResult">
           <div class="py-12 text-center text-stone-400 text-xs">
             <i class="ph ph-truck text-3xl block mb-2 text-stone-300"></i>
-            Nhập mã đơn hàng hoặc số điện thoại để xem trực quan hành trình hoa tươi.
+            Nhập đầy đủ mã đơn hàng và số điện thoại đặt/nhận để xem hành trình hoa tươi.
           </div>
         </div>
       </div>

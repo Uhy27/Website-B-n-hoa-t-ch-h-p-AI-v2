@@ -1,8 +1,10 @@
 <?php
 declare(strict_types=1);
-/** POST/GET /api/auth/logout.php */
+/** POST /api/auth/logout.php */
 require_once __DIR__ . '/../../core/bootstrap.php';
 init_secure_session();
+api_only_method('POST');
+require_csrf_token();
 $_SESSION = [];
 if (ini_get('session.use_cookies')) {
     $params = session_get_cookie_params();

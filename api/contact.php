@@ -44,6 +44,7 @@ if ($method === 'GET') {
 
 if ($method === 'POST') {
     $input      = get_json_input();
+    require_csrf_token($input);
     $customerId = !empty($_SESSION['user_id']) ? (int)$_SESSION['user_id'] : null;
     $ipAddress  = (string)($_SERVER['REMOTE_ADDR'] ?? '127.0.0.1');
 

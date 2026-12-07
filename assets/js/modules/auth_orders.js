@@ -1,19 +1,27 @@
-function openOrderTracking(orderId = '') {
+function openOrderTracking(orderId = '', phone = '') {
   closeOrderSuccessModal();
   const modal = document.getElementById('orderTrackingModal');
   if (!modal) return;
 
   const inputEl = document.getElementById('trackingInput');
+  const phoneEl = document.getElementById('trackingPhone');
+  const resolvedPhone = phone
+    || (AppState.lastCreatedOrder && AppState.lastCreatedOrder.orderCode === orderId ? (AppState.lastCreatedOrder.receiverPhone || AppState.lastCreatedOrder.senderPhone || '') : '')
+    || (AppState.user && AppState.user.phone ? AppState.user.phone : '');
+
   if (inputEl && orderId) {
     inputEl.value = orderId;
+  }
+  if (phoneEl && resolvedPhone) {
+    phoneEl.value = resolvedPhone;
   }
 
   modal.classList.remove('hidden');
   document.body.classList.add('overflow-hidden');
   updateFloatingActionsVisibility();
 
-  if (orderId) {
-    lookupOrder(orderId);
+  if (orderId && resolvedPhone) {
+    lookupOrder(orderId, resolvedPhone);
   }
 }
 
@@ -26,13 +34,14 @@ function closeOrderTrackingModal() {
   }
 }
 
-async function lookupOrder(orderId) {
-  const id = orderId || (document.getElementById('trackingInput') ? document.getElementById('trackingInput').value.trim() : '');
+async function lookupOrder(orderId, phone) {
+  const id = (orderId || (document.getElementById('trackingInput') ? document.getElementById('trackingInput').value : '')).trim();
+  const phoneVal = (phone || (document.getElementById('trackingPhone') ? document.getElementById('trackingPhone').value : '')).trim();
   const resultContainer = document.getElementById('trackingResult');
   if (!resultContainer) return;
 
-  if (!id) {
-    showToast('Vui lòng nhập mã đơn hàng!', 'warning');
+  if (!id || !phoneVal) {
+    showToast('Vui lòng nhập đầy đủ mã đơn hàng và số điện thoại!', 'warning');
     return;
   }
 
@@ -44,21 +53,27 @@ async function lookupOrder(orderId) {
   `;
 
   try {
-    const res = await fetch(`api/tracking.php?code=${encodeURIComponent(id)}`);
+    const res = await fetch(`api/tracking.php?code=${encodeURIComponent(id)}&phone=${encodeURIComponent(phoneVal)}`);
     const json = await res.json();
 
     if (json.success && json.data) {
       renderTrackingResult(json.data.order, json.data.items, json.data.history, json.data.payment || null);
       return;
     }
+
+    resultContainer.innerHTML = `
+      <div class="mt-4 p-4 bg-rose-50 border border-rose-200 rounded-xl text-center text-xs text-rose-700">
+        ${escapeHtml(json.message || 'Không tìm thấy đơn hàng hoặc thông tin xác thực không khớp.')}
+      </div>
+    `;
+    return;
   } catch (e) {
-    console.warn('Lỗi gọi API Tracking, dùng fallback demo:', e);
+    console.warn('Lỗi gọi API Tracking:', e);
   }
 
-  // Fallback nếu không tìm thấy trong DB
   resultContainer.innerHTML = `
     <div class="mt-4 p-4 bg-rose-50 border border-rose-200 rounded-xl text-center text-xs text-rose-700">
-      Không tìm thấy đơn hàng với mã: <strong>${id}</strong>. Vui lòng kiểm tra lại mã trên hóa đơn hoặc tin nhắn SMS/Zalo.
+      Không thể tra cứu đơn hàng lúc này. Vui lòng thử lại sau giây lát.
     </div>
   `;
 }
@@ -111,7 +126,7 @@ function renderTrackingResult(order, items, history, payment = null) {
     { key: 'received', title: '1. Đã tiếp nhận & Xác nhận đơn', desc: 'Hệ thống đã ghi nhận đơn hàng hợp lệ và thông báo cho Florist Bloomora.' },
     { key: 'preparing', title: '2. Nghệ nhân đang cắm hoa', desc: 'Hoa tươi tuyển chọn loại 1 Đà Lạt, in băng rôn vi tính.' },
     { key: 'photo_ready', title: '3. Đã chụp ảnh hoa thật', desc: 'Ảnh thực tế hoa cắm xong đã được gửi cho bạn duyệt.' },
-    { key: 'delivering', title: '4. Shipper đang đi giao hoa', desc: `Đang vận chuyển hỏa tốc đến ${order.receiver_address}.` },
+    { key: 'delivering', title: '4. Shipper đang đi giao hoa', desc: `Đang vận chuyển hỏa tốc tại ${order.city || 'khu vực nhận hoa'}.` },
     { key: 'completed', title: '5. Đã giao thành công', desc: 'Hoa đã trao tận tay người nhận với nụ cười trọn vẹn.' }
   ];
 
@@ -520,6 +535,10 @@ async function handleCustomerLoginSubmit(e) {
       AppState.currentUser = json.data;
       updateAuthUI();
       closeAuthModal();
+      if (typeof loadWishlistState === 'function') loadWishlistState();
+      if (AppState.activeDetailProduct?.id && typeof loadProductReviews === 'function') {
+        loadProductReviews(AppState.activeDetailProduct.id, 1);
+      }
       showToast(`Chào mừng ${json.data.fullName || 'bạn'} quay trở lại!`, 'success');
     } else {
       showAuthAlert(json.message || 'Email hoặc mật khẩu không chính xác.');
@@ -570,6 +589,10 @@ async function handleCustomerRegisterSubmit(e) {
       AppState.currentUser = json.data;
       updateAuthUI();
       closeAuthModal();
+      if (typeof loadWishlistState === 'function') loadWishlistState();
+      if (AppState.activeDetailProduct?.id && typeof loadProductReviews === 'function') {
+        loadProductReviews(AppState.activeDetailProduct.id, 1);
+      }
       showToast(`Chúc mừng ${json.data.fullName}, tạo tài khoản thành công!`, 'success');
     } else {
       showAuthAlert(json.message || 'Đăng ký thất bại. Vui lòng kiểm tra lại thông tin.');
@@ -585,13 +608,17 @@ async function handleCustomerRegisterSubmit(e) {
 // Xử lý Đăng Xuất
 async function handleCustomerLogout() {
   try {
-    await fetch('api/auth/logout.php');
+    await fetch('api/auth/logout.php', { method: 'POST' });
   } catch (e) {}
   AppState.currentUser = null;
   updateAuthUI();
   toggleUserDropdown(false);
   closeMyOrdersModal();
   closeSocialAccountsModal();
+  if (typeof loadWishlistState === 'function') loadWishlistState();
+  if (AppState.activeDetailProduct?.id && typeof loadProductReviews === 'function') {
+    loadProductReviews(AppState.activeDetailProduct.id, 1);
+  }
   showToast('Đã đăng xuất tài khoản thành công!', 'info');
 }
 

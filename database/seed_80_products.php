@@ -1,6 +1,11 @@
 <?php
 declare(strict_types=1);
 
+if (PHP_SAPI !== 'cli') {
+    http_response_code(403);
+    exit('Forbidden');
+}
+
 /**
  * BLOOMORA 80 FLOWER PRODUCTS SEEDER
  * Xây dựng bộ 80 sản phẩm hoa tươi thực tế, thương mại, đa dạng theo chuẩn 8 danh mục

@@ -53,6 +53,7 @@ if ($method === 'GET') {
 
 if ($method === 'POST') {
     $input  = get_json_input();
+    require_csrf_token($input);
     $action = (string)($_GET['action'] ?? ($input['action'] ?? 'chat'));
 
     if ($action === 'reset') {

@@ -72,6 +72,9 @@ $ogImage = $initialProduct && !empty($initialProduct['thumbnail'])
 $jsonLd = null;
 if ($initialProduct && !$isDiscontinued) {
     $availStock = max(0, (int)$initialProduct['stock_quantity'] - (int)($initialProduct['reserved_quantity'] ?? 0));
+    $offerPrice = (!empty($initialProduct['sale_price']) && (float)$initialProduct['sale_price'] > 0 && (float)$initialProduct['sale_price'] < (float)$initialProduct['price'])
+        ? (float)$initialProduct['sale_price']
+        : (float)$initialProduct['price'];
     $jsonLd = [
         '@context'    => 'https://schema.org/',
         '@type'       => 'Product',
@@ -84,7 +87,7 @@ if ($initialProduct && !$isDiscontinued) {
             '@type'         => 'Offer',
             'url'           => $canonicalUrl,
             'priceCurrency' => 'VND',
-            'price'         => (float)$initialProduct['price'],
+            'price'         => $offerPrice,
             'availability'  => $availStock > 0 ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
             'itemCondition' => 'https://schema.org/NewCondition',
         ],
@@ -103,6 +106,7 @@ if ($initialProduct && !$isDiscontinued) {
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="csrf-token" content="<?= htmlspecialchars(csrf_token(), ENT_QUOTES, 'UTF-8') ?>">
   <title><?= $pageTitle ?></title>
   <meta name="description" content="<?= $metaDesc ?>">
   <link rel="canonical" href="<?= htmlspecialchars($canonicalUrl, ENT_QUOTES, 'UTF-8') ?>">

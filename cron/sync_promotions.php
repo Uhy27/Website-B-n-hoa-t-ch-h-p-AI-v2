@@ -1,6 +1,11 @@
 <?php
 declare(strict_types=1);
 
+if (PHP_SAPI !== 'cli') {
+    http_response_code(403);
+    exit('Forbidden');
+}
+
 /**
  * CLI / Cron helper script to automatically transition scheduled/expired promotions.
  * Timezone: Asia/Ho_Chi_Minh

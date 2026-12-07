@@ -24,7 +24,7 @@ try {
     }
 
     $cfg = bloomora_payment_config();
-    $target = rtrim((string)$cfg['base_url'], '/') . '/index.html?payment_result=' . urlencode((string)$result['ui_state']);
+    $target = rtrim((string)$cfg['base_url'], '/') . '/index.php?payment_result=' . urlencode((string)$result['ui_state']);
     if (!empty($result['payment_code'])) {
         $target .= '&payment_code=' . urlencode((string)$result['payment_code']);
     }

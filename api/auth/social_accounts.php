@@ -32,6 +32,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'GET') {
 }
 
 $in = get_json_input();
+require_csrf_token($in);
 $action = (string)($in['action'] ?? '');
 
 try {

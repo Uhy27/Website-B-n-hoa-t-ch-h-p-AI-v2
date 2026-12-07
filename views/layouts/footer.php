@@ -141,8 +141,8 @@ $__fEsc = static fn(string $v): string => htmlspecialchars($v, ENT_QUOTES | ENT_
   <!-- Modular JavaScript Architecture (v3.5) -->
   <script src="js/data.js?v=3.8"></script>
   <script src="assets/js/core/state.js?v=4.0"></script>
-  <script src="assets/js/modules/catalog.js?v=3.9"></script>
-  <script src="assets/js/modules/product_detail.js?v=4.0"></script>
+  <script src="assets/js/modules/catalog.js?v=4.1"></script>
+  <script src="assets/js/modules/product_detail.js?v=4.1"></script>
   <script src="assets/js/modules/reviews.js?v=3.8"></script>
   <script src="assets/js/modules/cart_checkout.js?v=3.8"></script>
   <script src="assets/js/modules/auth_orders.js?v=3.8"></script>

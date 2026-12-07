@@ -119,53 +119,46 @@
   </section>
 
   <!-- ================= DANH MỤC & BỘ LỌC SẢN PHẨM ================= -->
-  <section id="productsSection" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+  <section id="productsSection" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
 
-    <!-- Danh mục loại hoa cân đối (không scroll ngang mặc định) -->
-    <div class="mb-7 bg-[#FFFDF9] p-5 sm:p-6 rounded-3xl border border-stone-200/80">
-      <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
-        <div>
-          <span class="text-[11px] font-bold uppercase tracking-widest text-amber-700">Danh Mục Tuyển Chọn</span>
-          <h2 id="currentSectionTitle" class="text-xl sm:text-2xl font-bold text-stone-900 font-serif-title mt-0.5">
+    <!-- Danh mục dạng chip nhỏ, cuộn ngang -->
+    <div class="mb-4 bg-[#FFFDF9] px-4 py-3 rounded-2xl border border-stone-200/80">
+      <div class="flex items-center justify-between gap-2 mb-2.5">
+        <div class="flex items-baseline gap-2 min-w-0">
+          <h2 id="currentSectionTitle" class="text-lg sm:text-xl font-bold text-stone-900 font-serif-title truncate">
             Tất Cả Mẫu Hoa Tươi
           </h2>
+          <span id="productCount" class="text-[11px] text-stone-500 font-semibold shrink-0">
+            Đang tải...
+          </span>
         </div>
-        <span id="productCount" class="text-xs text-stone-600 font-semibold bg-white border border-stone-200 px-3.5 py-1.5 rounded-full">
-          Đang tải...
-        </span>
       </div>
 
-      <div id="categoryContainer" class="flex flex-wrap items-center gap-2.5">
+      <div id="categoryContainer" class="flex items-center gap-1.5 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         <!-- Render động từ catalog.js -->
-      </div>
-      <div id="categoryExpandWrap" class="mt-3 hidden">
-        <button type="button" id="categoryExpandBtn" onclick="toggleCategoryExpand()"
-          class="inline-flex items-center gap-1.5 text-xs font-bold text-rose-700 hover:text-rose-800 px-3.5 py-1.5 rounded-full bg-rose-50 hover:bg-rose-100 border border-rose-200 transition">
-          <span>Xem thêm danh mục</span>
-          <i class="ph ph-caret-down"></i>
-        </button>
       </div>
     </div>
 
     <!-- Thanh điều khiển Mobile Filter + Sắp xếp + Bộ lọc đang áp dụng -->
-    <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
-      <div class="flex items-center gap-2.5">
+    <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+      <div class="flex flex-wrap items-center gap-1.5">
         <button type="button" onclick="toggleFilterDrawer(true)"
-          class="lg:hidden inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white border border-stone-300 text-stone-800 text-xs font-bold shadow-xs hover:border-rose-400 transition">
-          <i class="ph ph-sliders-horizontal text-base text-rose-600"></i>
-          <span>Bộ lọc sản phẩm</span>
+          class="lg:hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-stone-300 text-stone-800 text-xs font-bold shadow-xs hover:border-rose-400 transition">
+          <i class="ph ph-sliders-horizontal text-sm text-rose-600"></i>
+          <span>Bộ lọc</span>
+          <span id="mobileFilterCountBadge" class="hidden px-1.5 py-0.2 rounded-full bg-rose-600 text-white text-[10px] font-bold">0</span>
         </button>
-        <div id="activeFiltersBar" class="hidden flex flex-wrap items-center gap-2 text-xs"></div>
+        <div id="activeFiltersBar" class="hidden flex flex-wrap items-center gap-1.5 text-[11px]"></div>
       </div>
 
-      <div class="flex items-center space-x-2 text-xs ml-auto">
-        <span class="text-stone-500 font-semibold">Sắp xếp:</span>
+      <div class="flex items-center gap-1.5 text-xs ml-auto">
+        <span class="text-stone-500 font-medium hidden sm:inline">Sắp xếp:</span>
         <select id="sortSelect"
-          class="bg-white border border-stone-200 rounded-xl px-3 py-2 text-stone-800 font-medium focus:ring-1 focus:ring-rose-500 focus:outline-none">
+          class="bg-white border border-stone-200 rounded-xl px-2.5 py-1.5 text-xs text-stone-800 font-medium focus:ring-1 focus:ring-rose-500 focus:outline-none">
           <option value="popular">Nổi bật &amp; Bán chạy</option>
           <option value="newest">Mới nhất</option>
-          <option value="price-asc">Giá từ thấp đến cao</option>
-          <option value="price-desc">Giá từ cao đến thấp</option>
+          <option value="price-asc">Giá thấp đến cao</option>
+          <option value="price-desc">Giá cao đến thấp</option>
           <option value="rating">Đánh giá cao nhất</option>
         </select>
       </div>
@@ -176,90 +169,94 @@
       class="fixed inset-0 bg-stone-900/50 backdrop-blur-xs z-40 hidden lg:hidden"></div>
 
     <!-- BỐ CỤC 2 CỘT: SIDEBAR BỘ LỌC TRÁI (DESKTOP) + LƯỚI SẢN PHẨM -->
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-7 items-start">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
 
-      <!-- SIDEBAR BỘ LỌC BÊN TRÁI (Desktop) / DRAWER (Mobile) -->
+      <!-- SIDEBAR BỘ LỌC GỌN (Desktop) / DRAWER (Mobile) -->
       <aside id="productFilterSidebar"
-        class="fixed inset-y-0 left-0 z-50 w-80 max-w-[85vw] bg-white p-5 overflow-y-auto shadow-2xl transform -translate-x-full transition-transform duration-200 lg:static lg:translate-x-0 lg:w-auto lg:col-span-3 lg:rounded-3xl lg:border lg:border-stone-200/90 lg:bg-[#FFFDF9] lg:shadow-xs lg:sticky lg:top-24 space-y-5">
+        class="fixed inset-y-0 left-0 z-50 w-72 max-w-[85vw] bg-white p-4 overflow-y-auto shadow-2xl transform -translate-x-full transition-transform duration-200 lg:static lg:translate-x-0 lg:w-auto lg:col-span-3 lg:rounded-2xl lg:border lg:border-stone-200/90 lg:bg-[#FFFDF9] lg:shadow-xs lg:sticky lg:top-20 space-y-3">
 
-        <div class="flex items-center justify-between pb-3 border-b border-stone-200/80">
-          <h3 class="font-serif-title text-base font-bold text-stone-900">
-            Bộ Lọc Sản Phẩm
-          </h3>
-          <div class="flex items-center gap-2">
+        <div class="flex items-center justify-between pb-2.5 border-b border-stone-200/80">
+          <div class="flex items-center gap-1.5">
+            <i class="ph ph-funnel text-rose-600 text-sm"></i>
+            <h3 class="font-serif-title text-sm font-bold text-stone-900">Bộ Lọc</h3>
+            <span id="sidebarFilterCountBadge" class="hidden px-1.5 py-0.5 rounded-full bg-rose-600 text-white text-[10px] font-bold leading-none">0</span>
+          </div>
+          <div class="flex items-center gap-1.5">
             <button type="button" id="clearFiltersBtn" onclick="resetFilters()"
-              class="text-[11px] font-bold text-rose-600 hover:text-rose-800 underline">
+              class="text-[11px] font-bold text-rose-600 hover:text-rose-800 px-2 py-0.5 rounded-lg hover:bg-rose-50 transition">
               Xóa bộ lọc
             </button>
             <button type="button" aria-label="Đóng bộ lọc" onclick="toggleFilterDrawer(false)"
-              class="lg:hidden w-8 h-8 rounded-full bg-stone-100 text-stone-600 flex items-center justify-center">
-              <i class="ph ph-x"></i>
+              class="lg:hidden w-7 h-7 rounded-full bg-stone-100 text-stone-600 flex items-center justify-center">
+              <i class="ph ph-x text-sm"></i>
             </button>
           </div>
         </div>
 
-        <!-- Lọc theo Loại sản phẩm -->
+        <!-- 1. Loại sản phẩm (Lưới 2 cột cuộn dọc gọn) -->
         <div>
-          <span class="block text-xs font-bold text-stone-800 uppercase tracking-wider mb-2.5">Loại sản phẩm</span>
-          <div id="productTypeContainer" class="flex flex-wrap gap-1.5"></div>
+          <span class="block text-[11px] font-bold text-stone-700 uppercase tracking-wider mb-1.5">Loại sản phẩm</span>
+          <div id="productTypeContainer" class="grid grid-cols-2 gap-1.5 max-h-32 overflow-y-auto pr-0.5"></div>
         </div>
 
-        <!-- Thuộc tính động theo Loại SP -->
-        <div id="dynamicAttributeFiltersBar" class="hidden bg-rose-50/50 border border-rose-200/70 rounded-2xl p-3 space-y-2.5 text-xs"></div>
-
-        <!-- Lọc theo Khoảng giá -->
-        <div>
-          <span class="block text-xs font-bold text-stone-800 uppercase tracking-wider mb-2.5">Khoảng giá</span>
-          <div class="grid grid-cols-2 gap-1.5 text-xs">
+        <!-- 2. Khoảng giá (Chip gọn) -->
+        <div class="pt-2 border-t border-stone-200/60">
+          <span class="block text-[11px] font-bold text-stone-700 uppercase tracking-wider mb-1.5">Khoảng giá</span>
+          <div class="flex flex-wrap gap-1 text-[11px]">
             <button type="button" onclick="setPriceRange('all')" data-range="all"
-              class="price-filter-btn px-3 py-2 rounded-xl border border-stone-200 bg-white hover:border-rose-400 text-left transition">Tất cả</button>
+              class="price-filter-btn px-2.5 py-1 rounded-lg border border-stone-200 bg-white hover:border-rose-400 transition">Tất cả</button>
             <button type="button" onclick="setPriceRange('under-500')" data-range="under-500"
-              class="price-filter-btn px-3 py-2 rounded-xl border border-stone-200 bg-white hover:border-rose-400 text-left transition">&lt; 500k</button>
+              class="price-filter-btn px-2.5 py-1 rounded-lg border border-stone-200 bg-white hover:border-rose-400 transition">&lt; 500k</button>
             <button type="button" onclick="setPriceRange('500-1000')" data-range="500-1000"
-              class="price-filter-btn px-3 py-2 rounded-xl border border-stone-200 bg-white hover:border-rose-400 text-left transition">500k - 1tr</button>
+              class="price-filter-btn px-2.5 py-1 rounded-lg border border-stone-200 bg-white hover:border-rose-400 transition">500k - 1tr</button>
             <button type="button" onclick="setPriceRange('1000-2000')" data-range="1000-2000"
-              class="price-filter-btn px-3 py-2 rounded-xl border border-stone-200 bg-white hover:border-rose-400 text-left transition">1tr - 2tr</button>
+              class="price-filter-btn px-2.5 py-1 rounded-lg border border-stone-200 bg-white hover:border-rose-400 transition">1tr - 2tr</button>
             <button type="button" onclick="setPriceRange('above-2000')" data-range="above-2000"
-              class="col-span-2 price-filter-btn px-3 py-2 rounded-xl border border-stone-200 bg-white hover:border-rose-400 text-left transition">&gt; 2.000.000₫</button>
+              class="price-filter-btn px-2.5 py-1 rounded-lg border border-stone-200 bg-white hover:border-rose-400 transition">&gt; 2tr</button>
           </div>
         </div>
 
-        <!-- Lọc theo Khuyến mãi & Tình trạng hàng -->
-        <div class="space-y-2.5 pt-1">
-          <span class="block text-xs font-bold text-stone-800 uppercase tracking-wider">Ưu đãi &amp; Tồn kho</span>
-          <label class="flex items-center gap-2.5 text-xs text-stone-700 cursor-pointer select-none">
+        <!-- 3. Ưu đãi & Tồn kho (1 dòng 2 checkbox gọn) -->
+        <div class="pt-2 border-t border-stone-200/60 grid grid-cols-2 gap-1.5">
+          <label class="flex items-center gap-1.5 px-2 py-1.5 rounded-lg bg-white border border-stone-200/80 text-[11px] text-stone-700 cursor-pointer select-none hover:border-rose-300 transition">
             <input type="checkbox" id="filterOnSaleCheckbox" onchange="toggleSaleFilter(this.checked)"
-              class="w-4 h-4 rounded text-rose-600 border-stone-300 focus:ring-rose-500" />
-            <span>Đang khuyến mãi / Giảm giá</span>
+              class="w-3.5 h-3.5 rounded text-rose-600 border-stone-300 focus:ring-rose-500 shrink-0" />
+            <span class="truncate font-medium">Giảm giá</span>
           </label>
-          <label class="flex items-center gap-2.5 text-xs text-stone-700 cursor-pointer select-none">
+          <label class="flex items-center gap-1.5 px-2 py-1.5 rounded-lg bg-white border border-stone-200/80 text-[11px] text-stone-700 cursor-pointer select-none hover:border-rose-300 transition">
             <input type="checkbox" id="filterInStockCheckbox" onchange="toggleStockFilter(this.checked)"
-              class="w-4 h-4 rounded text-rose-600 border-stone-300 focus:ring-rose-500" />
-            <span>Chỉ hiện sản phẩm còn hàng</span>
+              class="w-3.5 h-3.5 rounded text-rose-600 border-stone-300 focus:ring-rose-500 shrink-0" />
+            <span class="truncate font-medium">Còn hàng</span>
           </label>
         </div>
 
-        <!-- Lọc theo Tông màu -->
-        <div>
-          <span class="block text-xs font-bold text-stone-800 uppercase tracking-wider mb-2.5">Tông màu chủ đạo</span>
-          <div class="flex flex-wrap items-center gap-2 text-xs">
+        <!-- 4. Thuộc tính nổi bật (Accordion đóng/mở + Xem thêm bộ lọc) -->
+        <div id="dynamicAttributeFiltersBar" class="hidden pt-2 border-t border-stone-200/60 text-xs"></div>
+
+        <!-- 5. Xem thêm bộ lọc: Tông màu nhanh -->
+        <details id="extraColorFilterDetails" class="pt-2 border-t border-stone-200/60 group">
+          <summary class="flex items-center justify-between cursor-pointer list-none text-[11px] font-bold text-stone-700 uppercase tracking-wider select-none">
+            <span>Tông màu chủ đạo</span>
+            <i class="ph ph-caret-down text-xs text-stone-400 transition-transform group-open:rotate-180"></i>
+          </summary>
+          <div class="flex flex-wrap items-center gap-1.5 pt-2 text-[10px]">
             <button type="button" onclick="setColorFilter('all')" data-color="all"
-              class="color-filter-btn w-7 h-7 rounded-full border border-stone-300 bg-stone-100 flex items-center justify-center text-[10px] font-bold"
-              title="Tất cả màu">ALL</button>
+              class="color-filter-btn px-2 h-6 rounded-full border border-stone-300 bg-stone-100 flex items-center justify-center font-bold"
+              title="Tất cả màu">Tất cả</button>
             <button type="button" onclick="setColorFilter('do')" data-color="do"
-              class="color-filter-btn w-7 h-7 rounded-full bg-red-600 shadow-xs" title="Tone Đỏ"></button>
+              class="color-filter-btn w-6 h-6 rounded-full bg-red-600 shadow-xs" title="Đỏ"></button>
             <button type="button" onclick="setColorFilter('hong')" data-color="hong"
-              class="color-filter-btn w-7 h-7 rounded-full bg-pink-400 shadow-xs" title="Tone Hồng"></button>
+              class="color-filter-btn w-6 h-6 rounded-full bg-pink-400 shadow-xs" title="Hồng"></button>
             <button type="button" onclick="setColorFilter('vang')" data-color="vang"
-              class="color-filter-btn w-7 h-7 rounded-full bg-amber-400 shadow-xs" title="Tone Vàng/Cam"></button>
+              class="color-filter-btn w-6 h-6 rounded-full bg-amber-400 shadow-xs" title="Vàng/Cam"></button>
             <button type="button" onclick="setColorFilter('trang')" data-color="trang"
-              class="color-filter-btn w-7 h-7 rounded-full bg-white border border-stone-300 shadow-xs" title="Tone Trắng"></button>
+              class="color-filter-btn w-6 h-6 rounded-full bg-white border border-stone-300 shadow-xs" title="Trắng"></button>
             <button type="button" onclick="setColorFilter('tim')" data-color="tim"
-              class="color-filter-btn w-7 h-7 rounded-full bg-purple-500 shadow-xs" title="Tone Tím"></button>
+              class="color-filter-btn w-6 h-6 rounded-full bg-purple-500 shadow-xs" title="Tím"></button>
             <button type="button" onclick="setColorFilter('xanh')" data-color="xanh"
-              class="color-filter-btn w-7 h-7 rounded-full bg-sky-400 shadow-xs" title="Tone Xanh"></button>
+              class="color-filter-btn w-6 h-6 rounded-full bg-sky-400 shadow-xs" title="Xanh"></button>
           </div>
-        </div>
+        </details>
       </aside>
 
       <!-- KHU VỰC DANH SÁCH SẢN PHẨM (2–3 HÀNG MẶC ĐỊNH TRÊN TRANG CHỦ) -->

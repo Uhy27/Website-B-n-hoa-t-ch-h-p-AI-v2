@@ -1,4 +1,27 @@
 AddDefaultCharset UTF-8
+Options -Indexes
+
 <IfModule mod_mime.c>
     AddCharset UTF-8 .html .css .js .json .php
 </IfModule>
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Block internal & sensitive directories
+    RewriteRule ^(\.git|\.kilocode|\.vscode|\.idea|database|config|core|app|vendor|cron|docs|tests)(/|$) - [F,L]
+
+    # Block hidden files/dotfiles except .well-known
+    RewriteRule (^|/)\.(?!well-known/) - [F,L]
+</IfModule>
+
+# Block sensitive file extensions and metadata files
+<FilesMatch "(?i)(\.(env|sql|log|bak|tmp|dbml|lock|md|sh|bat|ps1|ini|yml|yaml)|^(composer\.(json|lock)|package(-lock)?\.json|error_log))$">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Deny from all
+    </IfModule>
+</FilesMatch>

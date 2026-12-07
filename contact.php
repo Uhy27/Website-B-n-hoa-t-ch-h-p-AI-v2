@@ -40,6 +40,7 @@ $hotlineTel = preg_replace('/[^0-9+]/', '', explode('-', (string)$storeInfo['sto
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="csrf-token" content="<?= htmlspecialchars(csrf_token(), ENT_QUOTES, 'UTF-8') ?>" />
   <title>Liên Hệ | <?= $esc($storeInfo['store_name']) ?></title>
   <meta name="description" content="Liên hệ với <?= $esc($storeInfo['store_name']) ?> để được tư vấn đặt hoa, hỗ trợ đơn hàng, góp ý dịch vụ." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />

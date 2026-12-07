@@ -49,14 +49,10 @@ function renderCategories() {
 
   if (!container) return;
 
-  const MAX_VISIBLE_CATS = 6;
   const allCats = AppState.categories || [];
-  const shouldCollapse = !AppState.showAllCategories && allCats.length > MAX_VISIBLE_CATS;
-  const visibleCats = shouldCollapse ? allCats.slice(0, MAX_VISIBLE_CATS) : allCats;
-
   const allPill = `
     <button type="button" onclick="setCategory('all')"
-      class="category-pill px-4 py-2 rounded-full text-xs sm:text-sm font-medium transition-all duration-200 border ${
+      class="category-pill shrink-0 whitespace-nowrap px-3 py-1 rounded-full text-xs font-medium transition-all duration-200 border ${
         AppState.category === 'all'
           ? 'active bg-rose-700 text-white border-rose-700 shadow-xs'
           : 'bg-white text-stone-700 border-stone-200 hover:border-rose-300 hover:text-rose-700'
@@ -65,38 +61,24 @@ function renderCategories() {
     </button>
   `;
 
-  container.innerHTML = allPill + visibleCats.map(cat => {
+  container.innerHTML = allPill + allCats.map(cat => {
     const catSlug = escapeHtml(cat.slug || cat.id || '');
     const rawSlug = cat.slug || cat.id;
     const isActive = rawSlug === AppState.category;
     return `
       <button type="button"
         onclick="setCategory('${catSlug}')"
-        class="category-pill flex items-center space-x-1.5 px-4 py-2 rounded-full text-xs sm:text-sm font-medium transition-all duration-200 border ${
+        class="category-pill shrink-0 whitespace-nowrap inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-medium transition-all duration-200 border ${
           isActive
             ? 'active bg-rose-700 text-white border-rose-700 shadow-xs'
             : 'bg-white text-stone-700 border-stone-200 hover:border-rose-300 hover:text-rose-700'
         }"
       >
         <span>${escapeHtml(cat.name || '')}</span>
-        ${cat.product_count !== undefined ? `<span class="text-[11px] opacity-75 font-mono">(${Number(cat.product_count) || 0})</span>` : ''}
+        ${cat.product_count !== undefined ? `<span class="text-[10px] opacity-75 font-mono">(${Number(cat.product_count) || 0})</span>` : ''}
       </button>
     `;
   }).join('');
-
-  const expandWrap = document.getElementById('categoryExpandWrap');
-  const expandBtn = document.getElementById('categoryExpandBtn');
-  if (expandWrap && expandBtn) {
-    if (allCats.length > MAX_VISIBLE_CATS) {
-      expandWrap.classList.remove('hidden');
-      const extraCount = allCats.length - MAX_VISIBLE_CATS;
-      expandBtn.innerHTML = AppState.showAllCategories
-        ? '<span>Thu gọn danh mục</span><i class="ph ph-caret-up"></i>'
-        : `<span>Xem thêm ${extraCount} danh mục</span><i class="ph ph-caret-down"></i>`;
-    } else {
-      expandWrap.classList.add('hidden');
-    }
-  }
 }
 
 function toggleCategoryExpand() {
@@ -131,25 +113,25 @@ function renderProductTypes() {
     return;
   }
   const allBtn = `
-    <button onclick="setProductType('all')"
-      class="px-3 py-1.5 rounded-xl text-xs font-semibold border transition whitespace-nowrap ${
+    <button type="button" onclick="setProductType('all')"
+      class="w-full px-2.5 py-1.5 rounded-lg text-[11px] font-semibold border transition flex items-center justify-center ${
         AppState.productType === 'all'
-          ? 'bg-stone-900 text-white border-stone-900 shadow-sm'
-          : 'bg-stone-50 text-stone-600 border-stone-200 hover:border-rose-300 hover:text-rose-600'
+          ? 'bg-stone-900 text-white border-stone-900 shadow-xs'
+          : 'bg-white text-stone-600 border-stone-200 hover:border-rose-300 hover:text-rose-600'
       }">
       <span>Tất cả</span>
     </button>`;
   const typeBtns = activeTypes.map(t => {
     const active = AppState.productType === t.code;
     return `
-      <button onclick="setProductType('${escapeHtml(t.code)}')"
-        class="px-3 py-1.5 rounded-xl text-xs font-semibold border transition whitespace-nowrap flex items-center gap-1 ${
+      <button type="button" onclick="setProductType('${escapeHtml(t.code)}')"
+        class="w-full px-2.5 py-1.5 rounded-lg text-[11px] font-semibold border transition flex items-center justify-between gap-1 min-w-0 ${
           active
-            ? 'bg-stone-900 text-white border-stone-900 shadow-sm'
-            : 'bg-stone-50 text-stone-600 border-stone-200 hover:border-rose-300 hover:text-rose-600'
+            ? 'bg-stone-900 text-white border-stone-900 shadow-xs'
+            : 'bg-white text-stone-600 border-stone-200 hover:border-rose-300 hover:text-rose-600'
         }">
-        <span>${escapeHtml(t.name)}</span>
-        <span class="text-[10px] opacity-75 font-mono">(${Number(t.active_product_count || 0)})</span>
+        <span class="truncate">${escapeHtml(t.name)}</span>
+        <span class="text-[10px] opacity-70 font-mono shrink-0">(${Number(t.active_product_count || 0)})</span>
       </button>`;
   }).join('');
   container.innerHTML = allBtn + typeBtns;
@@ -178,24 +160,24 @@ function renderDynamicAttributeFilters() {
     return;
   }
 
-  const controlsHtml = filters.map(f => {
+  const renderControl = (f) => {
     const curVal = AppState.dynamicFilters[f.code] || 'all';
     const hasColorSwatches = (f.data_type === 'color' || f.code === 'dominant_color') && (f.options || []).some(o => o.color_hex);
 
     if (hasColorSwatches) {
       return `
-        <div class="space-y-1.5">
-          <span class="block text-[11px] font-semibold text-stone-700">${escapeHtml(f.name)}:</span>
-          <div class="flex flex-wrap gap-1.5">
+        <div class="space-y-1">
+          <span class="block text-[11px] font-semibold text-stone-600">${escapeHtml(f.name)}</span>
+          <div class="flex flex-wrap gap-1">
             <button type="button" onclick="setDynamicAttrFilter('${escapeHtml(f.code)}', 'all')"
-              class="px-2 py-1 rounded-lg text-[10px] font-semibold border transition ${curVal === 'all' ? 'bg-stone-900 text-white border-stone-900' : 'bg-white text-stone-600 border-stone-200 hover:border-rose-300'}">
+              class="px-2 py-0.5 rounded-md text-[10px] font-semibold border transition ${curVal === 'all' ? 'bg-stone-900 text-white border-stone-900' : 'bg-white text-stone-600 border-stone-200 hover:border-rose-300'}">
               Tất cả
             </button>
             ${(f.options || []).map(o => {
               const active = String(curVal) === String(o.option_value);
               return `
                 <button type="button" onclick="setDynamicAttrFilter('${escapeHtml(f.code)}', '${escapeHtml(o.option_value)}')"
-                  class="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[10px] font-semibold border transition ${active ? 'bg-rose-600 text-white border-rose-600 shadow-xs' : 'bg-white text-stone-700 border-stone-200 hover:border-rose-300'}">
+                  class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[10px] font-semibold border transition ${active ? 'bg-rose-600 text-white border-rose-600' : 'bg-white text-stone-700 border-stone-200 hover:border-rose-300'}">
                   ${o.color_hex ? `<span class="w-2.5 h-2.5 rounded-full border border-stone-300 shrink-0" style="background:${escapeHtml(o.color_hex)}"></span>` : ''}
                   <span>${escapeHtml(o.option_label)}</span>
                 </button>`;
@@ -209,24 +191,54 @@ function renderDynamicAttributeFilters() {
       `<option value="${escapeHtml(o.option_value)}" ${String(curVal) === String(o.option_value) ? 'selected' : ''}>${escapeHtml(o.option_label)}</option>`
     ).join('');
     return `
-      <label class="block space-y-1">
-        <span class="block text-[11px] font-semibold text-stone-700">${escapeHtml(f.name)}:</span>
-        <select onchange="setDynamicAttrFilter('${escapeHtml(f.code)}', this.value)" class="w-full text-xs font-medium text-stone-900 bg-white border border-rose-200/80 rounded-xl px-2.5 py-1.5 focus:outline-none focus:border-rose-400">
+      <label class="block space-y-0.5">
+        <span class="block text-[11px] font-semibold text-stone-600">${escapeHtml(f.name)}</span>
+        <select onchange="setDynamicAttrFilter('${escapeHtml(f.code)}', this.value)" class="w-full h-7 text-[11px] font-medium text-stone-900 bg-white border border-stone-200 rounded-lg px-2 focus:outline-none focus:border-rose-400">
           <option value="all">Tất cả</option>
           ${opts}
         </select>
       </label>
     `;
-  }).join('');
+  };
 
-  const heading = isAll ? 'Lọc theo thuộc tính nổi bật' : `Thuộc tính: ${escapeHtml(tObj.name)}`;
+  const DEFAULT_VISIBLE = 2;
+  const primaryFilters = filters.slice(0, DEFAULT_VISIBLE);
+  const extraFilters = filters.slice(DEFAULT_VISIBLE);
+  const activeDynCount = Object.values(AppState.dynamicFilters || {}).filter(v => v && v !== 'all').length;
+  const shouldOpenAccordion = AppState.attrAccordionOpen !== undefined ? AppState.attrAccordionOpen : (!isAll || activeDynCount > 0);
+  const showMore = Boolean(AppState.showMoreAttrFilters) || extraFilters.some(f => AppState.dynamicFilters[f.code] && AppState.dynamicFilters[f.code] !== 'all');
+  const heading = isAll ? 'Thuộc tính nổi bật' : `Thuộc tính: ${escapeHtml(tObj.name)}`;
+
   bar.innerHTML = `
-    <div class="flex items-center justify-between">
-      <span class="text-[11px] font-bold text-rose-700 uppercase tracking-wider">${heading}</span>
-    </div>
-    <div class="space-y-2.5">${controlsHtml}</div>
+    <details class="group" ${shouldOpenAccordion ? 'open' : ''} ontoggle="AppState.attrAccordionOpen = this.open">
+      <summary class="flex items-center justify-between cursor-pointer list-none select-none text-[11px] font-bold text-stone-700 uppercase tracking-wider">
+        <span class="inline-flex items-center gap-1.5">
+          <span>${heading}</span>
+          ${activeDynCount > 0 ? `<span class="px-1.5 py-0.2 rounded-full bg-rose-600 text-white text-[10px] font-bold">${activeDynCount}</span>` : ''}
+        </span>
+        <i class="ph ph-caret-down text-xs text-stone-400 transition-transform group-open:rotate-180"></i>
+      </summary>
+      <div class="mt-2 space-y-2">
+        ${primaryFilters.map(renderControl).join('')}
+        ${extraFilters.length > 0 ? `
+          <div class="${showMore ? 'space-y-2 pt-1.5 border-t border-stone-200/60' : 'hidden'}" id="extraAttrFiltersWrap">
+            ${extraFilters.map(renderControl).join('')}
+          </div>
+          <button type="button" onclick="toggleMoreAttrFilters()"
+            class="w-full py-1 text-[11px] font-bold text-rose-600 hover:text-rose-700 hover:bg-rose-50/70 rounded-lg transition inline-flex items-center justify-center gap-1">
+            <span>${showMore ? 'Thu gọn bộ lọc' : `Xem thêm bộ lọc (${extraFilters.length})`}</span>
+            <i class="ph ${showMore ? 'ph-caret-up' : 'ph-caret-down'} text-xs"></i>
+          </button>
+        ` : ''}
+      </div>
+    </details>
   `;
   bar.classList.remove('hidden');
+}
+
+function toggleMoreAttrFilters() {
+  AppState.showMoreAttrFilters = !AppState.showMoreAttrFilters;
+  renderDynamicAttributeFilters();
 }
 
 function setDynamicAttrFilter(attrCode, val) {
@@ -400,6 +412,22 @@ function renderActiveFilters() {
     chips.push({ label: `Từ khóa: "${AppState.searchQuery.trim()}"`, clear: "AppState.searchQuery=''; const s=document.getElementById('searchInput'); if(s)s.value=''; fetchProducts(1)" });
   }
 
+  const sideBadge = document.getElementById('sidebarFilterCountBadge');
+  const mobBadge = document.getElementById('mobileFilterCountBadge');
+  const clearBtn = document.getElementById('clearFiltersBtn');
+  if (sideBadge) {
+    sideBadge.textContent = String(chips.length);
+    sideBadge.classList.toggle('hidden', chips.length === 0);
+  }
+  if (mobBadge) {
+    mobBadge.textContent = String(chips.length);
+    mobBadge.classList.toggle('hidden', chips.length === 0);
+  }
+  if (clearBtn) {
+    clearBtn.classList.toggle('opacity-40', chips.length === 0);
+    clearBtn.classList.toggle('bg-rose-50', chips.length > 0);
+  }
+
   if (chips.length === 0) {
     bar.innerHTML = '';
     bar.classList.add('hidden');
@@ -409,12 +437,12 @@ function renderActiveFilters() {
   bar.classList.remove('hidden');
   bar.innerHTML = chips.map(ch => `
     <button type="button" onclick="${ch.clear}"
-      class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-rose-50 text-rose-700 border border-rose-200 font-semibold hover:bg-rose-100 transition">
+      class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200 font-semibold hover:bg-rose-100 transition">
       <span>${escapeHtml(ch.label)}</span>
-      <i class="ph ph-x text-xs"></i>
+      <i class="ph ph-x text-[10px]"></i>
     </button>
   `).join('') + `
-    <button type="button" onclick="resetFilters()" class="text-xs font-bold text-stone-500 hover:text-rose-700 underline ml-1">
+    <button type="button" onclick="resetFilters()" class="text-[11px] font-bold text-stone-500 hover:text-rose-700 underline ml-1">
       Xóa tất cả
     </button>
   `;
@@ -659,6 +687,7 @@ function resetFilters() {
   AppState.color = 'all';
   AppState.onSale = false;
   AppState.inStockOnly = false;
+  AppState.showMoreAttrFilters = false;
   AppState.showAllProducts = false;
   AppState.searchQuery = '';
   AppState.sortBy = 'popular';

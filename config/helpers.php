@@ -59,16 +59,69 @@ function bloomora_env(string $key, $default = null) {
     return $default;
 }
 
-function get_json_input(): array {
-    $raw = file_get_contents('php://input');
-    if (!empty($raw)) {
-        $raw = preg_replace('/^\xEF\xBB\xBF/', '', $raw);
-        $data = json_decode($raw, true);
-        if (json_last_error() === JSON_ERROR_NONE && is_array($data)) {
-            return $data;
+function get_json_input(bool $requireJsonContentType = true): array {
+    if ($requireJsonContentType) {
+        $ct = strtolower(trim((string)($_SERVER['CONTENT_TYPE'] ?? '')));
+        if ($ct === '' || !str_contains($ct, 'application/json')) {
+            json_response([
+                'success' => false,
+                'message' => 'Định dạng yêu cầu không hợp lệ. Vui lòng gửi JSON (Content-Type: application/json).'
+            ], 415);
         }
     }
-    return !empty($_POST) ? $_POST : [];
+    $raw = file_get_contents('php://input');
+    if ($raw === false || trim($raw) === '') {
+        return [];
+    }
+    $raw = preg_replace('/^\xEF\xBB\xBF/', '', $raw);
+    $data = json_decode((string)$raw, true);
+    if (json_last_error() !== JSON_ERROR_NONE || !is_array($data)) {
+        json_response([
+            'success' => false,
+            'message' => 'Dữ liệu JSON không hợp lệ.'
+        ], 400);
+    }
+    return $data;
+}
+
+function csrf_token(): string {
+    init_secure_session();
+    $tok = $_SESSION['csrf_token'] ?? '';
+    if (!is_string($tok) || !preg_match('/^[a-f0-9]{64}$/', $tok)) {
+        $tok = bin2hex(random_bytes(32));
+        $_SESSION['csrf_token'] = $tok;
+    }
+    return $tok;
+}
+
+function verify_csrf_token(?string $token): bool {
+    init_secure_session();
+    $expected = $_SESSION['csrf_token'] ?? '';
+    if (!is_string($expected) || $expected === '' || !is_string($token) || trim($token) === '') {
+        return false;
+    }
+    return hash_equals($expected, trim($token));
+}
+
+function require_csrf_token(?array $jsonBody = null): void {
+    $method = strtoupper((string)($_SERVER['REQUEST_METHOD'] ?? 'GET'));
+    if (!in_array($method, ['POST', 'PUT', 'PATCH', 'DELETE'], true)) {
+        return;
+    }
+    $token = $_SERVER['HTTP_X_CSRF_TOKEN'] ?? null;
+    if ((!is_string($token) || trim($token) === '') && is_array($jsonBody) && isset($jsonBody['csrf_token'])) {
+        $token = is_string($jsonBody['csrf_token']) ? $jsonBody['csrf_token'] : null;
+    }
+    if ((!is_string($token) || trim($token) === '') && isset($_POST['csrf_token']) && is_string($_POST['csrf_token'])) {
+        $token = $_POST['csrf_token'];
+    }
+    if (!verify_csrf_token(is_string($token) ? $token : null)) {
+        json_response([
+            'success'    => false,
+            'error_code' => 'CSRF_INVALID',
+            'message'    => 'Phiên làm việc không hợp lệ hoặc đã hết hạn (CSRF). Vui lòng tải lại trang.'
+        ], 403);
+    }
 }
 
 function init_secure_session(): void {
@@ -96,6 +149,7 @@ function require_admin_auth(array $roles = ['admin', 'staff', 'manager', 'floris
             'message' => 'Yêu cầu quyền truy cập quản trị. Vui lòng đăng nhập.'
         ], 401);
     }
+    require_csrf_token();
 }
 
 function log_activity(?int $userId, string $action, string $module, ?int $entityId = null, ?string $details = null): void {

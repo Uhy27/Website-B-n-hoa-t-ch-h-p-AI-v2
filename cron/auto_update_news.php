@@ -1,6 +1,11 @@
 <?php
 declare(strict_types=1);
 
+if (PHP_SAPI !== 'cli') {
+    http_response_code(403);
+    exit('Forbidden');
+}
+
 /**
  * Cron Job tự động thu thập tin hoa & tạo bài viết AI cho Bloomora.
  * Chạy độc lập hoàn toàn với lượt truy cập website:

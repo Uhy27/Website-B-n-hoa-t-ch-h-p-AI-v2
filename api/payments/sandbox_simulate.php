@@ -10,12 +10,14 @@ declare(strict_types=1);
 require_once __DIR__ . '/../../core/bootstrap.php';
 
 api_only_method('POST');
+require_admin_auth(['admin']);
 
 $cfg = bloomora_payment_config();
-if (empty($cfg['sandbox_simulator']) || $cfg['env'] === 'production') {
+$appEnv = strtolower((string)bloomora_env('APP_ENV', 'local'));
+if (empty($cfg['sandbox_simulator']) || $cfg['env'] === 'production' || $appEnv === 'production') {
     json_response([
         'success' => false,
-        'message' => 'Trình mô phỏng Sandbox đang tắt (PAYMENT_SANDBOX_SIMULATOR=0). Vui lòng dùng Webhook thật từ cổng thanh toán.'
+        'message' => 'Trình mô phỏng Sandbox đang tắt hoặc không được phép trên môi trường production.'
     ], 403);
 }
 
@@ -28,11 +30,28 @@ try {
     if ($paymentCode === '') {
         json_response(['success' => false, 'message' => 'Thiếu payment_code hoặc order_code.'], 400);
     }
+    if (!in_array($outcome, ['paid', 'failed', 'cancelled'], true)) {
+        json_response(['success' => false, 'message' => 'Trạng thái mô phỏng không hợp lệ.'], 400);
+    }
 
     $cur = PaymentService::getPaymentStatus($pdo, $paymentCode);
-    $provCode = (string)$cur['provider'];
-    $txRef = (string)$cur['transaction_reference'];
-    $amount = (float)$cur['amount'];
+    $provCode = (string)($cur['provider'] ?? '');
+    $txRef = (string)($cur['transaction_reference'] ?? '');
+    $amount = (float)($cur['amount'] ?? 0);
+    $curStatus = strtolower((string)($cur['status'] ?? ''));
+
+    if ($amount <= 0) {
+        json_response(['success' => false, 'message' => 'Số tiền thanh toán không hợp lệ để mô phỏng.'], 400);
+    }
+    if (!in_array($curStatus, ['pending', 'processing'], true)) {
+        json_response(['success' => false, 'message' => 'Chỉ có thể mô phỏng giao dịch đang ở trạng thái chờ thanh toán.'], 409);
+    }
+    $ordCheck = $pdo->prepare("SELECT id, order_status FROM orders WHERE order_code = :c LIMIT 1");
+    $ordCheck->execute([':c' => (string)($cur['order_code'] ?? '')]);
+    $ordRow = $ordCheck->fetch(PDO::FETCH_ASSOC);
+    if (!$ordRow || in_array((string)$ordRow['order_status'], ['cancelled', 'completed'], true)) {
+        json_response(['success' => false, 'message' => 'Đơn hàng đã hủy hoặc hoàn tất, không thể mô phỏng thanh toán.'], 409);
+    }
     $simTxId = 'SBX_' . strtoupper($provCode) . '_' . date('His') . random_int(100, 999);
 
     if ($provCode === 'vnpay') {
@@ -104,6 +123,13 @@ try {
     }
 
     $updated = PaymentService::getPaymentStatus($pdo, $paymentCode);
+    log_activity(
+        (int)($_SESSION['user_id'] ?? 0),
+        'sandbox_simulate',
+        'payments',
+        (int)$ordRow['id'],
+        sprintf('Admin simulated %s (%s) -> outcome=%s', $paymentCode, $provCode, $outcome)
+    );
     json_response([
         'success' => !empty($res['ok']),
         'message' => '[SANDBOX] ' . ($res['message'] ?? ''),

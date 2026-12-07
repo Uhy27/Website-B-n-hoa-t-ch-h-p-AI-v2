@@ -384,12 +384,22 @@ function formatClientProductRow(array &$p): void
     $p['id'] = (int)$p['id'];
     $p['category_id'] = (int)$p['category_id'];
     $p['product_type_id'] = $p['product_type_id'] !== null ? (int)$p['product_type_id'] : null;
-    $p['price'] = (float)$p['price'];
-    $p['originalPrice'] = $p['sale_price'] ? (float)$p['sale_price'] : (float)$p['price'];
+    $rawPrice = (float)$p['price'];
+    $rawSale = ($p['sale_price'] !== null && (float)$p['sale_price'] > 0) ? (float)$p['sale_price'] : null;
+    if ($rawSale !== null && $rawSale < $rawPrice) {
+        $p['price'] = $rawSale;
+        $p['originalPrice'] = $rawPrice;
+    } elseif ($rawSale !== null && $rawSale > $rawPrice) {
+        $p['price'] = $rawPrice;
+        $p['originalPrice'] = $rawSale;
+    } else {
+        $p['price'] = $rawPrice;
+        $p['originalPrice'] = $rawPrice;
+    }
     $p['stock_quantity'] = (int)$p['stock_quantity'];
     $p['reserved_quantity'] = (int)($p['reserved_quantity'] ?? 0);
     $p['available_stock'] = max(0, $p['stock_quantity'] - $p['reserved_quantity']);
-    $p['sale_price'] = ($p['sale_price'] !== null && (float)$p['sale_price'] > 0) ? (float)$p['sale_price'] : null;
+    $p['sale_price'] = $rawSale;
     $p['stem_count'] = (isset($p['stem_count']) && trim((string)$p['stem_count']) !== '') ? (string)$p['stem_count'] : null;
     $p['rating'] = (float)$p['rating'];
     $p['reviewsCount'] = (int)$p['reviewsCount'];
