@@ -29,7 +29,7 @@ if (isset($_SESSION['user_id']) && in_array($_SESSION['role_name'] ?? '', $admin
 
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://unpkg.com/@phosphor-icons/web"></script>
-  <link rel="stylesheet" href="../css/style.css?v=2.4">
+  <link rel="stylesheet" href="../assets/css/base/style.css?v=2.4">
   <script>
     tailwind.config = {
       theme: {

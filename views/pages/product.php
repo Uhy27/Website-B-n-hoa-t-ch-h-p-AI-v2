@@ -6,7 +6,7 @@ declare(strict_types=1);
  * Breadcrumb điều hướng, Thư viện ảnh Lightbox, Biến thể, Thuộc tính động, Khuyến mãi, Yêu thích,
  * Chia sẻ, Chatbot tư vấn theo ngữ cảnh sản phẩm, Đánh giá xác minh & Thanh mua hàng cố định trên Mobile.
  */
-require_once __DIR__ . '/core/bootstrap.php';
+require_once __DIR__ . '/../../core/bootstrap.php';
 
 if (!headers_sent()) {
     header('Content-Type: text/html; charset=UTF-8');
@@ -46,7 +46,7 @@ if ($pid > 0 || $slug !== '') {
 
 $scheme = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https' : 'http';
 $host = $_SERVER['HTTP_HOST'] ?? 'localhost';
-$baseDir = rtrim(str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME'] ?? '/flow/product.php')), '/');
+$baseDir = (string)preg_replace('#/views/pages$#', '', rtrim(str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME'] ?? '/flow/product.php')), '/'));
 $baseUrl = "{$scheme}://{$host}{$baseDir}";
 
 $pageTitle = $initialProduct
@@ -135,7 +135,7 @@ if ($initialProduct && !$isDiscontinued) {
   <link rel="stylesheet" href="assets/css/base/variables.css?v=3.5">
   <link rel="stylesheet" href="assets/css/components/ui.css?v=3.5">
   <link rel="stylesheet" href="assets/css/pages/reviews_modals.css?v=3.5">
-  <link rel="stylesheet" href="css/chatbot.css?v=3.5">
+  <link rel="stylesheet" href="assets/css/components/chatbot.css?v=3.5">
   <script>
     tailwind.config = {
       theme: {
@@ -151,7 +151,7 @@ if ($initialProduct && !$isDiscontinued) {
 </head>
 <body class="bg-[#FFFDF9] text-stone-800 antialiased min-h-screen flex flex-col pb-20 lg:pb-0">
 
-  <?php require __DIR__ . '/views/layouts/header.php'; ?>
+  <?php require __DIR__ . '/../layouts/header.php'; ?>
 
   <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
     <!-- Breadcrumb & Nút quay lại danh mục -->
@@ -222,9 +222,9 @@ if ($initialProduct && !$isDiscontinued) {
     </div>
   </div>
 
-  <?php require __DIR__ . '/views/components/modals_shop.php'; ?>
-  <?php require __DIR__ . '/views/components/modals_auth.php'; ?>
-  <?php require __DIR__ . '/views/layouts/footer.php'; ?>
+  <?php require __DIR__ . '/../components/modals_shop.php'; ?>
+  <?php require __DIR__ . '/../components/modals_auth.php'; ?>
+  <?php require __DIR__ . '/../layouts/footer.php'; ?>
   <script src="assets/js/pages/product.js?v=4.0"></script>
 </body>
 </html>

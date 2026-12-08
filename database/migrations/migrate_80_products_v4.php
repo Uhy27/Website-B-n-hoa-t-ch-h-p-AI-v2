@@ -13,12 +13,12 @@ if (PHP_SAPI !== 'cli') {
  * 3. Điền đầy đủ product_attribute_values, product_images & product_combo_items CHỈ từ dữ liệu nguồn xác thực.
  * 4. Xuất báo cáo đối soát 80 dòng mà không xóa hay làm sai lệch ID/giá/tồn kho/SKU.
  */
-require_once __DIR__ . '/../core/bootstrap.php';
+require_once __DIR__ . '/../../core/bootstrap.php';
 
 $pdo = getDBConnection();
 
 // Đọc dữ liệu chuẩn từ database/seed_80_products.php mà không thực thi câu lệnh INSERT cũ
-$seedCode = file_get_contents(__DIR__ . '/seed_80_products.php');
+$seedCode = file_get_contents(__DIR__ . '/../seeds/seed_80_products.php');
 $tokens = token_get_all($seedCode);
 $captured = "<?php\n";
 $inProducts = false;

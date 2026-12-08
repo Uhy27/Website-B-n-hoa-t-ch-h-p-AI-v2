@@ -13,6 +13,15 @@ Options -Indexes
 
     # Block hidden files/dotfiles except .well-known
     RewriteRule (^|/)\.(?!well-known/) - [F,L]
+
+    # Block direct external access to /views/ templates
+    RewriteCond %{THE_REQUEST} \s/+[^\s]*views/ [NC]
+    RewriteRule ^views/ - [F,L]
+
+    # Route storefront pages cleanly to views/pages/
+    RewriteRule ^product(\.php)?$ views/pages/product.php [L,QSA]
+    RewriteRule ^contact(\.php)?$ views/pages/contact.php [L,QSA]
+    RewriteRule ^news(\.html|\.php)?$ views/pages/news.html [L,QSA]
 </IfModule>
 
 # Block sensitive file extensions and metadata files

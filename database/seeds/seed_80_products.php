@@ -11,7 +11,7 @@ if (PHP_SAPI !== 'cli') {
  * Xây dựng bộ 80 sản phẩm hoa tươi thực tế, thương mại, đa dạng theo chuẩn 8 danh mục
  */
 
-require_once __DIR__ . '/../config/database.php';
+require_once __DIR__ . '/../../config/database.php';
 
 $pdo = getDBConnection();
 

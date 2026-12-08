@@ -51,7 +51,7 @@ $adminRole = $roleLabels[$rawRole] ?? 'Nhân Viên';
 
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://unpkg.com/@phosphor-icons/web"></script>
-  <link rel="stylesheet" href="../css/style.css?v=3.2">
+  <link rel="stylesheet" href="../assets/css/base/style.css?v=3.2">
 
   <script>
     tailwind.config = {

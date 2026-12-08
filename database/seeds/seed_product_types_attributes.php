@@ -10,7 +10,7 @@ if (PHP_SAPI !== 'cli') {
  * Script khởi tạo dữ liệu mẫu Idempotent cho Loại sản phẩm, Thuộc tính động & Lựa chọn Bloomora.
  * Có thể chạy lại nhiều lần mà không tạo trùng dữ liệu.
  */
-require_once __DIR__ . '/../core/bootstrap.php';
+require_once __DIR__ . '/../../core/bootstrap.php';
 
 $pdo = getDBConnection();
 

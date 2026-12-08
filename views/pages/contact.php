@@ -4,7 +4,7 @@ declare(strict_types=1);
  * Bloomora - Trang Thông Tin Liên Hệ (Contact Us)
  * Lấy thông tin cửa hàng thực tế từ DB và hỗ trợ khách hàng gửi yêu cầu trực tiếp về Gmail Bloomora.
  */
-require_once __DIR__ . '/core/bootstrap.php';
+require_once __DIR__ . '/../../core/bootstrap.php';
 
 init_secure_session();
 if (!headers_sent()) {

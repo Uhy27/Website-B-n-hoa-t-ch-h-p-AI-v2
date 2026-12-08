@@ -15,7 +15,7 @@ if (PHP_SAPI !== 'cli') {
  * - Xuất manifest JSON đồng bộ và báo cáo chất lượng ảnh.
  */
 
-require_once __DIR__ . '/../core/bootstrap.php';
+require_once __DIR__ . '/../../core/bootstrap.php';
 
 if (!extension_loaded('gd') || !function_exists('imagewebp')) {
     fwrite(STDERR, "Cần chạy script với PHP GD hỗ trợ WebP (ví dụ: php -d extension=gd ...)\n");
@@ -80,7 +80,7 @@ foreach ($prods as $p) {
 
     // Nếu đã chuẩn hóa thành file local tồn tại trên đĩa rồi thì chỉ cần đồng bộ metadata nếu thiếu
     if ($rawPath !== '' && !preg_match('#^https?://#i', $rawPath)) {
-        $absExisting = __DIR__ . '/../' . ltrim($rawPath, '/');
+        $absExisting = __DIR__ . '/../../' . ltrim($rawPath, '/');
         if (is_file($absExisting)) {
             $skippedAlreadyLocal++;
             ImageLibraryService::syncProductPrimaryThumbnail($pdo, $pid);
