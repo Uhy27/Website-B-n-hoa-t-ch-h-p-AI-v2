@@ -126,8 +126,10 @@ function require_csrf_token(?array $jsonBody = null): void {
 
 function init_secure_session(): void {
     if (session_status() === PHP_SESSION_NONE) {
+        $fwdProto = strtolower(trim((string)($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '')));
         $isHttps = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
-            || ((int)($_SERVER['SERVER_PORT'] ?? 0) === 443);
+            || ((int)($_SERVER['SERVER_PORT'] ?? 0) === 443)
+            || ($fwdProto === 'https');
         session_set_cookie_params([
             'lifetime' => 86400 * 7,
             'path' => '/',

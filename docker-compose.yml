@@ -1,0 +1,40 @@
+services:
+  db:
+    image: mysql:8.0
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: bloomora_db
+      MYSQL_ROOT_PASSWORD: bloomora_local_root
+    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
+    ports:
+      - "3307:3306"
+    volumes:
+      - bloomora_mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-pbloomora_local_root"]
+      interval: 5s
+      timeout: 5s
+      retries: 15
+
+  app:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "8080:80"
+    environment:
+      APP_TIMEZONE: Asia/Ho_Chi_Minh
+      DB_HOST: db
+      DB_PORT: 3306
+      DB_NAME: bloomora_db
+      DB_USER: root
+      DB_PASS: bloomora_local_root
+      PAYMENT_ENV: sandbox
+    volumes:
+      - bloomora_uploads:/var/www/html/uploads
+
+volumes:
+  bloomora_mysql_data:
+  bloomora_uploads:

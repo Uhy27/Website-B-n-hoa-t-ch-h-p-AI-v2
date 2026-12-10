@@ -1,4 +1,5 @@
 AddDefaultCharset UTF-8
+DirectoryIndex index.php index.html
 Options -Indexes
 
 <IfModule mod_mime.c>
@@ -9,7 +10,7 @@ Options -Indexes
     RewriteEngine On
 
     # Block internal & sensitive directories
-    RewriteRule ^(\.git|\.kilocode|\.vscode|\.idea|database|config|core|app|vendor|cron|docs|tests)(/|$) - [F,L]
+    RewriteRule ^(\.git|\.kilocode|\.vscode|\.idea|database|config|core|app|vendor|cron|docs|tests|docker)(/|$) - [F,L]
 
     # Block hidden files/dotfiles except .well-known
     RewriteRule (^|/)\.(?!well-known/) - [F,L]
@@ -25,7 +26,7 @@ Options -Indexes
 </IfModule>
 
 # Block sensitive file extensions and metadata files
-<FilesMatch "(?i)(\.(env|sql|log|bak|tmp|dbml|lock|md|sh|bat|ps1|ini|yml|yaml)|^(composer\.(json|lock)|package(-lock)?\.json|error_log))$">
+<FilesMatch "(?i)(\.(env|sql|log|bak|tmp|dbml|lock|md|sh|bat|ps1|ini|yml|yaml)|^(composer\.(json|lock)|package(-lock)?\.json|Dockerfile|docker-compose\.ya?ml|error_log))$">
     <IfModule mod_authz_core.c>
         Require all denied
     </IfModule>

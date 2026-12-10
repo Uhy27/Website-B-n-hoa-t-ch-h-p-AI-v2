@@ -1,0 +1,16 @@
+.env
+.env.*
+!.env.example
+.git
+.gitignore
+.vscode
+.idea
+.kilo
+.kilocode
+vendor/
+error_log
+*.log
+*.tmp
+*.bak
+Thumbs.db
+.DS_Store

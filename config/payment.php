@@ -8,7 +8,8 @@ function bloomora_payment_config(): array
 {
     $baseUrl = rtrim((string)bloomora_env('APP_BASE_URL', ''), '/');
     if ($baseUrl === '' && !empty($_SERVER['HTTP_HOST'])) {
-        $scheme = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https' : 'http';
+        $fwdProto = strtolower(trim((string)($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '')));
+        $scheme = ((!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') || $fwdProto === 'https') ? 'https' : 'http';
         $scriptDir = str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME'] ?? '/'));
         // Chuẩn hóa base root nếu đang gọi từ /api/... hoặc /api/payments/...
         $rootPath = preg_replace('#/api(/.*)?$#', '', $scriptDir);
