@@ -204,17 +204,19 @@ if (!function_exists('bloomora_get_store_info')) {
             return $cached;
         }
         $settings = [];
-        try {
-            $pdo = getDBConnection();
-            $rows = $pdo->query("SELECT key_name, key_value FROM store_settings")->fetchAll(PDO::FETCH_ASSOC);
-            foreach ($rows as $r) {
-                $k = strtolower((string)$r['key_name']);
-                if (preg_match('/secret|token|password|api_key|private/', $k)) {
-                    continue;
+        if (getenv('BLOOMORA_STATIC_EXPORT') !== '1') {
+            try {
+                $pdo = getDBConnection();
+                $rows = $pdo->query("SELECT key_name, key_value FROM store_settings")->fetchAll(PDO::FETCH_ASSOC);
+                foreach ($rows as $r) {
+                    $k = strtolower((string)$r['key_name']);
+                    if (preg_match('/secret|token|password|api_key|private/', $k)) {
+                        continue;
+                    }
+                    $settings[$r['key_name']] = (string)$r['key_value'];
                 }
-                $settings[$r['key_name']] = (string)$r['key_value'];
+            } catch (Throwable $e) {
             }
-        } catch (Throwable $e) {
         }
         $cached = [
             'store_name'          => $settings['store_name'] ?? 'Bloomora Florist & Gifts',

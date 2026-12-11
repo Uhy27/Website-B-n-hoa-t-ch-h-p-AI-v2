@@ -552,7 +552,7 @@ function renderProducts() {
     const orig = p.originalPrice || p.price;
     const discount = orig > p.price ? Math.round(((orig - p.price) / orig) * 100) : 0;
     const tags = Array.isArray(p.tags) ? p.tags : [];
-    const avail = p.available_stock !== undefined ? Number(p.available_stock) : Number(p.stock_quantity || 0);
+    const avail = p.available_stock !== undefined ? Number(p.available_stock) : (p.stock_quantity !== undefined ? Number(p.stock_quantity) : 99);
     const isOut = avail <= 0;
 
     // Hiển thị thuộc tính nổi bật đúng theo loại sản phẩm hiện tại (không dùng mẫu cố định chung)
