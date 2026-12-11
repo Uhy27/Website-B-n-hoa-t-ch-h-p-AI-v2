@@ -137,38 +137,21 @@ try {
         bloomora_run_sql_file($pdo, $baseDir . '/schema.sql');
     }
 
-    $migrations = [
-        'migration_v2.sql',
-        'migration_admin2.sql',
-        'migration_products_v3.sql',
-        'migration_product_system_v4.sql',
-        'migration_categories_upgrade.sql',
-        'migration_image_system_v5.sql',
-        'migration_payment_system_v6.sql',
-        'migration_social_auth_v7.sql',
-        'migration_attributes_upgrade_v8.sql',
-        'migration_wishlists_v9.sql',
-        'migration_news_v12.sql',
-        'migration_news_ai_v14.sql',
-        'migration_ai_v1.sql',
-        'migration_contacts.sql',
-        'migration_login_rate_limit.sql',
-        'migration_order_audit.sql',
-        'migration_promotions_upgrade.sql',
-    ];
+    $sqlFiles = glob($baseDir . '/migrations/[0-9][0-9]_*.sql') ?: [];
+    sort($sqlFiles, SORT_NATURAL);
 
-    foreach ($migrations as $mig) {
+    foreach ($sqlFiles as $filePath) {
+        $mig = basename($filePath);
+        if ($mig === '18_reviews.sql') {
+            // Upgrade legacy reviews table from 01_core_v2.sql to 18_reviews.sql schema if needed
+            $hasReviewsStatus = (bool)$pdo->query("SHOW COLUMNS FROM reviews LIKE 'status'")->fetch();
+            if (!$hasReviewsStatus) {
+                $pdo->exec("SET FOREIGN_KEY_CHECKS=0; DROP TABLE IF EXISTS review_audit_logs, review_replies, review_images, reviews; SET FOREIGN_KEY_CHECKS=1;");
+            }
+        }
         fwrite(STDOUT, "[init_db] Running {$mig}...\n");
-        bloomora_run_sql_file($pdo, $baseDir . '/migrations/' . $mig);
+        bloomora_run_sql_file($pdo, $filePath);
     }
-
-    // Upgrade legacy reviews table from migration_v2.sql to migration_reviews.sql schema if needed
-    $hasReviewsStatus = (bool)$pdo->query("SHOW COLUMNS FROM reviews LIKE 'status'")->fetch();
-    if (!$hasReviewsStatus) {
-        $pdo->exec("SET FOREIGN_KEY_CHECKS=0; DROP TABLE IF EXISTS review_audit_logs, review_replies, review_images, reviews; SET FOREIGN_KEY_CHECKS=1;");
-    }
-    fwrite(STDOUT, "[init_db] Running migration_reviews.sql...\n");
-    bloomora_run_sql_file($pdo, $baseDir . '/migrations/migration_reviews.sql');
 
     fwrite(STDOUT, "[init_db] Database initialization complete!\n");
     exit(0);
