@@ -15,18 +15,34 @@ function bloomora_load_dotenv(): array {
         return $loaded;
     }
     $loaded = [];
-    $envPath = __DIR__ . '/../.env';
-    if (!is_file($envPath)) {
+    $candidates = [
+        __DIR__ . '/../.env',
+        dirname(__DIR__, 2) . '/.env',
+    ];
+    $envPath = null;
+    foreach ($candidates as $cand) {
+        if (is_file($cand) && is_readable($cand)) {
+            $envPath = $cand;
+            break;
+        }
+    }
+    if ($envPath === null) {
         return $loaded;
     }
     $lines = @file($envPath, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);
     if (!is_array($lines)) {
         return $loaded;
     }
-    foreach ($lines as $line) {
+    foreach ($lines as $idx => $line) {
+        if ($idx === 0) {
+            $line = preg_replace('/^\xEF\xBB\xBF/', '', $line) ?? $line;
+        }
         $trim = trim($line);
         if ($trim === '' || $trim[0] === '#') {
             continue;
+        }
+        if (stripos($trim, 'export ') === 0) {
+            $trim = trim(substr($trim, 7));
         }
         $eq = strpos($trim, '=');
         if ($eq === false) {
@@ -206,7 +222,7 @@ if (!function_exists('bloomora_get_store_info')) {
         $settings = [];
         if (getenv('BLOOMORA_STATIC_EXPORT') !== '1') {
             try {
-                $pdo = getDBConnection();
+                $pdo = getDBConnection(true);
                 $rows = $pdo->query("SELECT key_name, key_value FROM store_settings")->fetchAll(PDO::FETCH_ASSOC);
                 foreach ($rows as $r) {
                     $k = strtolower((string)$r['key_name']);

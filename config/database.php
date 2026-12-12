@@ -39,7 +39,7 @@ date_default_timezone_set((string)bloomora_env('APP_TIMEZONE', 'Asia/Ho_Chi_Minh
     define('DB_PASS', (string)($pass ?? ''));
 })();
 
-function getDBConnection(): PDO {
+function getDBConnection(bool $throwOnError = false): PDO {
     static $pdo = null;
     if ($pdo instanceof PDO) {
         return $pdo;
@@ -65,6 +65,9 @@ function getDBConnection(): PDO {
         return $pdo;
     } catch (PDOException $e) {
         error_log('[Bloomora DB Error] ' . $e->getMessage());
+        if ($throwOnError) {
+            throw $e;
+        }
         if (!headers_sent()) {
             header('Content-Type: application/json; charset=UTF-8');
         }
