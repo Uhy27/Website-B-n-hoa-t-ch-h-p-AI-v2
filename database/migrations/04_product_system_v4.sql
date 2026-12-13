@@ -4,9 +4,6 @@
 -- CSDL mục tiêu: bloomora_db | Bảng mã: utf8mb4_unicode_ci | Engine: InnoDB
 -- An toàn & Idempotent: Giữ nguyên toàn bộ 80 sản phẩm, ID, đơn hàng & dữ liệu cũ
 -- ============================================================================
-
-USE `bloomora_db`;
-
 SET FOREIGN_KEY_CHECKS = 0;
 
 -- ----------------------------------------------------------------------------
@@ -162,75 +159,75 @@ CREATE TABLE IF NOT EXISTS `product_combo_items` (
 -- ----------------------------------------------------------------------------
 -- 9. MỞ RỘNG BẢNG `products` AN TOÀN (Thêm product_type_id & các cột vận hành)
 -- ----------------------------------------------------------------------------
-SET @col := (SELECT COUNT(*) FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA='bloomora_db' AND TABLE_NAME='products' AND COLUMN_NAME='product_type_id');
+SET @col := (SELECT COUNT(*) FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME='products' AND COLUMN_NAME='product_type_id');
 SET @sql := IF(@col=0, 'ALTER TABLE `products` ADD COLUMN `product_type_id` INT NULL AFTER `category_id`', 'SELECT 1');
 PREPARE s FROM @sql; EXECUTE s; DEALLOCATE PREPARE s;
 
-SET @col := (SELECT COUNT(*) FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA='bloomora_db' AND TABLE_NAME='products' AND COLUMN_NAME='reserved_quantity');
+SET @col := (SELECT COUNT(*) FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME='products' AND COLUMN_NAME='reserved_quantity');
 SET @sql := IF(@col=0, 'ALTER TABLE `products` ADD COLUMN `reserved_quantity` INT NOT NULL DEFAULT 0 AFTER `stock_quantity`', 'SELECT 1');
 PREPARE s FROM @sql; EXECUTE s; DEALLOCATE PREPARE s;
 
-SET @col := (SELECT COUNT(*) FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA='bloomora_db' AND TABLE_NAME='products' AND COLUMN_NAME='has_variants');
+SET @col := (SELECT COUNT(*) FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME='products' AND COLUMN_NAME='has_variants');
 SET @sql := IF(@col=0, 'ALTER TABLE `products` ADD COLUMN `has_variants` TINYINT(1) NOT NULL DEFAULT 0 AFTER `is_active`', 'SELECT 1');
 PREPARE s FROM @sql; EXECUTE s; DEALLOCATE PREPARE s;
 
-SET @col := (SELECT COUNT(*) FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA='bloomora_db' AND TABLE_NAME='products' AND COLUMN_NAME='unit');
+SET @col := (SELECT COUNT(*) FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME='products' AND COLUMN_NAME='unit');
 SET @sql := IF(@col=0, 'ALTER TABLE `products` ADD COLUMN `unit` VARCHAR(50) NULL AFTER `reserved_quantity`', 'SELECT 1');
 PREPARE s FROM @sql; EXECUTE s; DEALLOCATE PREPARE s;
 
-SET @col := (SELECT COUNT(*) FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA='bloomora_db' AND TABLE_NAME='products' AND COLUMN_NAME='prep_time');
+SET @col := (SELECT COUNT(*) FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME='products' AND COLUMN_NAME='prep_time');
 SET @sql := IF(@col=0, 'ALTER TABLE `products` ADD COLUMN `prep_time` VARCHAR(100) NULL AFTER `care_guide`', 'SELECT 1');
 PREPARE s FROM @sql; EXECUTE s; DEALLOCATE PREPARE s;
 
-SET @col := (SELECT COUNT(*) FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA='bloomora_db' AND TABLE_NAME='products' AND COLUMN_NAME='delivery_conditions');
+SET @col := (SELECT COUNT(*) FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME='products' AND COLUMN_NAME='delivery_conditions');
 SET @sql := IF(@col=0, 'ALTER TABLE `products` ADD COLUMN `delivery_conditions` VARCHAR(255) NULL AFTER `prep_time`', 'SELECT 1');
 PREPARE s FROM @sql; EXECUTE s; DEALLOCATE PREPARE s;
 
-SET @col := (SELECT COUNT(*) FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA='bloomora_db' AND TABLE_NAME='products' AND COLUMN_NAME='replacement_policy');
+SET @col := (SELECT COUNT(*) FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME='products' AND COLUMN_NAME='replacement_policy');
 SET @sql := IF(@col=0, 'ALTER TABLE `products` ADD COLUMN `replacement_policy` VARCHAR(255) NULL AFTER `delivery_conditions`', 'SELECT 1');
 PREPARE s FROM @sql; EXECUTE s; DEALLOCATE PREPARE s;
 
-SET @col := (SELECT COUNT(*) FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA='bloomora_db' AND TABLE_NAME='products' AND COLUMN_NAME='internal_note');
+SET @col := (SELECT COUNT(*) FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME='products' AND COLUMN_NAME='internal_note');
 SET @sql := IF(@col=0, 'ALTER TABLE `products` ADD COLUMN `internal_note` TEXT NULL AFTER `replacement_policy`', 'SELECT 1');
 PREPARE s FROM @sql; EXECUTE s; DEALLOCATE PREPARE s;
 
-SET @col := (SELECT COUNT(*) FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA='bloomora_db' AND TABLE_NAME='products' AND COLUMN_NAME='updated_at');
+SET @col := (SELECT COUNT(*) FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME='products' AND COLUMN_NAME='updated_at');
 SET @sql := IF(@col=0, 'ALTER TABLE `products` ADD COLUMN `updated_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP AFTER `created_at`', 'SELECT 1');
 PREPARE s FROM @sql; EXECUTE s; DEALLOCATE PREPARE s;
 
-SET @idx := (SELECT COUNT(*) FROM INFORMATION_SCHEMA.STATISTICS WHERE TABLE_SCHEMA='bloomora_db' AND TABLE_NAME='products' AND INDEX_NAME='idx_products_type');
+SET @idx := (SELECT COUNT(*) FROM INFORMATION_SCHEMA.STATISTICS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME='products' AND INDEX_NAME='idx_products_type');
 SET @sql := IF(@idx=0, 'ALTER TABLE `products` ADD INDEX `idx_products_type` (`product_type_id`)', 'SELECT 1');
 PREPARE s FROM @sql; EXECUTE s; DEALLOCATE PREPARE s;
 
-SET @fk := (SELECT COUNT(*) FROM INFORMATION_SCHEMA.KEY_COLUMN_USAGE WHERE TABLE_SCHEMA='bloomora_db' AND TABLE_NAME='products' AND CONSTRAINT_NAME='fk_products_type');
+SET @fk := (SELECT COUNT(*) FROM INFORMATION_SCHEMA.KEY_COLUMN_USAGE WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME='products' AND CONSTRAINT_NAME='fk_products_type');
 SET @sql := IF(@fk=0, 'ALTER TABLE `products` ADD CONSTRAINT `fk_products_type` FOREIGN KEY (`product_type_id`) REFERENCES `product_types`(`id`) ON DELETE RESTRICT', 'SELECT 1');
 PREPARE s FROM @sql; EXECUTE s; DEALLOCATE PREPARE s;
 
 -- ----------------------------------------------------------------------------
 -- 10. MỞ RỘNG BẢNG `order_items` AN TOÀN (Thêm snapshot biến thể & customization_json)
 -- ----------------------------------------------------------------------------
-SET @col := (SELECT COUNT(*) FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA='bloomora_db' AND TABLE_NAME='order_items' AND COLUMN_NAME='variant_id');
+SET @col := (SELECT COUNT(*) FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME='order_items' AND COLUMN_NAME='variant_id');
 SET @sql := IF(@col=0, 'ALTER TABLE `order_items` ADD COLUMN `variant_id` INT NULL AFTER `product_id`', 'SELECT 1');
 PREPARE s FROM @sql; EXECUTE s; DEALLOCATE PREPARE s;
 
-SET @col := (SELECT COUNT(*) FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA='bloomora_db' AND TABLE_NAME='order_items' AND COLUMN_NAME='variant_name');
+SET @col := (SELECT COUNT(*) FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME='order_items' AND COLUMN_NAME='variant_name');
 SET @sql := IF(@col=0, 'ALTER TABLE `order_items` ADD COLUMN `variant_name` VARCHAR(150) NULL AFTER `product_name`', 'SELECT 1');
 PREPARE s FROM @sql; EXECUTE s; DEALLOCATE PREPARE s;
 
-SET @col := (SELECT COUNT(*) FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA='bloomora_db' AND TABLE_NAME='order_items' AND COLUMN_NAME='variant_sku');
+SET @col := (SELECT COUNT(*) FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME='order_items' AND COLUMN_NAME='variant_sku');
 SET @sql := IF(@col=0, 'ALTER TABLE `order_items` ADD COLUMN `variant_sku` VARCHAR(60) NULL AFTER `product_sku`', 'SELECT 1');
 PREPARE s FROM @sql; EXECUTE s; DEALLOCATE PREPARE s;
 
-SET @col := (SELECT COUNT(*) FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA='bloomora_db' AND TABLE_NAME='order_items' AND COLUMN_NAME='customization_json');
+SET @col := (SELECT COUNT(*) FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME='order_items' AND COLUMN_NAME='customization_json');
 SET @sql := IF(@col=0, 'ALTER TABLE `order_items` ADD COLUMN `customization_json` TEXT NULL AFTER `total_price`', 'SELECT 1');
 PREPARE s FROM @sql; EXECUTE s; DEALLOCATE PREPARE s;
 
-SET @fk := (SELECT COUNT(*) FROM INFORMATION_SCHEMA.KEY_COLUMN_USAGE WHERE TABLE_SCHEMA='bloomora_db' AND TABLE_NAME='order_items' AND CONSTRAINT_NAME='fk_order_items_variant');
+SET @fk := (SELECT COUNT(*) FROM INFORMATION_SCHEMA.KEY_COLUMN_USAGE WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME='order_items' AND CONSTRAINT_NAME='fk_order_items_variant');
 SET @sql := IF(@fk=0, 'ALTER TABLE `order_items` ADD CONSTRAINT `fk_order_items_variant` FOREIGN KEY (`variant_id`) REFERENCES `product_variants`(`id`) ON DELETE SET NULL', 'SELECT 1');
 PREPARE s FROM @sql; EXECUTE s; DEALLOCATE PREPARE s;
 
 -- Bổ sung variant_id vào inventory_logs để theo dõi lịch sử kho theo từng biến thể
-SET @col := (SELECT COUNT(*) FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA='bloomora_db' AND TABLE_NAME='inventory_logs' AND COLUMN_NAME='variant_id');
+SET @col := (SELECT COUNT(*) FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME='inventory_logs' AND COLUMN_NAME='variant_id');
 SET @sql := IF(@col=0, 'ALTER TABLE `inventory_logs` ADD COLUMN `variant_id` INT NULL AFTER `product_id`', 'SELECT 1');
 PREPARE s FROM @sql; EXECUTE s; DEALLOCATE PREPARE s;
 

@@ -16,9 +16,10 @@ function updateFloatingActionsVisibility() {
   const isTrackingOpen = document.getElementById('orderTrackingModal') && !document.getElementById('orderTrackingModal').classList.contains('hidden');
   const isSuccessOpen = document.getElementById('orderSuccessModal') && !document.getElementById('orderSuccessModal').classList.contains('hidden');
   const isLightboxOpen = document.getElementById('reviewImageLightbox') && !document.getElementById('reviewImageLightbox').classList.contains('hidden');
+  const isPolicyOpen = document.getElementById('policyInfoModal') && !document.getElementById('policyInfoModal').classList.contains('hidden');
   const isBodyLocked = document.body.classList.contains('overflow-hidden') || document.body.classList.contains('cart-open');
 
-  const shouldHide = isCartOpen || isCheckoutOpen || isQuickViewOpen || isDetailOpen || isAuthOpen || isOrdersOpen || isTrackingOpen || isSuccessOpen || isLightboxOpen || isBodyLocked;
+  const shouldHide = isCartOpen || isCheckoutOpen || isQuickViewOpen || isDetailOpen || isAuthOpen || isOrdersOpen || isTrackingOpen || isSuccessOpen || isLightboxOpen || isPolicyOpen || isBodyLocked;
 
   if (shouldHide) {
     if (floatingGroup) {

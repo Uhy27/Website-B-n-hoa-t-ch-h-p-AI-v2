@@ -242,18 +242,18 @@ function renderReviews() {
     <div class="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm flex flex-col justify-between">
       <div>
         <div class="flex items-center space-x-1 text-amber-400 mb-3">
-          ${Array(rev.rating).fill('<i class="ph ph-star-fill text-sm"></i>').join('')}
+          ${Array(Number(rev.rating) || 5).fill('<i class="ph ph-star-fill text-sm"></i>').join('')}
         </div>
         <p class="text-gray-700 text-sm leading-relaxed mb-4 italic">
-          "${rev.comment}"
+          "${escapeHtml(rev.comment)}"
         </p>
       </div>
 
       <div class="flex items-center space-x-3 pt-4 border-t border-gray-100">
-        <img src="${rev.avatar}" alt="${rev.name}" class="w-10 h-10 rounded-full object-cover border border-rose-100" />
-        <div>
-          <h5 class="text-sm font-bold text-gray-900">${rev.name}</h5>
-          <span class="text-xs text-gray-400">${rev.location} • <strong class="text-rose-500">${rev.product}</strong></span>
+        <img src="${escapeHtml(rev.avatar)}" alt="${escapeHtml(rev.name)}" class="w-10 h-10 shrink-0 rounded-full object-cover border border-rose-100" />
+        <div class="min-w-0">
+          <h5 class="text-sm font-bold text-gray-900 truncate">${escapeHtml(rev.name)}</h5>
+          <span class="text-xs text-gray-400 block">${escapeHtml(rev.location)} • <strong class="text-rose-500">${escapeHtml(rev.product)}</strong></span>
         </div>
       </div>
     </div>
@@ -276,7 +276,7 @@ function showToast(message, type = 'info') {
   toast.className = `toast-animate px-4 py-3 rounded-xl shadow-xl flex items-center space-x-2 text-xs font-semibold pointer-events-auto ${bgClass}`;
   toast.innerHTML = `
     <i class="ph ${icon} text-base"></i>
-    <span>${message}</span>
+    <span>${escapeHtml(message)}</span>
   `;
 
   toastContainer.appendChild(toast);
@@ -289,37 +289,65 @@ function showToast(message, type = 'info') {
 }
 
 function setupEventListeners() {
-  const searchInput = document.getElementById('searchInput');
+  const searchInputs = [document.getElementById('searchInput'), document.getElementById('mobileSearchInput')].filter(Boolean);
   let debounceTimeout;
-  if (searchInput) {
-    searchInput.addEventListener('input', (e) => {
+  searchInputs.forEach((inputEl) => {
+    inputEl.addEventListener('input', (e) => {
+      const val = e.target.value;
+      searchInputs.forEach(other => { if (other !== inputEl) other.value = val; });
+      if (!document.getElementById('productsGrid')) return;
       clearTimeout(debounceTimeout);
       debounceTimeout = setTimeout(() => {
-        AppState.searchQuery = e.target.value;
-        fetchProducts();
+        AppState.searchQuery = val;
+        AppState.page = 1;
+        fetchProducts(1);
       }, 300);
     });
-  }
+    inputEl.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        const q = inputEl.value.trim();
+        if (!document.getElementById('productsGrid')) {
+          e.preventDefault();
+          window.location.href = q ? `index.php?q=${encodeURIComponent(q)}#productsSection` : 'index.php#productsSection';
+        } else {
+          clearTimeout(debounceTimeout);
+          AppState.searchQuery = q;
+          AppState.page = 1;
+          fetchProducts(1);
+          scrollToProducts();
+        }
+      }
+    });
+  });
 
   const heroSearchBtn = document.getElementById('heroSearchBtn');
   if (heroSearchBtn) {
     heroSearchBtn.addEventListener('click', () => {
       const occEl = document.getElementById('heroOccasionSelect');
       const budgetEl = document.getElementById('heroBudgetSelect');
+      const regionEl = document.getElementById('heroRegionSelect');
 
-      if (occEl && occEl.value !== 'all') {
-        AppState.category = occEl.value;
-        renderCategories();
-      }
-      if (budgetEl && budgetEl.value !== 'all') {
-        AppState.priceRange = budgetEl.value;
-      }
-      fetchProducts();
+      AppState.category = occEl ? occEl.value : 'all';
+      AppState.priceRange = budgetEl ? budgetEl.value : 'all';
+      AppState.page = 1;
 
-      const productsSection = document.getElementById('productsSection');
-      if (productsSection) {
-        productsSection.scrollIntoView({ behavior: 'smooth' });
+      if (regionEl && regionEl.value) {
+        AppState.deliveryRegion = regionEl.value;
+        const headerRegionEl = document.getElementById('headerDeliveryRegion');
+        if (headerRegionEl) headerRegionEl.textContent = regionEl.value;
       }
+
+      renderCategories();
+      if (typeof syncPriceFilterButtons === 'function') syncPriceFilterButtons();
+
+      const titleEl = document.getElementById('currentSectionTitle');
+      if (titleEl) {
+        const current = (AppState.categories || []).find(c => (c.slug || c.id) === AppState.category);
+        titleEl.textContent = (AppState.category !== 'all' && current) ? current.name : 'Tất Cả Mẫu Hoa Tươi';
+      }
+
+      fetchProducts(1);
+      scrollToProducts();
     });
   }
 
@@ -327,7 +355,8 @@ function setupEventListeners() {
   if (sortSelect) {
     sortSelect.addEventListener('change', (e) => {
       AppState.sortBy = e.target.value;
-      fetchProducts();
+      AppState.page = 1;
+      fetchProducts(1);
     });
   }
 
@@ -338,6 +367,8 @@ function setupEventListeners() {
       closeOrderSuccessModal();
       closeOrderTrackingModal();
       closeAuthModal();
+      if (typeof closePolicyModal === 'function') closePolicyModal();
+      if (typeof toggleMobileMenu === 'function') toggleMobileMenu(false);
       toggleCartDrawer(false);
       toggleUserDropdown(false);
     }

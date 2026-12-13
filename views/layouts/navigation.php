@@ -1,3 +1,7 @@
+<?php
+$__navStore = $__bloomoraStore ?? bloomora_get_store_info();
+$__navEsc = $__esc ?? static fn(string $v): string => htmlspecialchars($v, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+?>
   <!-- ================= THANH DANH MỤC PHỤ ================= -->
   <nav class="bg-white border-b border-stone-200/80 shadow-xs relative z-30 hidden md:block">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -145,11 +149,11 @@
           </li>
         </ul>
 
-        <!-- Hotline đặt hoa nhanh bên góc phải (Thanh lịch & Tối giản) -->
+        <!-- Hotline đặt hoa nhanh bên góc phải (Đồng bộ từ store_settings) -->
         <div class="hidden xl:flex items-center text-xs text-stone-500 whitespace-nowrap">
-          <a href="tel:1900633045" class="flex items-center gap-1.5 font-medium hover:text-rose-600 transition-colors">
+          <a href="tel:<?= $__navEsc($__navStore['hotline_tel']) ?>" class="flex items-center gap-1.5 font-medium hover:text-rose-600 transition-colors">
             <i class="ph ph-headset text-rose-500 text-sm"></i>
-            <span>Hỗ trợ 24/7: <strong class="font-bold text-rose-600">1900 633 045</strong></span>
+            <span>Hỗ trợ 24/7: <strong class="font-bold text-rose-600"><?= $__navEsc($__navStore['hotline_primary']) ?></strong></span>
           </a>
         </div>
       </div>

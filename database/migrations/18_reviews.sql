@@ -2,9 +2,6 @@
 -- BLOOMORA PRODUCT REVIEW & RATING SYSTEM MIGRATION
 -- Database: bloomora_db
 -- ===================================================================
-
-USE `bloomora_db`;
-
 SET FOREIGN_KEY_CHECKS = 0;
 
 -- -------------------------------------------------------------------

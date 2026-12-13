@@ -2,9 +2,6 @@
 -- BLOOMORA - WISHLISTS TABLE MIGRATION (v9)
 -- Tạo bảng `wishlists` lưu danh sách sản phẩm yêu thích của người dùng đã đăng nhập.
 -- ============================================================================
-
-USE `bloomora_db`;
-
 CREATE TABLE IF NOT EXISTS `wishlists` (
     `id`         INT AUTO_INCREMENT PRIMARY KEY,
     `user_id`    INT NOT NULL,

@@ -3,9 +3,6 @@
 -- Run AFTER schema.sql on database `bloomora_db`
 -- Charset: utf8mb4_unicode_ci   Engine: InnoDB
 -- ===================================================================
-
-USE `bloomora_db`;
-
 SET FOREIGN_KEY_CHECKS = 0;
 
 -- -------------------------------------------------------------------
@@ -13,7 +10,7 @@ SET FOREIGN_KEY_CHECKS = 0;
 -- -------------------------------------------------------------------
 SET @col_exists := (
     SELECT COUNT(*) FROM INFORMATION_SCHEMA.COLUMNS
-    WHERE TABLE_SCHEMA = 'bloomora_db'
+    WHERE TABLE_SCHEMA = DATABASE()
       AND TABLE_NAME   = 'products'
       AND COLUMN_NAME  = 'cost_price'
 );
@@ -34,7 +31,7 @@ UPDATE `products` SET `cost_price` = `price` * 0.55 WHERE `cost_price` = 0.00;
 -- -------------------------------------------------------------------
 SET @col_exists := (
     SELECT COUNT(*) FROM INFORMATION_SCHEMA.COLUMNS
-    WHERE TABLE_SCHEMA = 'bloomora_db'
+    WHERE TABLE_SCHEMA = DATABASE()
       AND TABLE_NAME   = 'orders'
       AND COLUMN_NAME  = 'voucher_code'
 );

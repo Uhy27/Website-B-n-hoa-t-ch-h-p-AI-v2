@@ -31,34 +31,36 @@ $__fEsc = static fn(string $v): string => htmlspecialchars($v, ENT_QUOTES | ENT_
         <div class="space-y-3">
           <h4 class="text-sm font-bold text-white uppercase tracking-wider">Danh Mục Hoa</h4>
           <ul class="text-xs text-stone-400 space-y-2">
-            <li><a href="javascript:void(0)" onclick="setCategory('khai-truong')"
+            <li><a href="index.php?category=khai-truong#productsSection"
+                onclick="if(document.getElementById('productsGrid')){event.preventDefault();setCategory('khai-truong',true);}"
                 class="hover:text-rose-400 transition">Hoa Khai Trương</a></li>
-            <li><a href="javascript:void(0)" onclick="setCategory('sinh-nhat')"
+            <li><a href="index.php?category=sinh-nhat#productsSection"
+                onclick="if(document.getElementById('productsGrid')){event.preventDefault();setCategory('sinh-nhat',true);}"
                 class="hover:text-rose-400 transition">Hoa Chúc Mừng Sinh Nhật</a></li>
-            <li><a href="javascript:void(0)" onclick="setCategory('tinh-yeu')" class="hover:text-rose-400 transition">Bó
-                Hoa Tình Yêu / Cầu Hôn</a></li>
-            <li><a href="javascript:void(0)" onclick="setCategory('lan-ho-diep')"
+            <li><a href="index.php?category=tinh-yeu#productsSection"
+                onclick="if(document.getElementById('productsGrid')){event.preventDefault();setCategory('tinh-yeu',true);}"
+                class="hover:text-rose-400 transition">Bó Hoa Tình Yêu / Cầu Hôn</a></li>
+            <li><a href="index.php?category=lan-ho-diep#productsSection"
+                onclick="if(document.getElementById('productsGrid')){event.preventDefault();setCategory('lan-ho-diep',true);}"
                 class="hover:text-rose-400 transition">Lan Hồ Điệp Hoàng Gia</a></li>
-            <li><a href="javascript:void(0)" onclick="setCategory('chia-buon')"
+            <li><a href="index.php?category=chia-buon#productsSection"
+                onclick="if(document.getElementById('productsGrid')){event.preventDefault();setCategory('chia-buon',true);}"
                 class="hover:text-rose-400 transition">Hoa Tang Lễ / Viếng Phân Ưu</a></li>
           </ul>
         </div>
 
         <!-- Cột 4: Hỗ trợ khách hàng -->
         <div class="space-y-3">
-          <h4 class="text-sm font-bold text-white uppercase tracking-wider">Chính Sách & Hỗ Trợ</h4>
+          <h4 class="text-sm font-bold text-white uppercase tracking-wider">Chính Sách &amp; Hỗ Trợ</h4>
           <ul class="text-xs text-stone-400 space-y-2">
-            <li><a href="contact.php" class="hover:text-rose-400 transition font-semibold text-stone-200">Liên hệ &amp; Gửi góp ý</a></li>
-            <li><a href="javascript:void(0)" onclick="openOrderTracking()" class="hover:text-rose-400 transition">Tra
-                cứu trạng thái đơn hoa</a></li>
-            <li><a href="javascript:void(0)" class="hover:text-rose-400 transition">Chính sách giao hỏa tốc 60 phút</a>
-            </li>
-            <li><a href="javascript:void(0)" class="hover:text-rose-400 transition">Chính sách hoàn tiền & đổi mới
-                100%</a></li>
-            <li><a href="javascript:void(0)" class="hover:text-rose-400 transition">Hướng dẫn thanh toán VietQR /
-                MoMo</a></li>
-            <li><a href="javascript:void(0)" class="hover:text-rose-400 transition">Xuất hóa đơn điện tử VAT Doanh
-                nghiệp</a></li>
+            <li><a href="contact.php" class="hover:text-rose-400 transition">Liên hệ &amp; Gửi góp ý</a></li>
+            <li><a href="news.html" class="hover:text-rose-400 transition">Tin tức &amp; Kiến thức hoa</a></li>
+            <li><button type="button" onclick="openOrderTracking()" class="text-left hover:text-rose-400 transition">Tra
+                cứu trạng thái đơn hoa</button></li>
+            <li><button type="button" onclick="openPolicyModal('delivery')" class="text-left hover:text-rose-400 transition">Chính sách giao hỏa tốc 60 phút</button></li>
+            <li><button type="button" onclick="openPolicyModal('refund')" class="text-left hover:text-rose-400 transition">Chính sách hoàn tiền &amp; đổi mới 100%</button></li>
+            <li><button type="button" onclick="openPolicyModal('payment')" class="text-left hover:text-rose-400 transition">Hướng dẫn thanh toán VietQR / MoMo</button></li>
+            <li><button type="button" onclick="openPolicyModal('vat')" class="text-left hover:text-rose-400 transition">Xuất hóa đơn điện tử VAT Doanh nghiệp</button></li>
           </ul>
         </div>
 
@@ -67,19 +69,19 @@ $__fEsc = static fn(string $v): string => htmlspecialchars($v, ENT_QUOTES | ENT_
           <h4 class="text-sm font-bold text-white uppercase tracking-wider">Tổng Đài Phục Vụ</h4>
           <div class="bg-stone-800 p-3.5 rounded-2xl border border-stone-700/80">
             <span class="text-[11px] text-stone-400 block">Hotline 24/7 (Miễn phí cước)</span>
-            <a href="tel:19006868" class="text-lg font-bold text-rose-500 hover:underline block font-mono">1900 6868</a>
+            <a href="tel:<?= $__fEsc($__bloomoraFooterStore['hotline_tel']) ?>" class="text-lg font-bold text-rose-500 hover:underline block font-mono"><?= $__fEsc($__bloomoraFooterStore['hotline_primary']) ?></a>
             <span class="text-[11px] text-stone-400 block mt-1">Zalo Hỗ Trợ Nhanh:</span>
-            <a href="https://zalo.me/0908123456" target="_blank"
-              class="text-sm font-bold text-sky-400 hover:underline font-mono">0908 123 456</a>
+            <a href="<?= $__fEsc($__bloomoraFooterStore['zalo_url']) ?>" target="_blank" rel="noopener noreferrer"
+              class="text-sm font-bold text-sky-400 hover:underline font-mono"><?= $__fEsc($__bloomoraFooterStore['zalo_phone']) ?></a>
           </div>
 
           <div class="pt-2">
             <span class="text-[11px] text-stone-400 block mb-1.5">Chấp nhận thanh toán:</span>
-            <div class="flex items-center space-x-2 text-stone-400 text-xs font-semibold">
-              <span class="bg-stone-800 px-2 py-1 rounded border border-stone-700">VietQR</span>
-              <span class="bg-stone-800 px-2 py-1 rounded border border-stone-700">MoMo</span>
-              <span class="bg-stone-800 px-2 py-1 rounded border border-stone-700">Visa</span>
-              <span class="bg-stone-800 px-2 py-1 rounded border border-stone-700">COD</span>
+            <div class="flex flex-wrap items-center gap-1.5 text-stone-300 text-xs font-semibold">
+              <button type="button" onclick="openPolicyModal('payment')" class="bg-stone-800 hover:border-rose-500 hover:text-white px-2 py-1 rounded border border-stone-700 transition">VietQR</button>
+              <button type="button" onclick="openPolicyModal('payment')" class="bg-stone-800 hover:border-rose-500 hover:text-white px-2 py-1 rounded border border-stone-700 transition">MoMo</button>
+              <button type="button" onclick="openPolicyModal('payment')" class="bg-stone-800 hover:border-rose-500 hover:text-white px-2 py-1 rounded border border-stone-700 transition">VNPay</button>
+              <button type="button" onclick="openPolicyModal('payment')" class="bg-stone-800 hover:border-rose-500 hover:text-white px-2 py-1 rounded border border-stone-700 transition">COD</button>
             </div>
           </div>
         </div>
@@ -94,10 +96,38 @@ $__fEsc = static fn(string $v): string => htmlspecialchars($v, ENT_QUOTES | ENT_
     </div>
   </footer>
 
+  <!-- ================= MODAL CHÍNH SÁCH & HỖ TRỢ ================= -->
+  <div id="policyInfoModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 modal-backdrop"
+    onclick="if(event.target===this) closePolicyModal()">
+    <div class="bg-white rounded-3xl max-w-lg w-full shadow-2xl border border-stone-200 overflow-hidden">
+      <div class="flex items-center justify-between px-6 py-4 bg-stone-50 border-b border-stone-200">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-9 h-9 rounded-xl bg-rose-100 text-rose-700 flex items-center justify-center shrink-0">
+            <i id="policyModalIcon" class="ph ph-shield-check text-lg"></i>
+          </div>
+          <h3 id="policyModalTitle" class="font-serif-title text-base sm:text-lg font-bold text-stone-900 truncate">Chính Sách Bloomora</h3>
+        </div>
+        <button type="button" onclick="closePolicyModal()" aria-label="Đóng"
+          class="w-8 h-8 rounded-full bg-stone-200/70 hover:bg-stone-200 text-stone-600 flex items-center justify-center transition shrink-0">
+          <i class="ph ph-x text-base"></i>
+        </button>
+      </div>
+      <div id="policyModalBody" class="px-6 py-5 text-xs sm:text-sm text-stone-700 space-y-3 max-h-[65vh] overflow-y-auto leading-relaxed"></div>
+      <div class="px-6 py-3.5 bg-stone-50 border-t border-stone-200 flex flex-wrap items-center justify-between gap-2 text-xs">
+        <a href="tel:<?= $__fEsc($__bloomoraFooterStore['hotline_tel']) ?>" class="inline-flex items-center gap-1.5 font-bold text-rose-700 hover:underline">
+          <i class="ph ph-phone-call"></i><span>Hotline: <?= $__fEsc($__bloomoraFooterStore['hotline_primary']) ?></span>
+        </a>
+        <div class="flex items-center gap-2">
+          <a href="contact.php" class="px-3.5 py-2 rounded-xl bg-white border border-stone-300 hover:border-rose-400 text-stone-700 font-semibold transition">Liên hệ hỗ trợ</a>
+          <button type="button" onclick="closePolicyModal()" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold transition">Đã hiểu</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- ================= FLOATING ACTION BUTTONS THUẦN VIỆT ================= -->
-  <!-- Nút Chat AI, Chat Zalo & Hotline Rung Lắc (Thiết kế tròn tinh gọn, tự động ẩn khi mở Giỏ hàng hoặc Modal) -->
   <div id="floatingActionsGroup"
-    class="fixed bottom-5 right-5 z-30 flex flex-col space-y-3 items-end transition-all duration-300">
+    class="fixed bottom-3 right-3 sm:bottom-5 sm:right-5 z-30 flex flex-col space-y-2 sm:space-y-3 items-end transition-all duration-300">
 
     <!-- Nút Chat AI Bloomora -->
     <div class="relative group flex items-center">
@@ -106,19 +136,19 @@ $__fEsc = static fn(string $v): string => htmlspecialchars($v, ENT_QUOTES | ENT_
       </span>
       <button id="bloomora-chat-btn"
         aria-label="Mở Trợ lý AI Bloomora"
-        class="bloomora-chat-launcher w-12 h-12 rounded-full bg-gradient-to-r from-rose-600 to-rose-700 text-white shadow-xl hover:shadow-rose-600/40 flex items-center justify-center transition-all duration-300 hover:scale-110 border border-white/30"
+        class="bloomora-chat-launcher w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-gradient-to-r from-rose-600 to-rose-700 text-white shadow-xl hover:shadow-rose-600/40 flex items-center justify-center transition-all duration-300 hover:scale-110 border border-white/30"
         title="Trợ lý AI tư vấn hoa 24/7">
-        <i class="ph ph-chat-circle-dots text-xl"></i>
+        <i class="ph ph-chat-circle-dots text-lg sm:text-xl"></i>
       </button>
     </div>
 
     <!-- Nút Chat Zalo -->
     <div class="relative group flex items-center">
       <span class="pointer-events-none absolute right-full mr-3 whitespace-nowrap bg-stone-900/90 text-white text-xs font-semibold px-3 py-1.5 rounded-xl opacity-0 group-hover:opacity-100 transition-opacity duration-200 shadow-xl border border-white/10">
-        Tư vấn Zalo 24/7
+        Tư vấn Zalo: <?= $__fEsc($__bloomoraFooterStore['zalo_phone']) ?>
       </span>
-      <a href="https://zalo.me/0908123456" target="_blank"
-        class="zalo-ring w-11 h-11 rounded-full bg-blue-600 hover:bg-blue-700 text-white shadow-xl flex items-center justify-center text-sm font-black transition-all duration-300 hover:scale-110 border border-white/20"
+      <a href="<?= $__fEsc($__bloomoraFooterStore['zalo_url']) ?>" target="_blank" rel="noopener noreferrer"
+        class="zalo-ring w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-blue-600 hover:bg-blue-700 text-white shadow-xl flex items-center justify-center text-sm font-black transition-all duration-300 hover:scale-110 border border-white/20"
         title="Chat tư vấn Zalo 24/7">
         Z
       </a>
@@ -127,10 +157,10 @@ $__fEsc = static fn(string $v): string => htmlspecialchars($v, ENT_QUOTES | ENT_
     <!-- Nút Hotline Gọi Ngay -->
     <div class="relative group flex items-center">
       <span class="pointer-events-none absolute right-full mr-3 whitespace-nowrap bg-stone-900/90 text-white text-xs font-semibold px-3 py-1.5 rounded-xl opacity-0 group-hover:opacity-100 transition-opacity duration-200 shadow-xl border border-white/10">
-        Hotline: 0908 123 456
+        Hotline: <?= $__fEsc($__bloomoraFooterStore['hotline_primary']) ?>
       </span>
-      <a href="tel:0908123456"
-        class="pulse-ring phone-shake w-11 h-11 rounded-full bg-rose-600 hover:bg-rose-700 text-white shadow-xl flex items-center justify-center text-lg transition-all duration-300 hover:scale-110 border border-white/20"
+      <a href="tel:<?= $__fEsc($__bloomoraFooterStore['hotline_tel']) ?>"
+        class="pulse-ring phone-shake w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-rose-600 hover:bg-rose-700 text-white shadow-xl flex items-center justify-center text-base sm:text-lg transition-all duration-300 hover:scale-110 border border-white/20"
         title="Gọi Hotline đặt hoa nhanh">
         <i class="ph ph-phone-call"></i>
       </a>
@@ -138,16 +168,103 @@ $__fEsc = static fn(string $v): string => htmlspecialchars($v, ENT_QUOTES | ENT_
 
   </div>
 
-  <!-- Modular JavaScript Architecture (v3.5) -->
-  <script src="assets/js/core/data.js?v=3.8"></script>
-  <script src="assets/js/core/state.js?v=4.0"></script>
-  <script src="assets/js/modules/catalog.js?v=4.1"></script>
-  <script src="assets/js/modules/product_detail.js?v=4.1"></script>
-  <script src="assets/js/modules/reviews.js?v=3.8"></script>
-  <script src="assets/js/modules/cart_checkout.js?v=3.8"></script>
-  <script src="assets/js/modules/auth_orders.js?v=3.8"></script>
-  <script src="assets/js/pages/home.js?v=3.8"></script>
-  <script src="assets/js/modules/chatbot.js?v=4.0"></script>
+  <script>
+    (function () {
+      const S = <?= json_encode([
+        'addr'    => $__fEsc($__bloomoraFooterStore['store_address']),
+        'hours'   => $__fEsc($__bloomoraFooterStore['store_opening_hours']),
+        'zalo'    => $__fEsc($__bloomoraFooterStore['zalo_phone']),
+        'hotline' => $__fEsc($__bloomoraFooterStore['hotline_primary']),
+        'email'   => $__fEsc($__bloomoraFooterStore['store_email']),
+      ], JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
+      const POLICIES = {
+        delivery: {
+          icon: 'ph-lightning',
+          title: 'Chính Sách Giao Hỏa Tốc 60 Phút',
+          items: [
+            'Giao nhanh 60–90 phút nội thành ' + S.addr + ' và điện hoa đối tác 63 tỉnh thành.',
+            'Chụp ảnh sản phẩm thực tế gửi duyệt qua Zalo/Hotline trước khi giao.',
+            'Miễn phí băng rôn in chữ vi tính và thiệp chúc mừng theo yêu cầu.',
+            'Giờ phục vụ: ' + S.hours + '.'
+          ]
+        },
+        refund: {
+          icon: 'ph-arrows-clockwise',
+          title: 'Chính Sách Hoàn Tiền & Đổi Mới 100%',
+          items: [
+            'Đổi mới miễn phí hoặc hoàn tiền 100% nếu hoa bị dập nát, héo úa hoặc không đúng mẫu cam kết khi nhận.',
+            'Vui lòng chụp ảnh thực tế trong vòng 2 giờ kể từ lúc nhận hoa và gửi về Zalo ' + S.zalo + ' hoặc Hotline ' + S.hotline + '.',
+            'Hoàn tiền chuyển khoản được xử lý trong 24 giờ làm việc.'
+          ]
+        },
+        payment: {
+          icon: 'ph-credit-card',
+          title: 'Hướng Dẫn Thanh Toán VietQR / MoMo / VNPay / COD',
+          items: [
+            '<strong>VietQR (Chuyển khoản ngân hàng):</strong> Quét mã QR tự động sinh theo mã đơn hàng, xác nhận tức thì.',
+            '<strong>Ví MoMo &amp; VNPay:</strong> Hỗ trợ thanh toán online an toàn qua cổng liên kết ngay tại bước Đặt hàng.',
+            '<strong>COD (Tiền mặt):</strong> Thanh toán khi nhận hoa đối với đơn giao trực tiếp nội thành.'
+          ]
+        },
+        vat: {
+          icon: 'ph-receipt',
+          title: 'Xuất Hóa Đơn Điện Tử VAT Doanh Nghiệp',
+          items: [
+            'Bloomora hỗ trợ xuất hóa đơn VAT điện tử hợp lệ cho đơn hàng cá nhân và doanh nghiệp.',
+            'Quý khách ghi chú Tên công ty, Mã số thuế, Địa chỉ và Email nhận hóa đơn khi đặt hàng hoặc gửi về ' + S.email + '.',
+            'Hóa đơn điện tử được phát hành trong vòng 1–2 ngày làm việc sau khi hoàn tất giao hoa.'
+          ]
+        }
+      };
+
+      window.openPolicyModal = function (key) {
+        const data = POLICIES[key];
+        const modal = document.getElementById('policyInfoModal');
+        if (!data || !modal) return;
+        const iconEl = document.getElementById('policyModalIcon');
+        const titleEl = document.getElementById('policyModalTitle');
+        const bodyEl = document.getElementById('policyModalBody');
+        if (iconEl) iconEl.className = 'ph ' + data.icon + ' text-lg';
+        if (titleEl) titleEl.textContent = data.title;
+        if (bodyEl) {
+          bodyEl.innerHTML = '<ul class="space-y-2.5">' + data.items.map(function (t) {
+            return '<li class="flex items-start gap-2"><i class="ph-fill ph-check-circle text-rose-600 mt-0.5 shrink-0"></i><span>' + t + '</span></li>';
+          }).join('') + '</ul>';
+        }
+        modal.classList.remove('hidden');
+        document.body.classList.add('overflow-hidden');
+        if (typeof updateFloatingActionsVisibility === 'function') updateFloatingActionsVisibility();
+      };
+
+      window.closePolicyModal = function () {
+        const modal = document.getElementById('policyInfoModal');
+        if (!modal || modal.classList.contains('hidden')) return;
+        modal.classList.add('hidden');
+        document.body.classList.remove('overflow-hidden');
+        if (typeof updateFloatingActionsVisibility === 'function') updateFloatingActionsVisibility();
+      };
+
+      window.toggleMobileMenu = function (force) {
+        const panel = document.getElementById('mobileMenuPanel');
+        const btn = document.getElementById('mobileMenuToggleBtn');
+        if (!panel) return;
+        const shouldOpen = typeof force === 'boolean' ? force : panel.classList.contains('hidden');
+        panel.classList.toggle('hidden', !shouldOpen);
+        if (btn) btn.setAttribute('aria-expanded', shouldOpen ? 'true' : 'false');
+      };
+    })();
+  </script>
+
+  <!-- Modular JavaScript Architecture (v4.2) -->
+  <script src="assets/js/core/data.js?v=4.2"></script>
+  <script src="assets/js/core/state.js?v=4.2"></script>
+  <script src="assets/js/modules/catalog.js?v=4.2"></script>
+  <script src="assets/js/modules/product_detail.js?v=4.2"></script>
+  <script src="assets/js/modules/reviews.js?v=4.2"></script>
+  <script src="assets/js/modules/cart_checkout.js?v=4.2"></script>
+  <script src="assets/js/modules/auth_orders.js?v=4.2"></script>
+  <script src="assets/js/pages/home.js?v=4.2"></script>
+  <script src="assets/js/modules/chatbot.js?v=4.2"></script>
 </body>
 
 </html>

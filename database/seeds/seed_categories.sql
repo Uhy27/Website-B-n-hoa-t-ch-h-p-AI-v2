@@ -1,9 +1,6 @@
 -- ===================================================================
 -- BLOOMORA 8 CHUẨN DANH MỤC HOA TƯƠI
 -- ===================================================================
-
-USE `bloomora_db`;
-
 -- Cập nhật 6 danh mục sẵn có và thêm 2 danh mục mới chuẩn mực
 INSERT INTO `categories` (`id`, `name`, `slug`, `description`, `icon`, `image`, `badge`, `display_order`, `is_active`) VALUES
 (1, 'Hoa Khai Trương', 'khai-truong', 'Kệ hoa 2 tầng, lẵng hoa nghệ thuật và giỏ hoa để bàn chúc mừng khởi sắc hồng phát, thuận buồm xuôi gió và đại cát đại lợi.', 'ph-trend-up', 'https://images.unsplash.com/photo-1561181286-d3fee7d55364?auto=format&fit=crop&w=800&q=80', 'Tài Lộc', 3, 1),

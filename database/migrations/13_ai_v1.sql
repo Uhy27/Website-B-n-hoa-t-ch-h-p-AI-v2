@@ -2,9 +2,6 @@
 -- BLOOMORA AI CHATBOT & RECOMMENDATION ENGINE MIGRATION (Phase 1)
 -- Database: bloomora_db
 -- ===================================================================
-
-USE `bloomora_db`;
-
 SET FOREIGN_KEY_CHECKS = 0;
 
 -- -------------------------------------------------------------------
@@ -12,37 +9,37 @@ SET FOREIGN_KEY_CHECKS = 0;
 -- -------------------------------------------------------------------
 
 -- occasion_tags: sinh-nhat, khai-truong, tinh-yeu, tot-nghiep, chia-buon, 20-10, 8-3, 20-11, tan-gia...
-SET @col_exists := (SELECT COUNT(*) FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA = 'bloomora_db' AND TABLE_NAME = 'products' AND COLUMN_NAME = 'occasion_tags');
+SET @col_exists := (SELECT COUNT(*) FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'products' AND COLUMN_NAME = 'occasion_tags');
 SET @sql = IF(@col_exists = 0, 'ALTER TABLE `products` ADD COLUMN `occasion_tags` VARCHAR(255) NULL AFTER `tags`', 'SELECT 1');
 PREPARE stmt FROM @sql; EXECUTE stmt; DEALLOCATE PREPARE stmt;
 
 -- recipient_tags: me, bo, nguoi-yeu, vo, crush, ban-be, dong-nghiep, doi-tac, thay-co, sep...
-SET @col_exists := (SELECT COUNT(*) FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA = 'bloomora_db' AND TABLE_NAME = 'products' AND COLUMN_NAME = 'recipient_tags');
+SET @col_exists := (SELECT COUNT(*) FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'products' AND COLUMN_NAME = 'recipient_tags');
 SET @sql = IF(@col_exists = 0, 'ALTER TABLE `products` ADD COLUMN `recipient_tags` VARCHAR(255) NULL AFTER `occasion_tags`', 'SELECT 1');
 PREPARE stmt FROM @sql; EXECUTE stmt; DEALLOCATE PREPARE stmt;
 
 -- flower_type_tags: hong, huong-duong, lan-ho-diep, cuc, baby, cam-chuong, cat-tuong, ly...
-SET @col_exists := (SELECT COUNT(*) FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA = 'bloomora_db' AND TABLE_NAME = 'products' AND COLUMN_NAME = 'flower_type_tags');
+SET @col_exists := (SELECT COUNT(*) FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'products' AND COLUMN_NAME = 'flower_type_tags');
 SET @sql = IF(@col_exists = 0, 'ALTER TABLE `products` ADD COLUMN `flower_type_tags` VARCHAR(255) NULL AFTER `recipient_tags`', 'SELECT 1');
 PREPARE stmt FROM @sql; EXECUTE stmt; DEALLOCATE PREPARE stmt;
 
 -- color_tags: do, vang, hong, trang, tim, cam, xanh...
-SET @col_exists := (SELECT COUNT(*) FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA = 'bloomora_db' AND TABLE_NAME = 'products' AND COLUMN_NAME = 'color_tags');
+SET @col_exists := (SELECT COUNT(*) FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'products' AND COLUMN_NAME = 'color_tags');
 SET @sql = IF(@col_exists = 0, 'ALTER TABLE `products` ADD COLUMN `color_tags` VARCHAR(150) NULL AFTER `flower_type_tags`', 'SELECT 1');
 PREPARE stmt FROM @sql; EXECUTE stmt; DEALLOCATE PREPARE stmt;
 
 -- style_tags: han-quoc, toi-gian, sang-trong, nhe-nhang, vintage, hien-dai, ruc-ro...
-SET @col_exists := (SELECT COUNT(*) FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA = 'bloomora_db' AND TABLE_NAME = 'products' AND COLUMN_NAME = 'style_tags');
+SET @col_exists := (SELECT COUNT(*) FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'products' AND COLUMN_NAME = 'style_tags');
 SET @sql = IF(@col_exists = 0, 'ALTER TABLE `products` ADD COLUMN `style_tags` VARCHAR(255) NULL AFTER `color_tags`', 'SELECT 1');
 PREPARE stmt FROM @sql; EXECUTE stmt; DEALLOCATE PREPARE stmt;
 
 -- product_form: bo, gio, ke, hop, chau, lang
-SET @col_exists := (SELECT COUNT(*) FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA = 'bloomora_db' AND TABLE_NAME = 'products' AND COLUMN_NAME = 'product_form');
+SET @col_exists := (SELECT COUNT(*) FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'products' AND COLUMN_NAME = 'product_form');
 SET @sql = IF(@col_exists = 0, 'ALTER TABLE `products` ADD COLUMN `product_form` ENUM(\'bo\', \'gio\', \'ke\', \'hop\', \'chau\', \'lang\') NOT NULL DEFAULT \'bo\' AFTER `style_tags`', 'SELECT 1');
 PREPARE stmt FROM @sql; EXECUTE stmt; DEALLOCATE PREPARE stmt;
 
 -- stock_status: in_stock, low_stock, out_of_stock, pre_order
-SET @col_exists := (SELECT COUNT(*) FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA = 'bloomora_db' AND TABLE_NAME = 'products' AND COLUMN_NAME = 'stock_status');
+SET @col_exists := (SELECT COUNT(*) FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'products' AND COLUMN_NAME = 'stock_status');
 SET @sql = IF(@col_exists = 0, 'ALTER TABLE `products` ADD COLUMN `stock_status` ENUM(\'in_stock\', \'low_stock\', \'out_of_stock\', \'pre_order\') NOT NULL DEFAULT \'in_stock\' AFTER `stock_quantity`', 'SELECT 1');
 PREPARE stmt FROM @sql; EXECUTE stmt; DEALLOCATE PREPARE stmt;
 

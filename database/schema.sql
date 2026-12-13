@@ -2,12 +2,6 @@
 -- BLOOMORA DATABASE SCHEMA & INITIAL SEED DATA
 -- Charset: utf8mb4_unicode_ci
 -- ===================================================
-
-CREATE DATABASE IF NOT EXISTS `bloomora_db` 
-CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-
-USE `bloomora_db`;
-
 SET FOREIGN_KEY_CHECKS = 0;
 DROP TABLE IF EXISTS `order_status_history`;
 DROP TABLE IF EXISTS `order_items`;

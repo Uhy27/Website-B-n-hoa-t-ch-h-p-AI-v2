@@ -3,9 +3,6 @@
 -- Bổ sung các bảng: materials, order_quality_checks, activity_logs,
 -- store_settings và hoàn thiện roles, staff cho hệ thống quản trị hoa
 -- ===================================================================
-
-USE `bloomora_db`;
-
 SET FOREIGN_KEY_CHECKS = 0;
 
 -- 1. Mở rộng bảng `roles`
@@ -115,7 +112,7 @@ ON DUPLICATE KEY UPDATE `key_value` = VALUES(`key_value`);
 -- 7. Bổ sung trường gán người phụ trách vào bảng `orders` nếu chưa có
 SET @col_florist := (
     SELECT COUNT(*) FROM INFORMATION_SCHEMA.COLUMNS
-    WHERE TABLE_SCHEMA = 'bloomora_db' AND TABLE_NAME = 'orders' AND COLUMN_NAME = 'assigned_florist_id'
+    WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'orders' AND COLUMN_NAME = 'assigned_florist_id'
 );
 SET @sql_f = IF(@col_florist = 0,
     'ALTER TABLE `orders` ADD COLUMN `assigned_florist_id` INT NULL AFTER `photo_proof`',
@@ -127,7 +124,7 @@ DEALLOCATE PREPARE stmt_f;
 
 SET @col_shipper := (
     SELECT COUNT(*) FROM INFORMATION_SCHEMA.COLUMNS
-    WHERE TABLE_SCHEMA = 'bloomora_db' AND TABLE_NAME = 'orders' AND COLUMN_NAME = 'assigned_shipper_id'
+    WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'orders' AND COLUMN_NAME = 'assigned_shipper_id'
 );
 SET @sql_s = IF(@col_shipper = 0,
     'ALTER TABLE `orders` ADD COLUMN `assigned_shipper_id` INT NULL AFTER `assigned_florist_id`',

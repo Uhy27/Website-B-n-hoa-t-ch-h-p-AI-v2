@@ -234,14 +234,24 @@ if (!function_exists('bloomora_get_store_info')) {
             } catch (Throwable $e) {
             }
         }
+        $rawHotline = trim((string)($settings['store_hotline'] ?? '1900 6868 - 0988 123 456'));
+        $hotlineParts = preg_split('/\s*[-|\/]\s*/', $rawHotline);
+        $hotlinePrimary = trim((string)($hotlineParts[0] ?? $rawHotline)) ?: '1900 6868';
+        $hotlineTel = preg_replace('/\D+/', '', $hotlinePrimary) ?: '19006868';
+        $zaloPhone = trim((string)($settings['zalo_phone'] ?? '0908 123 456'));
+        $zaloTel = preg_replace('/\D+/', '', $zaloPhone) ?: '0908123456';
+
         $cached = [
             'store_name'          => $settings['store_name'] ?? 'Bloomora Florist & Gifts',
             'store_address'       => $settings['store_address'] ?? 'TP. Buôn Ma Thuột, Đắk Lắk',
-            'store_hotline'       => $settings['store_hotline'] ?? '1900 6868 - 0988 123 456',
+            'store_hotline'       => $rawHotline,
+            'hotline_primary'     => $hotlinePrimary,
+            'hotline_tel'         => $hotlineTel,
             'store_email'         => $settings['store_email'] ?? 'contact@bloomora.vn',
             'store_opening_hours' => $settings['store_opening_hours'] ?? '07:30 - 21:30 (Thứ 2 - Chủ Nhật)',
-            'zalo_url'            => 'https://zalo.me/0908123456',
-            'zalo_phone'          => '0908 123 456',
+            'zalo_url'            => 'https://zalo.me/' . $zaloTel,
+            'zalo_phone'          => $zaloPhone,
+            'zalo_tel'            => $zaloTel,
         ];
         return $cached;
     }

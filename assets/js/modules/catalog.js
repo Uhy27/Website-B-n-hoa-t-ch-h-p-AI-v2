@@ -16,9 +16,13 @@ async function fetchCategories() {
 // Render danh mục ở thanh menu & bộ lọc
 function renderCategories() {
   const container = document.getElementById('categoryContainer');
-  const activeSlugs = new Set(AppState.categories.map(c => c.slug || c.id));
+  const rawCats = Array.isArray(AppState.categories) ? AppState.categories : [];
+  const allEntry = rawCats.find(c => (c.slug || c.id) === 'all');
+  // Bỏ item 'all' khỏi danh sách con để không trùng 2 nút "Tất cả"
+  const subCats = rawCats.filter(c => (c.slug || c.id) !== 'all');
+  const activeSlugs = new Set(subCats.map(c => c.slug || c.id));
 
-  if (AppState.category !== 'all' && !activeSlugs.has(AppState.category)) {
+  if (AppState.category !== 'all' && activeSlugs.size > 0 && !activeSlugs.has(AppState.category)) {
     const isLanAlias = AppState.category === 'lan-ho-diep' && activeSlugs.has('thiet-ke-dac-biet');
     if (!isLanAlias) {
       AppState.category = 'all';
@@ -32,36 +36,41 @@ function renderCategories() {
     el.classList.toggle('hidden', !visible);
   });
 
-  // Đồng bộ dropdown chọn dịp ở Hero section
+  // Đồng bộ dropdown chọn dịp ở Hero section (không nhân đôi option 'all')
   const heroOccEl = document.getElementById('heroOccasionSelect');
-  if (heroOccEl && AppState.categories.length > 0) {
-    const prevVal = heroOccEl.value || 'all';
+  if (heroOccEl && subCats.length > 0) {
+    const targetVal = AppState.category !== 'all' && activeSlugs.has(AppState.category)
+      ? AppState.category
+      : (heroOccEl.value && activeSlugs.has(heroOccEl.value) ? heroOccEl.value : 'all');
     const optsHtml = ['<option value="all">Tất cả các dịp</option>']
-      .concat(AppState.categories.map(cat => {
+      .concat(subCats.map(cat => {
         const slug = escapeHtml(cat.slug || cat.id || '');
         const label = escapeHtml(cat.name || '');
         return `<option value="${slug}">${label}</option>`;
       }))
       .join('');
     heroOccEl.innerHTML = optsHtml;
-    heroOccEl.value = (prevVal !== 'all' && activeSlugs.has(prevVal)) ? prevVal : 'all';
+    heroOccEl.value = targetVal;
   }
 
   if (!container) return;
 
-  const allCats = AppState.categories || [];
+  const allCount = allEntry && allEntry.product_count !== undefined
+    ? `<span class="text-[10px] opacity-75 font-mono">(${Number(allEntry.product_count) || 0})</span>`
+    : '';
   const allPill = `
     <button type="button" onclick="setCategory('all')"
-      class="category-pill shrink-0 whitespace-nowrap px-3 py-1 rounded-full text-xs font-medium transition-all duration-200 border ${
+      class="category-pill shrink-0 whitespace-nowrap inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-medium transition-all duration-200 border ${
         AppState.category === 'all'
           ? 'active bg-rose-700 text-white border-rose-700 shadow-xs'
           : 'bg-white text-stone-700 border-stone-200 hover:border-rose-300 hover:text-rose-700'
       }">
       <span>Tất cả</span>
+      ${allCount}
     </button>
   `;
 
-  container.innerHTML = allPill + allCats.map(cat => {
+  container.innerHTML = allPill + subCats.map(cat => {
     const catSlug = escapeHtml(cat.slug || cat.id || '');
     const rawSlug = cat.slug || cat.id;
     const isActive = rawSlug === AppState.category;
@@ -106,12 +115,15 @@ async function fetchProductTypes() {
 
 function renderProductTypes() {
   const container = document.getElementById('productTypeContainer');
+  const section = document.getElementById('productTypeSection');
   if (!container) return;
   const activeTypes = (AppState.productTypes || []).filter(t => Number(t.active_product_count || 0) > 0);
   if (activeTypes.length === 0) {
     container.innerHTML = '';
+    if (section) section.classList.add('hidden');
     return;
   }
+  if (section) section.classList.remove('hidden');
   const allBtn = `
     <button type="button" onclick="setProductType('all')"
       class="w-full px-2.5 py-1.5 rounded-lg text-[11px] font-semibold border transition flex items-center justify-center ${
@@ -409,7 +421,7 @@ function renderActiveFilters() {
     });
   }
   if (AppState.searchQuery.trim() !== '') {
-    chips.push({ label: `Từ khóa: "${AppState.searchQuery.trim()}"`, clear: "AppState.searchQuery=''; const s=document.getElementById('searchInput'); if(s)s.value=''; fetchProducts(1)" });
+    chips.push({ label: `Từ khóa: "${AppState.searchQuery.trim()}"`, clear: "AppState.searchQuery=''; const s=document.getElementById('searchInput'); if(s)s.value=''; const ms=document.getElementById('mobileSearchInput'); if(ms)ms.value=''; fetchProducts(1)" });
   }
 
   const sideBadge = document.getElementById('sidebarFilterCountBadge');
@@ -475,41 +487,65 @@ function filterProductsOffline() {
   renderProducts();
 }
 
-// Thay đổi danh mục
-function setCategory(catId) {
-  AppState.category = catId;
+function syncPriceFilterButtons() {
+  const range = AppState.priceRange || 'all';
+  document.querySelectorAll('.price-filter-btn').forEach(btn => {
+    const active = btn.dataset.range === range;
+    btn.classList.toggle('active', active);
+    btn.classList.toggle('bg-rose-50', active);
+    btn.classList.toggle('text-rose-600', active);
+    btn.classList.toggle('font-semibold', active);
+    btn.classList.toggle('border-rose-400', active);
+  });
+  const heroBudgetEl = document.getElementById('heroBudgetSelect');
+  if (heroBudgetEl) heroBudgetEl.value = range;
+}
+
+function syncColorFilterButtons() {
+  const color = AppState.color || 'all';
+  document.querySelectorAll('.color-filter-btn').forEach(btn => {
+    const active = btn.dataset.color === color;
+    btn.classList.toggle('ring-4', active);
+    btn.classList.toggle('ring-rose-500', active);
+  });
+}
+
+// Thay đổi danh mục (chuyển về trang chủ nếu đang ở trang phụ như product.php)
+function setCategory(catId, shouldScroll = false) {
+  const nextCat = catId || 'all';
+  if (!document.getElementById('productsGrid')) {
+    window.location.href = nextCat === 'all'
+      ? 'index.php#productsSection'
+      : `index.php?category=${encodeURIComponent(nextCat)}#productsSection`;
+    return;
+  }
+  AppState.category = nextCat;
+  AppState.page = 1;
   renderCategories();
-  fetchProducts();
+  fetchProducts(1);
 
   const titleEl = document.getElementById('currentSectionTitle');
   if (titleEl) {
-    const current = AppState.categories.find(c => (c.slug || c.id) === catId);
-    titleEl.textContent = current ? current.name : 'Tất Cả Mẫu Hoa';
+    const current = AppState.categories.find(c => (c.slug || c.id) === nextCat);
+    titleEl.textContent = (nextCat !== 'all' && current) ? current.name : 'Tất Cả Mẫu Hoa Tươi';
   }
+  if (shouldScroll) scrollToProducts();
 }
 
 // Thay đổi khoảng giá
 function setPriceRange(range) {
-  AppState.priceRange = range;
-  document.querySelectorAll('.price-filter-btn').forEach(btn => {
-    btn.classList.toggle('active', btn.dataset.range === range);
-    if (btn.dataset.range === range) {
-      btn.classList.add('bg-rose-50', 'text-rose-600', 'font-semibold', 'border-rose-400');
-    } else {
-      btn.classList.remove('bg-rose-50', 'text-rose-600', 'font-semibold', 'border-rose-400');
-    }
-  });
-  fetchProducts();
+  AppState.priceRange = range || 'all';
+  AppState.page = 1;
+  syncPriceFilterButtons();
+  fetchProducts(1);
 }
 
 // Thay đổi tông màu
 function setColorFilter(color) {
-  AppState.color = color;
-  document.querySelectorAll('.color-filter-btn').forEach(btn => {
-    btn.classList.toggle('ring-4', btn.dataset.color === color);
-    btn.classList.toggle('ring-rose-500', btn.dataset.color === color);
-  });
-  fetchProducts();
+  AppState.color = color || 'all';
+  AppState.page = 1;
+  syncColorFilterButtons();
+  fetchProducts(1);
 }
 
 // Render danh sách sản phẩm
@@ -629,16 +665,16 @@ function renderProducts() {
 
         <div class="p-4 flex-1 flex flex-col justify-between">
           <div>
-            <div class="flex items-center justify-between text-xs text-gray-400 mb-1.5">
-              <span>${escapeHtml(p.categoryName || 'Hoa Tươi')}</span>
+            <div class="flex items-center justify-between gap-2 text-xs text-gray-400 mb-1.5">
+              <span class="truncate">${escapeHtml(p.categoryName || 'Hoa Tươi')}</span>
               ${Number(p.reviewsCount || 0) > 0 ? `
-                <div class="flex items-center text-amber-500 font-medium">
+                <div class="flex items-center text-amber-500 font-medium shrink-0">
                   <i class="ph ph-star-fill mr-1 text-xs"></i>
                   <span>${Number(p.rating).toFixed(1)}</span>
                   <span class="text-gray-400 ml-1">(${Number(p.reviewsCount)})</span>
                 </div>
               ` : `
-                <span class="text-[11px] text-stone-400">Chưa có đánh giá</span>
+                <span class="text-[11px] text-stone-400 shrink-0 whitespace-nowrap">Chưa có đánh giá</span>
               `}
             </div>
 
@@ -655,8 +691,8 @@ function renderProducts() {
           </div>
 
           <div class="pt-3 border-t border-gray-100 flex items-center justify-between gap-2">
-            <div>
-              <div class="text-base sm:text-lg font-bold text-rose-600">${priceLabel}</div>
+            <div class="min-w-0">
+              <div class="text-base font-bold text-rose-600 whitespace-nowrap">${priceLabel}</div>
               ${(!hasVariants && orig > p.price) ? `
                 <div class="text-xs text-gray-400 line-through">${formatCurrency(orig)}</div>
               ` : hasVariants ? `
@@ -667,7 +703,7 @@ function renderProducts() {
             <button 
               onclick="${hasVariants ? `openQuickView('${p.id}')` : `addToCart('${p.id}', 1)`}"
               ${isOut ? 'disabled' : ''}
-              class="px-3.5 py-2 bg-rose-50 hover:bg-rose-700 disabled:bg-stone-100 disabled:text-stone-400 text-rose-700 hover:text-white rounded-xl text-xs font-semibold transition-all duration-200 shrink-0"
+              class="px-3 py-2 bg-rose-50 hover:bg-rose-700 disabled:bg-stone-100 disabled:text-stone-400 text-rose-700 hover:text-white rounded-xl text-xs font-semibold transition-all duration-200 shrink-0 whitespace-nowrap"
             >
               <span>${isOut ? 'Hết hàng' : (hasVariants ? 'Chọn loại' : 'Thêm giỏ')}</span>
             </button>
@@ -696,6 +732,12 @@ function resetFilters() {
 
   const searchInput = document.getElementById('searchInput');
   if (searchInput) searchInput.value = '';
+  const mobileSearchInput = document.getElementById('mobileSearchInput');
+  if (mobileSearchInput) mobileSearchInput.value = '';
+  const heroOccEl = document.getElementById('heroOccasionSelect');
+  if (heroOccEl) heroOccEl.value = 'all';
+  const heroBudgetEl = document.getElementById('heroBudgetSelect');
+  if (heroBudgetEl) heroBudgetEl.value = 'all';
   const saleCb = document.getElementById('filterOnSaleCheckbox');
   if (saleCb) saleCb.checked = false;
   const stockCb = document.getElementById('filterInStockCheckbox');
@@ -708,14 +750,29 @@ function resetFilters() {
   renderCategories();
   renderProductTypes();
   renderDynamicAttributeFilters();
-  document.querySelectorAll('.price-filter-btn').forEach(btn => {
-    btn.classList.remove('bg-rose-50', 'text-rose-600', 'font-semibold', 'border-rose-400');
-  });
-  document.querySelectorAll('.color-filter-btn').forEach(btn => {
-    btn.classList.remove('ring-4', 'ring-rose-500');
-  });
+  syncPriceFilterButtons();
+  syncColorFilterButtons();
 
   fetchProducts(1);
+}
+
+// Helper reset các bộ lọc phụ khi chọn từ thanh điều hướng trên cùng
+function _resetSubFiltersForNav() {
+  AppState.productType = 'all';
+  AppState.dynamicFilters = {};
+  AppState.priceRange = 'all';
+  AppState.color = 'all';
+  AppState.onSale = false;
+  AppState.inStockOnly = false;
+  AppState.page = 1;
+  const saleCb = document.getElementById('filterOnSaleCheckbox');
+  if (saleCb) saleCb.checked = false;
+  const stockCb = document.getElementById('filterInStockCheckbox');
+  if (stockCb) stockCb.checked = false;
+  renderProductTypes();
+  renderDynamicAttributeFilters();
+  syncPriceFilterButtons();
+  syncColorFilterButtons();
 }
 
 // Helper cuộn mượt đến danh sách sản phẩm
@@ -728,15 +785,20 @@ function scrollToProducts() {
 
 // 1. Lọc theo Danh mục từ Menu chính
 function navFilterCategory(catSlug, title) {
+  if (!document.getElementById('productsGrid')) {
+    window.location.href = `index.php?category=${encodeURIComponent(catSlug || 'all')}#productsSection`;
+    return;
+  }
+  _resetSubFiltersForNav();
   AppState.category = catSlug;
   AppState.searchQuery = '';
-  AppState.priceRange = 'all';
-  AppState.color = 'all';
   const searchInput = document.getElementById('searchInput');
   if (searchInput) searchInput.value = '';
+  const mobileSearchInput = document.getElementById('mobileSearchInput');
+  if (mobileSearchInput) mobileSearchInput.value = '';
 
   renderCategories();
-  fetchProducts();
+  fetchProducts(1);
 
   const titleEl = document.getElementById('currentSectionTitle');
   if (titleEl) {
@@ -747,15 +809,20 @@ function navFilterCategory(catSlug, title) {
 
 // 2. Lọc theo Chủ đề (Occasion / Keyword)
 function navFilterTheme(keyword, title) {
+  if (!document.getElementById('productsGrid')) {
+    window.location.href = `index.php?q=${encodeURIComponent(keyword || '')}#productsSection`;
+    return;
+  }
+  _resetSubFiltersForNav();
   AppState.category = 'all';
   AppState.searchQuery = keyword;
-  AppState.priceRange = 'all';
-  AppState.color = 'all';
   const searchInput = document.getElementById('searchInput');
   if (searchInput) searchInput.value = keyword;
+  const mobileSearchInput = document.getElementById('mobileSearchInput');
+  if (mobileSearchInput) mobileSearchInput.value = keyword;
 
   renderCategories();
-  fetchProducts();
+  fetchProducts(1);
 
   const titleEl = document.getElementById('currentSectionTitle');
   if (titleEl) {
@@ -766,15 +833,20 @@ function navFilterTheme(keyword, title) {
 
 // 3. Lọc theo Thiết kế (Bó, Giỏ, Hộp, Kệ, Chậu...)
 function navFilterDesign(keyword, title) {
+  if (!document.getElementById('productsGrid')) {
+    window.location.href = `index.php?q=${encodeURIComponent(keyword || '')}#productsSection`;
+    return;
+  }
+  _resetSubFiltersForNav();
   AppState.category = 'all';
   AppState.searchQuery = keyword;
-  AppState.priceRange = 'all';
-  AppState.color = 'all';
   const searchInput = document.getElementById('searchInput');
   if (searchInput) searchInput.value = keyword;
+  const mobileSearchInput = document.getElementById('mobileSearchInput');
+  if (mobileSearchInput) mobileSearchInput.value = keyword;
 
   renderCategories();
-  fetchProducts();
+  fetchProducts(1);
 
   const titleEl = document.getElementById('currentSectionTitle');
   if (titleEl) {
@@ -785,15 +857,20 @@ function navFilterDesign(keyword, title) {
 
 // 4. Lọc theo Loại hoa (Hồng, Hướng dương, Lan hồ điệp...)
 function navFilterFlower(keyword, title) {
+  if (!document.getElementById('productsGrid')) {
+    window.location.href = `index.php?q=${encodeURIComponent(keyword || '')}#productsSection`;
+    return;
+  }
+  _resetSubFiltersForNav();
   AppState.category = 'all';
   AppState.searchQuery = keyword;
-  AppState.priceRange = 'all';
-  AppState.color = 'all';
   const searchInput = document.getElementById('searchInput');
   if (searchInput) searchInput.value = keyword;
+  const mobileSearchInput = document.getElementById('mobileSearchInput');
+  if (mobileSearchInput) mobileSearchInput.value = keyword;
 
   renderCategories();
-  fetchProducts();
+  fetchProducts(1);
 
   const titleEl = document.getElementById('currentSectionTitle');
   if (titleEl) {

@@ -87,14 +87,14 @@
 
               <!-- Chọn Khu vực nhận hoa -->
               <div>
-                <label class="block text-xs font-semibold text-stone-700 mb-1">3. Khu vực giao hoa?</label>
-                <select
+                <label for="heroRegionSelect" class="block text-xs font-semibold text-stone-700 mb-1">3. Khu vực giao hoa?</label>
+                <select id="heroRegionSelect"
                   class="w-full bg-white border border-stone-300 rounded-xl px-3.5 py-2.5 text-xs text-stone-800 font-medium focus:ring-2 focus:ring-rose-500 focus:outline-none">
-                  <option>Đắk Lắk - Buôn Ma Thuột (Hỏa tốc 60p)</option>
-                  <option>TP. Hồ Chí Minh (Điện hoa đối tác)</option>
-                  <option>Hà Nội (Điện hoa đối tác)</option>
-                  <option>Đà Nẵng &amp; Tây Nguyên</option>
-                  <option>Toàn bộ 63 Tỉnh Thành Việt Nam</option>
+                  <option value="Đắk Lắk">Đắk Lắk - Buôn Ma Thuột (Hỏa tốc 60p)</option>
+                  <option value="TP. Hồ Chí Minh">TP. Hồ Chí Minh (Điện hoa đối tác)</option>
+                  <option value="Hà Nội">Hà Nội (Điện hoa đối tác)</option>
+                  <option value="Đà Nẵng & Tây Nguyên">Đà Nẵng &amp; Tây Nguyên</option>
+                  <option value="Toàn quốc">Toàn bộ 63 Tỉnh Thành Việt Nam</option>
                 </select>
               </div>
 
@@ -193,8 +193,8 @@
           </div>
         </div>
 
-        <!-- 1. Loại sản phẩm (Lưới 2 cột cuộn dọc gọn) -->
-        <div>
+        <!-- 1. Loại sản phẩm (Ẩn toàn bộ block khi DB chưa có loại SP active) -->
+        <div id="productTypeSection" class="hidden">
           <span class="block text-[11px] font-bold text-stone-700 uppercase tracking-wider mb-1.5">Loại sản phẩm</span>
           <div id="productTypeContainer" class="grid grid-cols-2 gap-1.5 max-h-32 overflow-y-auto pr-0.5"></div>
         </div>
@@ -261,7 +261,7 @@
 
       <!-- KHU VỰC DANH SÁCH SẢN PHẨM (2–3 HÀNG MẶC ĐỊNH TRÊN TRANG CHỦ) -->
       <div class="lg:col-span-9">
-        <div id="productsGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-5">
+        <div id="productsGrid" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5">
           <!-- Danh sách sản phẩm được render động -->
         </div>
 
@@ -297,7 +297,7 @@
             Kệ hoa 1 tầng, 2 tầng đứng hoành tráng, giỏ hoa để bàn lễ tân. Tặng kèm dải ruy băng lụa dập chữ nhũ vàng
             thương hiệu đối tác.
           </p>
-          <button onclick="setCategory('khai-truong')"
+          <button onclick="setCategory('khai-truong', true)"
             class="text-xs font-bold text-rose-700 hover:text-rose-800 inline-flex items-center gap-1">
             <span>Xem mẫu khai trương</span>
             <i class="ph ph-arrow-right text-sm"></i>
@@ -312,7 +312,7 @@
             Hồng đỏ Ecuador cành dài 80cm nở to rực rỡ, trang trí đèn fairy light lung linh. Dịch vụ bảo mật người gửi
             tạo sự bất ngờ trọn vẹn.
           </p>
-          <button onclick="setCategory('tinh-yeu')"
+          <button onclick="setCategory('tinh-yeu', true)"
             class="text-xs font-bold text-rose-700 hover:text-rose-800 inline-flex items-center gap-1">
             <span>Xem bộ sưu tập tình yêu</span>
             <i class="ph ph-arrow-right text-sm"></i>
@@ -327,7 +327,7 @@
             Tuyển chọn cành đại hồ điệp 10-14 bông/cành, chậu gốm tráng men Bát Tràng sang trọng. Độ tươi giữ từ 4 đến 8
             tuần liên tục.
           </p>
-          <button onclick="setCategory('lan-ho-diep')"
+          <button onclick="setCategory('lan-ho-diep', true)"
             class="text-xs font-bold text-rose-700 hover:text-rose-800 inline-flex items-center gap-1">
             <span>Xem chậu lan hồ điệp</span>
             <i class="ph ph-arrow-right text-sm"></i>

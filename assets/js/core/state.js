@@ -203,18 +203,38 @@ document.addEventListener('DOMContentLoaded', async () => {
   setupEventListeners();
   updateCartUI();
 
-  // Kiểm tra phiên đăng nhập người dùng
-  await checkAuthSession();
+  const urlParams = new URLSearchParams(window.location.search);
+  const hasCatalog = Boolean(document.getElementById('productsGrid'));
 
-  // Gọi API lấy Danh mục, Loại SP, Khuyến mãi & Sản phẩm từ Database MySQL
-  await Promise.all([fetchCategories(), fetchProductTypes()]);
-  fetchActivePromotions();
-  if (document.getElementById('productsGrid')) {
-    await fetchProducts(1);
+  // Đọc sẵn ?category= và ?q= từ URL (dùng cho breadcrumb/footer/search từ trang khác)
+  if (hasCatalog) {
+    const urlCat = (urlParams.get('category') || '').trim();
+    const urlQ = (urlParams.get('q') || '').trim();
+    if (urlCat) AppState.category = urlCat;
+    if (urlQ) {
+      AppState.searchQuery = urlQ;
+      const s = document.getElementById('searchInput');
+      const ms = document.getElementById('mobileSearchInput');
+      if (s) s.value = urlQ;
+      if (ms) ms.value = urlQ;
+    }
+    if (typeof syncPriceFilterButtons === 'function') syncPriceFilterButtons();
     renderReviews();
   }
 
-  const urlParams = new URLSearchParams(window.location.search);
+  // Bắn song song các API khởi tạo thay vì chờ tuần tự để tải lưới sản phẩm nhanh hơn
+  const tasks = [checkAuthSession(), fetchCategories(), fetchProductTypes(), fetchActivePromotions()];
+  if (hasCatalog) {
+    tasks.push(fetchProducts(1));
+  }
+  await Promise.all(tasks);
+
+  if (hasCatalog && AppState.category !== 'all') {
+    const titleEl = document.getElementById('currentSectionTitle');
+    const current = (AppState.categories || []).find(c => (c.slug || c.id) === AppState.category);
+    if (titleEl && current) titleEl.textContent = current.name;
+  }
+
   const urlSlug = urlParams.get('product');
   if (urlSlug) {
     openProductDetailModal(urlSlug);
