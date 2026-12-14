@@ -258,10 +258,10 @@ $__fEsc = static fn(string $v): string => htmlspecialchars($v, ENT_QUOTES | ENT_
   <!-- Modular JavaScript Architecture (v4.2) -->
   <script src="assets/js/core/data.js?v=4.2"></script>
   <script src="assets/js/core/state.js?v=4.2"></script>
-  <script src="assets/js/modules/catalog.js?v=4.2"></script>
-  <script src="assets/js/modules/product_detail.js?v=4.2"></script>
+  <script src="assets/js/modules/catalog.js?v=4.3"></script>
+  <script src="assets/js/modules/product_detail.js?v=4.3"></script>
   <script src="assets/js/modules/reviews.js?v=4.2"></script>
-  <script src="assets/js/modules/cart_checkout.js?v=4.2"></script>
+  <script src="assets/js/modules/cart_checkout.js?v=4.3"></script>
   <script src="assets/js/modules/auth_orders.js?v=4.2"></script>
   <script src="assets/js/pages/home.js?v=4.2"></script>
   <script src="assets/js/modules/chatbot.js?v=4.2"></script>

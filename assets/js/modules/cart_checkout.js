@@ -6,12 +6,10 @@ function addToCart(productId, quantity = 1, ribbonText = '', addons = [], option
   let chosenVariant = null;
   if (options && options.variantId) {
     chosenVariant = activeVars.find(v => Number(v.id) === Number(options.variantId)) || null;
-  } else if (activeVars.length === 1) {
-    chosenVariant = activeVars[0];
-  } else if (activeVars.length > 1) {
-    openQuickView(product.id);
-    showToast('Vui lòng chọn phiên bản / kích thước sản phẩm trước khi thêm vào giỏ.', 'warning');
-    return false;
+  } else if (activeVars.length > 0) {
+    chosenVariant = typeof getDefaultVariantForProduct === 'function'
+      ? getDefaultVariantForProduct(product)
+      : activeVars[0];
   }
 
   const maxStock = getEffectiveProductStock(product, chosenVariant);

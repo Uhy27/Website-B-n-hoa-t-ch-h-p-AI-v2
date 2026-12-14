@@ -578,17 +578,19 @@ function renderProducts() {
   }
 
   container.innerHTML = AppState.filteredProducts.map(p => {
-    const hasVariants = Array.isArray(p.variants) && p.variants.length > 0;
-    const minP = p.price_min !== undefined ? Number(p.price_min) : Number(p.price);
-    const maxP = p.price_max !== undefined ? Number(p.price_max) : Number(p.price);
-    const priceLabel = (hasVariants && maxP > minP)
-      ? `${formatCurrency(minP)} – ${formatCurrency(maxP)}`
-      : formatCurrency(p.price);
-
-    const orig = p.originalPrice || p.price;
-    const discount = orig > p.price ? Math.round(((orig - p.price) / orig) * 100) : 0;
+    const activeVars = Array.isArray(p.variants) ? p.variants.filter(v => !v.status || v.status === 'active') : [];
+    const hasVariants = activeVars.length > 0;
+    const selectedVar = hasVariants ? getCardSelectedVariant(p, activeVars) : null;
+    const effPrice = selectedVar ? Number(selectedVar.price) : Number(p.price);
+    const effOrig = selectedVar
+      ? (Number(selectedVar.original_price || 0) > effPrice ? Number(selectedVar.original_price) : 0)
+      : (Number(p.originalPrice || p.price) > effPrice ? Number(p.originalPrice) : 0);
+    const priceLabel = formatCurrency(effPrice);
+    const discount = effOrig > effPrice ? Math.round(((effOrig - effPrice) / effOrig) * 100) : 0;
     const tags = Array.isArray(p.tags) ? p.tags : [];
-    const avail = p.available_stock !== undefined ? Number(p.available_stock) : (p.stock_quantity !== undefined ? Number(p.stock_quantity) : 99);
+    const avail = selectedVar
+      ? Number(selectedVar.available_stock ?? Math.max(0, Number(selectedVar.stock_quantity || 0) - Number(selectedVar.reserved_quantity || 0)))
+      : (p.available_stock !== undefined ? Number(p.available_stock) : (p.stock_quantity !== undefined ? Number(p.stock_quantity) : 99));
     const isOut = avail <= 0;
 
     // Hiển thị thuộc tính nổi bật đúng theo loại sản phẩm hiện tại (không dùng mẫu cố định chung)
@@ -652,11 +654,11 @@ function renderProducts() {
               Chi tiết
             </a>
             <button 
-              onclick="event.stopPropagation(); ${hasVariants ? `openQuickView('${p.id}')` : `addToCart('${p.id}', 1)`}"
+              onclick="event.stopPropagation(); addCardProductToCart('${p.id}')"
               ${isOut ? 'disabled' : ''}
-              aria-label="${hasVariants ? 'Chọn biến thể' : 'Thêm vào giỏ'}"
+              aria-label="Thêm vào giỏ"
               class="w-9 h-9 bg-rose-700 hover:bg-rose-800 disabled:bg-stone-400 text-white rounded-lg shadow flex items-center justify-center transition"
-              title="${hasVariants ? 'Chọn biến thể' : 'Thêm vào giỏ'}"
+              title="Thêm vào giỏ"
             >
               <i class="ph ph-shopping-cart-simple text-base"></i>
             </button>
@@ -685,33 +687,115 @@ function renderProducts() {
               ${escapeHtml(p.name)}
             </a>
 
-            <p class="text-xs text-gray-500 line-clamp-1 mb-3">
+            <p class="text-xs text-gray-500 line-clamp-1 mb-2.5">
               ${escapeHtml(subtitleText)}
             </p>
+
+            ${hasVariants ? `
+              <div class="flex flex-wrap gap-1.5 mb-3" data-card-variants="${p.id}">
+                ${activeVars.map(v => {
+                  const vAvail = Number(v.available_stock ?? Math.max(0, Number(v.stock_quantity || 0) - Number(v.reserved_quantity || 0)));
+                  const vOut = vAvail <= 0;
+                  const isSel = selectedVar && Number(selectedVar.id) === Number(v.id);
+                  const shortLabel = (v.attributes_json && typeof v.attributes_json === 'object' && v.attributes_json.size_tier)
+                    ? v.attributes_json.size_tier
+                    : v.variant_name;
+                  return `
+                    <button
+                      type="button"
+                      data-variant-btn="${v.id}"
+                      onclick="selectCardVariant('${p.id}', ${v.id})"
+                      ${vOut ? 'disabled' : ''}
+                      title="${escapeHtml(v.variant_name)} - ${formatCurrency(v.price)}"
+                      class="px-2 py-1 rounded-lg text-[11px] font-semibold border transition ${
+                        vOut
+                          ? 'bg-stone-100 border-stone-200 text-stone-400 cursor-not-allowed line-through'
+                          : isSel
+                            ? 'bg-rose-600 border-rose-600 text-white shadow-xs'
+                            : 'bg-white border-stone-200 text-stone-700 hover:border-rose-400 hover:text-rose-700'
+                      }"
+                    >${escapeHtml(shortLabel)}</button>
+                  `;
+                }).join('')}
+              </div>
+            ` : ''}
           </div>
 
           <div class="pt-3 border-t border-gray-100 flex items-center justify-between gap-2">
             <div class="min-w-0">
-              <div class="text-base font-bold text-rose-600 whitespace-nowrap">${priceLabel}</div>
-              ${(!hasVariants && orig > p.price) ? `
-                <div class="text-xs text-gray-400 line-through">${formatCurrency(orig)}</div>
-              ` : hasVariants ? `
-                <div class="text-[10px] text-purple-700 font-semibold">${p.variants.length} phiên bản lựa chọn</div>
-              ` : ''}
+              <div id="cardPrice-${p.id}" class="text-base font-bold text-rose-600 whitespace-nowrap">${priceLabel}</div>
+              <div id="cardOrig-${p.id}" class="text-xs text-gray-400 line-through ${effOrig > effPrice ? '' : 'hidden'}">${effOrig > effPrice ? formatCurrency(effOrig) : ''}</div>
             </div>
 
             <button 
-              onclick="${hasVariants ? `openQuickView('${p.id}')` : `addToCart('${p.id}', 1)`}"
+              id="cardAddBtn-${p.id}"
+              type="button"
+              onclick="addCardProductToCart('${p.id}')"
               ${isOut ? 'disabled' : ''}
               class="px-3 py-2 bg-rose-50 hover:bg-rose-700 disabled:bg-stone-100 disabled:text-stone-400 text-rose-700 hover:text-white rounded-xl text-xs font-semibold transition-all duration-200 shrink-0 whitespace-nowrap"
             >
-              <span>${isOut ? 'Hết hàng' : (hasVariants ? 'Chọn loại' : 'Thêm giỏ')}</span>
+              <span>${isOut ? 'Hết hàng' : 'Thêm giỏ'}</span>
             </button>
           </div>
         </div>
       </div>
     `;
   }).join('');
+}
+
+function getCardSelectedVariant(product, activeVars = null) {
+  const vars = Array.isArray(activeVars)
+    ? activeVars
+    : (Array.isArray(product?.variants) ? product.variants.filter(v => !v.status || v.status === 'active') : []);
+  if (vars.length === 0) return null;
+  AppState.cardSelectedVariants = AppState.cardSelectedVariants || {};
+  const savedId = AppState.cardSelectedVariants[String(product.id)];
+  if (savedId) {
+    const found = vars.find(v => Number(v.id) === Number(savedId));
+    if (found) return found;
+  }
+  return vars.find(v => Number(v.available_stock ?? Math.max(0, Number(v.stock_quantity || 0) - Number(v.reserved_quantity || 0))) > 0) || vars[0];
+}
+
+function selectCardVariant(productId, variantId) {
+  const product = findProductInApp(productId);
+  if (!product) return;
+  const vars = Array.isArray(product.variants) ? product.variants.filter(v => !v.status || v.status === 'active') : [];
+  const chosen = vars.find(v => Number(v.id) === Number(variantId));
+  if (!chosen) return;
+
+  AppState.cardSelectedVariants = AppState.cardSelectedVariants || {};
+  AppState.cardSelectedVariants[String(product.id)] = Number(chosen.id);
+
+  const effPrice = Number(chosen.price);
+  const effOrig = Number(chosen.original_price || 0) > effPrice ? Number(chosen.original_price) : 0;
+  const priceEl = document.getElementById(`cardPrice-${product.id}`);
+  const origEl = document.getElementById(`cardOrig-${product.id}`);
+  if (priceEl) priceEl.textContent = formatCurrency(effPrice);
+  if (origEl) {
+    origEl.textContent = effOrig > effPrice ? formatCurrency(effOrig) : '';
+    origEl.classList.toggle('hidden', !(effOrig > effPrice));
+  }
+
+  const wrap = document.querySelector(`[data-card-variants="${product.id}"]`);
+  if (wrap) {
+    wrap.querySelectorAll('[data-variant-btn]').forEach(btn => {
+      if (btn.disabled) return;
+      const active = Number(btn.getAttribute('data-variant-btn')) === Number(chosen.id);
+      btn.className = `px-2 py-1 rounded-lg text-[11px] font-semibold border transition ${
+        active
+          ? 'bg-rose-600 border-rose-600 text-white shadow-xs'
+          : 'bg-white border-stone-200 text-stone-700 hover:border-rose-400 hover:text-rose-700'
+      }`;
+    });
+  }
+}
+
+function addCardProductToCart(productId) {
+  const product = findProductInApp(productId);
+  if (!product) return;
+  const chosen = getCardSelectedVariant(product);
+  addToCart(product.id, 1, '', [], chosen ? { variantId: chosen.id } : {});
 }
 
 // Reset toàn bộ bộ lọc

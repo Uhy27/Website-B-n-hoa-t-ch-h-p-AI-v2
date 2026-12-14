@@ -1404,9 +1404,9 @@ function renderProductDetailBody(product, targetContainerId = 'productDetailCont
                   </div>
                 </div>
                 <div class="px-3 pb-3 pt-1">
-                  <button type="button" ${rpOut ? 'disabled' : ''} onclick="${rpHasVars ? rpClick : `addToCart(${rp.id}, 1)`}"
+                  <button type="button" ${rpOut ? 'disabled' : ''} onclick="addToCart(${rp.id}, 1)"
                     class="w-full py-1.5 rounded-xl bg-stone-50 hover:bg-rose-50 disabled:bg-stone-100 disabled:text-stone-400 text-stone-700 hover:text-rose-700 border border-stone-200 hover:border-rose-200 text-[11px] font-bold transition">
-                    ${rpOut ? 'Hết hàng' : (rpHasVars ? 'Chọn phiên bản' : 'Thêm giỏ')}
+                    ${rpOut ? 'Hết hàng' : 'Thêm giỏ'}
                   </button>
                 </div>
               </div>
