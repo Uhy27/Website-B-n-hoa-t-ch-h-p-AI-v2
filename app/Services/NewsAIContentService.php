@@ -28,7 +28,11 @@ class NewsAIContentService
     public function generateFromSourceItem(array $item, array $settings, array $categories): array
     {
         $provider = strtolower(trim((string)($settings['ai_provider'] ?? 'gemini')));
-        $model    = trim((string)($settings['ai_model'] ?? 'gemini-2.0-flash'));
+        $envGeminiModel = trim((string)bloomora_env('GEMINI_MODEL', 'gemini-3.8-flash')) ?: 'gemini-3.8-flash';
+        $model    = trim((string)($settings['ai_model'] ?? ''));
+        if ($provider !== 'openai' && ($model === '' || $model === 'gemini-2.0-flash')) {
+            $model = $envGeminiModel;
+        }
 
         $catNames = array_map(fn($c) => $c['name'], $categories);
         $topicsJson = (string)($settings['selected_topics'] ?? '[]');
@@ -64,7 +68,7 @@ class NewsAIContentService
             if ($apiKey === '') {
                 throw new RuntimeException('Chưa cấu hình GEMINI_API_KEY / NEWS_AI_API_KEY trong file .env.');
             }
-            $parsed = $this->callGemini($apiKey, $model ?: 'gemini-2.0-flash', $prompt);
+            $parsed = $this->callGemini($apiKey, $model ?: $envGeminiModel, $prompt);
         }
 
         if (empty($parsed['sufficient_data']) || empty($parsed['title']) || empty($parsed['content'])) {

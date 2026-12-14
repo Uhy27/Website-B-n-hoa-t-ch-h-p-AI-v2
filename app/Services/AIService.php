@@ -15,9 +15,9 @@ class AIService
     private KnowledgeService $knowledge;
     private array $settings = [];
 
-    private const DEFAULT_GEMINI_MODEL = 'gemini-2.0-flash';
+    private const DEFAULT_GEMINI_MODEL = 'gemini-3.8-flash';
     private const DEFAULT_OPENAI_MODEL = 'gpt-4o-mini';
-    private const MAX_TOOL_ROUNDS = 2;
+    private const MAX_TOOL_ROUNDS = 1;
 
     public function __construct(?PDO $pdo = null)
     {
@@ -102,7 +102,7 @@ class AIService
         }
 
         $sessionCtx = $this->repo->getSessionContext($sessionId);
-        $history    = $this->repo->getRecentMessages($sessionId, 10);
+        $history    = $this->repo->getRecentMessages($sessionId, 6);
         $isLoggedIn = ($userId !== null && $userId > 0);
         $sysPrompt  = $this->buildSystemPrompt($sessionCtx, $isLoggedIn, $hotline);
 
@@ -528,15 +528,20 @@ PROMPT;
         $declarations = $this->getToolSpecs();
 
         for ($round = 0; $round <= self::MAX_TOOL_ROUNDS; $round++) {
+            $genConfig = [
+                'temperature'     => 0.45,
+                'maxOutputTokens' => 450,
+            ];
+            if (preg_match('/gemini-(2\.5|3\.)/i', $model)) {
+                $genConfig['thinkingConfig'] = ['thinkingBudget' => 0];
+            }
+
             $payload = [
                 'systemInstruction' => [
                     'parts' => [['text' => $systemPrompt]],
                 ],
                 'contents'         => $contents,
-                'generationConfig' => [
-                    'temperature'     => 0.45,
-                    'maxOutputTokens' => 900,
-                ],
+                'generationConfig' => $genConfig,
             ];
 
             // Ở vòng cuối, tắt gọi thêm tool để model tổng hợp câu trả lời hoàn chỉnh cho khách
@@ -546,11 +551,24 @@ PROMPT;
                 ];
             }
 
-            $response = $this->postJson(
-                $endpoint,
-                $payload,
-                ['Content-Type: application/json', 'x-goog-api-key: ' . $apiKey]
-            );
+            try {
+                $response = $this->postJson(
+                    $endpoint,
+                    $payload,
+                    ['Content-Type: application/json', 'x-goog-api-key: ' . $apiKey]
+                );
+            } catch (Throwable $e) {
+                if (isset($payload['generationConfig']['thinkingConfig'])) {
+                    unset($payload['generationConfig']['thinkingConfig']);
+                    $response = $this->postJson(
+                        $endpoint,
+                        $payload,
+                        ['Content-Type: application/json', 'x-goog-api-key: ' . $apiKey]
+                    );
+                } else {
+                    throw $e;
+                }
+            }
 
             $candidate = $response['candidates'][0] ?? null;
             if (!is_array($candidate) || empty($candidate['content']['parts'])) {
