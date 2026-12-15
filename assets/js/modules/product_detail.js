@@ -671,15 +671,15 @@ function renderQuickViewModal(product, preserveVariantId = null, resetState = tr
         </div>
 
         <!-- Nút đặt hàng -->
-        <div class="pt-4 border-t border-gray-100 flex items-center space-x-3">
-          <div class="flex items-center border border-gray-300 rounded-xl overflow-hidden bg-white">
-            <button type="button" onclick="decrementQVQty()" class="px-3 py-2 text-gray-500 hover:bg-gray-100"><i class="ph ph-minus"></i></button>
+        <div class="pt-4 border-t border-gray-100 flex flex-wrap sm:flex-nowrap items-stretch gap-2.5">
+          <div class="flex items-center border border-gray-300 rounded-xl overflow-hidden bg-white h-11 shrink-0">
+            <button type="button" onclick="decrementQVQty()" class="px-3 h-full text-gray-500 hover:bg-gray-100"><i class="ph ph-minus"></i></button>
             <input id="qvQtyDisplay" type="number" min="1" inputmode="numeric" value="${qvQuantity}"
               onfocus="this.select()"
               onkeydown="if(['e','E','+','-','.'].includes(event.key))event.preventDefault();"
               oninput="setQuickViewQty(this.value, true)" onchange="setQuickViewQty(this.value, false)"
-              class="w-12 text-center py-2 font-bold text-sm text-gray-800 border-x border-gray-200 focus:bg-rose-50/40 focus:outline-none [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none" />
-            <button type="button" onclick="incrementQVQty()" class="px-3 py-2 text-gray-500 hover:bg-gray-100"><i class="ph ph-plus"></i></button>
+              class="w-11 h-full text-center font-bold text-sm text-gray-800 border-x border-gray-200 focus:bg-rose-50/40 focus:outline-none [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none" />
+            <button type="button" onclick="incrementQVQty()" class="px-3 h-full text-gray-500 hover:bg-gray-100"><i class="ph ph-plus"></i></button>
           </div>
 
           <button 
@@ -687,7 +687,7 @@ function renderQuickViewModal(product, preserveVariantId = null, resetState = tr
             type="button"
             onclick="addQuickViewToCart(false)"
             ${isOut ? 'disabled' : ''}
-            class="flex-1 py-3 px-4 bg-rose-50 text-rose-700 hover:bg-rose-100 disabled:bg-stone-100 disabled:text-stone-400 rounded-xl font-bold text-sm transition flex items-center justify-center"
+            class="flex-1 min-w-[120px] h-11 px-4 bg-rose-50 text-rose-700 hover:bg-rose-100 disabled:bg-stone-100 disabled:text-stone-400 rounded-xl font-bold text-sm whitespace-nowrap transition flex items-center justify-center"
           >
             <span>${isOut ? 'Hết hàng' : 'Thêm Vào Giỏ'}</span>
           </button>
@@ -697,7 +697,7 @@ function renderQuickViewModal(product, preserveVariantId = null, resetState = tr
             type="button"
             onclick="addQuickViewToCart(true)"
             ${isOut ? 'disabled' : ''}
-            class="flex-1 py-3 px-4 bg-rose-600 hover:bg-rose-700 disabled:bg-stone-300 text-white rounded-xl font-bold text-sm shadow-lg shadow-rose-600/30 transition flex items-center justify-center"
+            class="flex-1 min-w-[120px] h-11 px-4 bg-rose-600 hover:bg-rose-700 disabled:bg-stone-300 text-white rounded-xl font-bold text-sm whitespace-nowrap shadow-lg shadow-rose-600/30 transition flex items-center justify-center"
           >
             <span>Mua Ngay</span>
           </button>
@@ -1267,24 +1267,24 @@ function renderProductDetailBody(product, targetContainerId = 'productDetailCont
 
         <!-- Số lượng, Mua ngay, Thêm giỏ, Yêu thích, Chia sẻ & Tư vấn AI -->
         <div class="pt-4 border-t border-stone-200 space-y-3">
-          <div class="flex flex-wrap items-center gap-3">
-            <div class="flex items-center border border-stone-300 rounded-xl overflow-hidden bg-white">
-              <button id="detailQtyDecBtn" type="button" aria-label="Giảm số lượng" onclick="decrementDetailQty()" ${isOut ? 'disabled' : ''} class="px-3.5 py-2.5 text-stone-600 hover:bg-stone-100 disabled:opacity-40"><i class="ph ph-minus"></i></button>
+          <div class="flex flex-wrap sm:flex-nowrap items-stretch gap-2.5">
+            <div class="flex items-center border border-stone-300 rounded-xl overflow-hidden bg-white h-11 shrink-0">
+              <button id="detailQtyDecBtn" type="button" aria-label="Giảm số lượng" onclick="decrementDetailQty()" ${isOut ? 'disabled' : ''} class="px-3.5 h-full text-stone-600 hover:bg-stone-100 disabled:opacity-40"><i class="ph ph-minus"></i></button>
               <input id="detailQtyDisplay" type="number" min="1" inputmode="numeric" value="1" ${isOut ? 'disabled' : ''}
                 onfocus="this.select()"
                 onkeydown="if(['e','E','+','-','.'].includes(event.key))event.preventDefault();"
                 oninput="setDetailQty(this.value, true)" onchange="setDetailQty(this.value, false)"
-                class="w-14 text-center py-2.5 font-bold text-sm text-stone-900 border-x border-stone-200 focus:bg-rose-50/40 focus:outline-none disabled:bg-stone-100 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none" />
-              <button id="detailQtyIncBtn" type="button" aria-label="Tăng số lượng" onclick="incrementDetailQty()" ${isOut ? 'disabled' : ''} class="px-3.5 py-2.5 text-stone-600 hover:bg-stone-100 disabled:opacity-40"><i class="ph ph-plus"></i></button>
+                class="w-12 h-full text-center font-bold text-sm text-stone-900 border-x border-stone-200 focus:bg-rose-50/40 focus:outline-none disabled:bg-stone-100 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none" />
+              <button id="detailQtyIncBtn" type="button" aria-label="Tăng số lượng" onclick="incrementDetailQty()" ${isOut ? 'disabled' : ''} class="px-3.5 h-full text-stone-600 hover:bg-stone-100 disabled:opacity-40"><i class="ph ph-plus"></i></button>
             </div>
 
             <button id="detailAddToCartBtn" type="button" onclick="addDetailProductToCart(false)" ${isOut ? 'disabled' : ''}
-              class="flex-1 py-3 px-4 bg-rose-50 text-rose-700 hover:bg-rose-100 disabled:bg-stone-100 disabled:text-stone-400 rounded-xl font-bold text-sm transition flex items-center justify-center">
-              <span>${isOut ? 'Tạm hết hàng' : 'Thêm Vào Giỏ Hàng'}</span>
+              class="flex-1 min-w-[130px] h-11 px-4 bg-rose-50 text-rose-700 hover:bg-rose-100 disabled:bg-stone-100 disabled:text-stone-400 rounded-xl font-bold text-sm whitespace-nowrap transition flex items-center justify-center">
+              <span>${isOut ? 'Tạm hết hàng' : 'Thêm Giỏ Hàng'}</span>
             </button>
 
             <button id="detailBuyNowBtn" type="button" onclick="addDetailProductToCart(true)" ${isOut ? 'disabled' : ''}
-              class="flex-1 py-3 px-5 bg-rose-600 hover:bg-rose-700 disabled:bg-stone-300 text-white rounded-xl font-bold text-sm shadow-lg shadow-rose-600/25 transition flex items-center justify-center">
+              class="flex-1 min-w-[130px] h-11 px-4 bg-rose-600 hover:bg-rose-700 disabled:bg-stone-300 text-white rounded-xl font-bold text-sm whitespace-nowrap shadow-lg shadow-rose-600/25 transition flex items-center justify-center">
               <span>Mua Ngay</span>
             </button>
           </div>
