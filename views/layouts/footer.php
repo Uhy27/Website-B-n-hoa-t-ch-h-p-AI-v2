@@ -59,7 +59,7 @@ $__fEsc = static fn(string $v): string => htmlspecialchars($v, ENT_QUOTES | ENT_
                 cứu trạng thái đơn hoa</button></li>
             <li><button type="button" onclick="openPolicyModal('delivery')" class="text-left hover:text-rose-400 transition">Chính sách giao hỏa tốc 60 phút</button></li>
             <li><button type="button" onclick="openPolicyModal('refund')" class="text-left hover:text-rose-400 transition">Chính sách hoàn tiền &amp; đổi mới 100%</button></li>
-            <li><button type="button" onclick="openPolicyModal('payment')" class="text-left hover:text-rose-400 transition">Hướng dẫn thanh toán VietQR / MoMo</button></li>
+            <li><button type="button" onclick="openPolicyModal('payment')" class="text-left hover:text-rose-400 transition">Hướng dẫn thanh toán SePay (VietQR) / COD</button></li>
             <li><button type="button" onclick="openPolicyModal('vat')" class="text-left hover:text-rose-400 transition">Xuất hóa đơn điện tử VAT Doanh nghiệp</button></li>
           </ul>
         </div>
@@ -78,9 +78,7 @@ $__fEsc = static fn(string $v): string => htmlspecialchars($v, ENT_QUOTES | ENT_
           <div class="pt-2">
             <span class="text-[11px] text-stone-400 block mb-1.5">Chấp nhận thanh toán:</span>
             <div class="flex flex-wrap items-center gap-1.5 text-stone-300 text-xs font-semibold">
-              <button type="button" onclick="openPolicyModal('payment')" class="bg-stone-800 hover:border-rose-500 hover:text-white px-2 py-1 rounded border border-stone-700 transition">VietQR</button>
-              <button type="button" onclick="openPolicyModal('payment')" class="bg-stone-800 hover:border-rose-500 hover:text-white px-2 py-1 rounded border border-stone-700 transition">MoMo</button>
-              <button type="button" onclick="openPolicyModal('payment')" class="bg-stone-800 hover:border-rose-500 hover:text-white px-2 py-1 rounded border border-stone-700 transition">VNPay</button>
+              <button type="button" onclick="openPolicyModal('payment')" class="bg-stone-800 hover:border-rose-500 hover:text-white px-2 py-1 rounded border border-stone-700 transition">SePay VietQR</button>
               <button type="button" onclick="openPolicyModal('payment')" class="bg-stone-800 hover:border-rose-500 hover:text-white px-2 py-1 rounded border border-stone-700 transition">COD</button>
             </div>
           </div>
@@ -199,10 +197,9 @@ $__fEsc = static fn(string $v): string => htmlspecialchars($v, ENT_QUOTES | ENT_
         },
         payment: {
           icon: 'ph-credit-card',
-          title: 'Hướng Dẫn Thanh Toán VietQR / MoMo / VNPay / COD',
+          title: 'Hướng Dẫn Thanh Toán SePay (VietQR) / COD',
           items: [
-            '<strong>VietQR (Chuyển khoản ngân hàng):</strong> Quét mã QR tự động sinh theo mã đơn hàng, xác nhận tức thì.',
-            '<strong>Ví MoMo &amp; VNPay:</strong> Hỗ trợ thanh toán online an toàn qua cổng liên kết ngay tại bước Đặt hàng.',
+            '<strong>SePay (VietQR chuyển khoản ngân hàng):</strong> Quét mã QR tự động sinh theo mã đơn hàng, xác nhận tức thì 24/7.',
             '<strong>COD (Tiền mặt):</strong> Thanh toán khi nhận hoa đối với đơn giao trực tiếp nội thành.'
           ]
         },

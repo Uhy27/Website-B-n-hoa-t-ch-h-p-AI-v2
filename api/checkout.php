@@ -28,9 +28,9 @@ try {
     $deliveryTime  = sanitize_string($input['deliveryTime'] ?? 'Hỏa tốc 60-90 phút', 50);
     $bannerMessage = sanitize_string($input['bannerMessage'] ?? '', 500);
     
-    // Hỗ trợ đầy đủ phương thức: vietqr, bank_transfer, vnpay, momo, cod
+    // Chỉ hỗ trợ thanh toán online qua SePay (VietQR) và COD
     $rawPaymentMethod = strtolower(trim((string)($input['paymentMethod'] ?? 'vietqr')));
-    $validPaymentMethods = ['vietqr', 'momo', 'vnpay', 'cod', 'bank_transfer'];
+    $validPaymentMethods = ['vietqr', 'cod', 'bank_transfer'];
     $paymentMethod = in_array($rawPaymentMethod, $validPaymentMethods, true) ? $rawPaymentMethod : 'vietqr';
 
     if ($deliveryDate !== '' && preg_match('/^\d{4}-\d{2}-\d{2}$/', $deliveryDate)) {

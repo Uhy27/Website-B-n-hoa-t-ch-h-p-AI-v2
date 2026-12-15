@@ -245,35 +245,15 @@
         <!-- Nhóm 4: Phương thức thanh toán chuẩn thuần Việt -->
         <div class="space-y-2">
           <span class="text-xs font-bold uppercase tracking-wider text-stone-700 block">Phương thức thanh toán</span>
-          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
-            <!-- VietQR -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <!-- SePay VietQR -->
             <label
               class="flex items-center p-3 border border-stone-200 rounded-xl cursor-pointer hover:border-rose-500 bg-white transition text-xs">
               <input type="radio" name="paymentMethod" value="vietqr" checked
                 class="text-rose-600 focus:ring-rose-500 mr-2">
               <div>
-                <span class="font-bold text-sky-600 block">VietQR Ngân Hàng</span>
-                <span class="text-[10px] text-stone-400">Chuyển khoản QR 24/7</span>
-              </div>
-            </label>
-
-            <!-- VNPay -->
-            <label
-              class="flex items-center p-3 border border-stone-200 rounded-xl cursor-pointer hover:border-rose-500 bg-white transition text-xs">
-              <input type="radio" name="paymentMethod" value="vnpay" class="text-rose-600 focus:ring-rose-500 mr-2">
-              <div>
-                <span class="font-bold text-blue-700 block">Cổng VNPay</span>
-                <span class="text-[10px] text-stone-400">ATM / VNPAY-QR / Thẻ</span>
-              </div>
-            </label>
-
-            <!-- MoMo -->
-            <label
-              class="flex items-center p-3 border border-stone-200 rounded-xl cursor-pointer hover:border-rose-500 bg-white transition text-xs">
-              <input type="radio" name="paymentMethod" value="momo" class="text-rose-600 focus:ring-rose-500 mr-2">
-              <div>
-                <span class="font-bold text-pink-600 block">Ví MoMo</span>
-                <span class="text-[10px] text-stone-400">Thanh toán ví MoMo</span>
+                <span class="font-bold text-sky-600 block">Chuyển khoản SePay (VietQR)</span>
+                <span class="text-[10px] text-stone-400">Quét mã QR ngân hàng tự động 24/7</span>
               </div>
             </label>
 
