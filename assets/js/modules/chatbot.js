@@ -36,6 +36,7 @@
   let sessionId = getOrCreateSessionId();
   let lastUserMessage = '';
   let activeProductContextId = null;
+  const chatProductsById = new Map();
 
   function getOrCreateSessionId() {
     try {
@@ -153,14 +154,17 @@
       const detailBtn = e.target.closest('[data-chat-view]');
       if (detailBtn) {
         const pid = Number(detailBtn.getAttribute('data-chat-view'));
-        if (pid > 0) window.bloomoraChatOpenDetail(pid);
+        const slug = detailBtn.getAttribute('data-chat-slug') || '';
+        const url = detailBtn.getAttribute('data-chat-url') || '';
+        if (pid > 0) window.bloomoraChatOpenDetail(pid, { slug, url });
         return;
       }
 
       const cartBtn = e.target.closest('[data-chat-cart]');
       if (cartBtn) {
         const pid = Number(cartBtn.getAttribute('data-chat-cart'));
-        if (pid > 0) window.bloomoraChatAddToCart(pid);
+        const vid = Number(cartBtn.getAttribute('data-chat-variant') || 0) || null;
+        if (pid > 0) window.bloomoraChatAddToCart(pid, vid, cartBtn);
         return;
       }
 
@@ -394,6 +398,9 @@
       html += `<div class="bloomora-product-cards">`;
       products.forEach((p) => {
         const pid = Number(p.id) || 0;
+        if (pid > 0) chatProductsById.set(pid, p);
+        const slug = String(p.slug || '').trim();
+        const productUrl = slug ? `product.php?slug=${encodeURIComponent(slug)}` : (pid > 0 ? `product.php?id=${encodeURIComponent(pid)}` : '');
         const thumb = p.thumbnail ? escapeHtml(p.thumbnail) : FALLBACK_IMG;
         const priceStr = escapeHtml(p.formatted_price || formatPrice(p.effective_price || p.price));
         const oldPriceHtml = p.formatted_original_price
@@ -421,11 +428,11 @@
                 ${scoreBadge}
               </div>
               <div class="bloomora-card-actions">
-                <button type="button" class="bloomora-card-btn-view" data-chat-view="${pid}">
+                <button type="button" class="bloomora-card-btn-view" data-chat-view="${pid}" data-chat-slug="${escapeHtml(slug)}" data-chat-url="${escapeHtml(productUrl)}">
                   Xem chi tiết
                 </button>
                 ${inStock ? `
-                <button type="button" class="bloomora-card-btn-cart" data-chat-cart="${pid}">
+                <button type="button" class="bloomora-card-btn-cart" data-chat-cart="${pid}"${p.variant_id ? ` data-chat-variant="${Number(p.variant_id)}"` : ''}>
                   Thêm vào giỏ
                 </button>` : ''}
               </div>
@@ -496,21 +503,102 @@
     if (el) el.remove();
   }
 
-  window.bloomoraChatOpenDetail = function (productId) {
-    if (isOpen) toggleChat();
-    if (typeof window.openQuickView === 'function') {
-      window.openQuickView(productId);
-    } else if (typeof window.openProductDetail === 'function') {
-      window.openProductDetail(productId);
+  function notifyChatUser(message, type = 'info') {
+    if (typeof window.showToast === 'function') {
+      window.showToast(message, type);
+      return;
     }
+    alert(message);
+  }
+
+  async function hydrateProductForChat(productId) {
+    const pid = Number(productId);
+    if (!pid || pid <= 0) return null;
+
+    const cached = typeof window.findProductInApp === 'function' ? window.findProductInApp(pid) : null;
+    if (cached && Array.isArray(cached.variants)) {
+      return cached;
+    }
+
+    const res = await fetch(`api/products.php?id=${encodeURIComponent(pid)}`, { credentials: 'same-origin' });
+    const json = await res.json().catch(() => null);
+    if (!res.ok || !json || !json.success || !json.data) {
+      return cached || null;
+    }
+
+    if (typeof window.cacheHydratedProduct === 'function') {
+      window.cacheHydratedProduct(json.data);
+    } else if (typeof AppState !== 'undefined' && Array.isArray(AppState.products)) {
+      AppState.products.push(json.data);
+    }
+    chatProductsById.set(pid, { ...(chatProductsById.get(pid) || {}), ...json.data });
+    return json.data;
+  }
+
+  window.bloomoraChatOpenDetail = function (productId, meta = {}) {
+    const pid = Number(productId);
+    if (!pid || pid <= 0) {
+      notifyChatUser('Không tìm thấy thông tin sản phẩm để xem chi tiết.', 'error');
+      return;
+    }
+
+    const stored = chatProductsById.get(pid) || (typeof window.findProductInApp === 'function' ? window.findProductInApp(pid) : null);
+    const slug = String((meta && meta.slug) || (stored && stored.slug) || '').trim();
+    const targetUrl = slug
+      ? `product.php?slug=${encodeURIComponent(slug)}`
+      : `product.php?id=${encodeURIComponent(pid)}`;
+
+    if (isOpen) toggleChat();
+    window.location.href = targetUrl;
   };
 
-  window.bloomoraChatAddToCart = function (productId) {
-    if (typeof window.addToCart === 'function') {
-      window.addToCart(productId, 1);
-      if (isOpen) toggleChat();
-    } else {
-      window.bloomoraChatOpenDetail(productId);
+  window.bloomoraChatAddToCart = async function (productId, variantId = null, btnEl = null) {
+    const pid = Number(productId);
+    if (!pid || pid <= 0) {
+      notifyChatUser('Không xác định được sản phẩm để thêm vào giỏ hàng.', 'error');
+      return;
+    }
+    if (typeof window.addToCart !== 'function') {
+      notifyChatUser('Chức năng giỏ hàng chưa sẵn sàng trên trang này. Đang chuyển tới trang sản phẩm...', 'warning');
+      window.bloomoraChatOpenDetail(pid);
+      return;
+    }
+
+    const origLabel = btnEl ? btnEl.textContent : '';
+    if (btnEl) {
+      btnEl.disabled = true;
+      btnEl.textContent = 'Đang thêm...';
+    }
+
+    try {
+      const product = await hydrateProductForChat(pid);
+      if (!product) {
+        notifyChatUser('Không thể tải thông tin sản phẩm. Vui lòng thử lại sau.', 'error');
+        return;
+      }
+
+      const opts = {};
+      if (variantId && Number(variantId) > 0) {
+        opts.variantId = Number(variantId);
+      }
+
+      const ok = window.addToCart(product.id, 1, '', [], opts);
+      if (ok && btnEl) {
+        btnEl.textContent = 'Đã thêm ✓';
+        setTimeout(() => {
+          btnEl.textContent = origLabel || 'Thêm vào giỏ';
+        }, 1200);
+      }
+    } catch (err) {
+      console.error('[Bloomora Chat AddToCart]', err);
+      notifyChatUser('Lỗi kết nối khi thêm sản phẩm vào giỏ hàng. Vui lòng thử lại.', 'error');
+    } finally {
+      if (btnEl) {
+        btnEl.disabled = false;
+        if (btnEl.textContent === 'Đang thêm...') {
+          btnEl.textContent = origLabel || 'Thêm vào giỏ';
+        }
+      }
     }
   };
 

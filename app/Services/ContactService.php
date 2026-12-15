@@ -225,8 +225,9 @@ class ContactService
         ]);
         $contactId = (int)$this->pdo->lastInsertId();
 
-        // 6. Thực hiện gửi Gmail thông qua PHPMailer SMTP
+        // 6. Thực hiện gửi Gmail thông qua PHPMailer SMTP (luôn gửi về email ADMIN)
         $mailRes = $this->mailService->sendContactNotification([
+            'contact_id' => $contactId,
             'full_name'  => $clean['full_name'],
             'email'      => $clean['email'],
             'phone'      => $clean['phone'],

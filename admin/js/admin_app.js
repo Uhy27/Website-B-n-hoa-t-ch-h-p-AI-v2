@@ -1213,11 +1213,13 @@ function renderPaymentsTable(items) {
               Query
             </button>
           ` : ''}
-          ${isPaidLike && refundableLeft > 0 ? `
-            <button type="button" onclick="openPaymentActionModal('refund', ${tx.order_id}, ${tx.id})" class="px-2.5 py-1.5 bg-purple-50 hover:bg-purple-100 text-purple-700 border border-purple-200 rounded-lg font-semibold text-xs transition">
-              Hoàn Tiền
-            </button>
-          ` : ''}
+          ${isPaidLike && refundableLeft > 0 ? (
+            tx.order_status === 'completed'
+              ? (window.BLOOMORA_ADMIN_ROLE === 'admin'
+                ? `<button type="button" onclick="openPaymentActionModal('refund', ${tx.order_id}, ${tx.id})" class="px-2.5 py-1.5 bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-300 rounded-lg font-semibold text-xs transition" title="Quy trình hoàn tiền đặc biệt sau hoàn tất (chỉ Admin)">Hoàn Tiền (Admin)</button>`
+                : `<button type="button" disabled class="px-2.5 py-1.5 bg-stone-100 text-stone-400 border border-stone-200 rounded-lg font-semibold text-xs cursor-not-allowed" title="Đơn đã Hoàn tất: chỉ Quản trị viên (Admin) mới có quyền hoàn tiền">Hoàn Tiền</button>`)
+              : `<button type="button" onclick="openPaymentActionModal('refund', ${tx.order_id}, ${tx.id})" class="px-2.5 py-1.5 bg-purple-50 hover:bg-purple-100 text-purple-700 border border-purple-200 rounded-lg font-semibold text-xs transition">Hoàn Tiền</button>`
+          ) : ''}
         </td>
       </tr>
     `;
@@ -1341,13 +1343,18 @@ function openPaymentActionModal(actionType, orderId, paymentId) {
   const amtGroup = document.getElementById('payActionAmountGroup');
   const bankInput = document.getElementById('payActionBankRef');
   const amtInput = document.getElementById('payActionAmount');
+  const postCompleteGroup = document.getElementById('payActionPostCompleteGroup');
+  const postCompleteCheckbox = document.getElementById('payActionPostCompleteConfirm');
   const titleEl = document.getElementById('payActionTitle');
   const subEl = document.getElementById('payActionSubtitle');
 
   bankGroup.classList.add('hidden');
   amtGroup.classList.add('hidden');
+  if (postCompleteGroup) postCompleteGroup.classList.add('hidden');
+  if (postCompleteCheckbox) postCompleteCheckbox.checked = false;
   bankInput.required = false;
   amtInput.required = false;
+  modal.dataset.orderStatus = tx.order_status || '';
 
   if (actionType === 'confirm_cod') {
     titleEl.textContent = 'Xác Nhận Thu Tiền COD';
@@ -1361,14 +1368,22 @@ function openPaymentActionModal(actionType, orderId, paymentId) {
     document.getElementById('payActionNote').value = 'Đã kiểm tra sao kê ngân hàng khớp đúng số tiền';
   } else if (actionType === 'refund') {
     const maxRefund = Math.max(0, Number(tx.amount || 0) - Number(tx.refunded_amount || 0));
-    titleEl.textContent = 'Hoàn Tiền Giao Dịch (Toàn Phần / Một Phần)';
+    const isCompleted = tx.order_status === 'completed';
+    titleEl.textContent = isCompleted
+      ? 'Hoàn Tiền Sau Hoàn Tất (Quy Trình Đặc Biệt - Admin)'
+      : 'Hoàn Tiền Giao Dịch (Toàn Phần / Một Phần)';
     subEl.textContent = `Đơn #${tx.order_code || orderId} • Có thể hoàn tối đa: ${formatMoney(maxRefund)}`;
     amtGroup.classList.remove('hidden');
     amtInput.required = true;
     amtInput.max = String(maxRefund);
     amtInput.value = String(maxRefund);
     document.getElementById('payActionMaxRefundHint').textContent = `Tối đa còn lại: ${formatMoney(maxRefund)} (nhập nhỏ hơn để hoàn một phần).`;
-    document.getElementById('payActionNote').value = 'Hoàn tiền theo yêu cầu khách hàng / hủy đơn';
+    if (isCompleted && postCompleteGroup) {
+      postCompleteGroup.classList.remove('hidden');
+      document.getElementById('payActionNote').value = '';
+    } else {
+      document.getElementById('payActionNote').value = 'Hoàn tiền theo yêu cầu khách hàng / hủy đơn';
+    }
   }
 
   modal.classList.remove('hidden');
@@ -1397,6 +1412,23 @@ async function submitPaymentActionModal(e) {
     payload.bankRef = bankRef;
   }
   if (actionType === 'refund') {
+    const modal = document.getElementById('paymentActionModal');
+    const isCompleted = modal && modal.dataset.orderStatus === 'completed';
+    if (isCompleted) {
+      const postCb = document.getElementById('payActionPostCompleteConfirm');
+      if (!postCb || !postCb.checked) {
+        showAdminToast('Vui lòng tick xác nhận quy trình hoàn tiền sau hoàn tất (Admin).', 'warning');
+        return;
+      }
+      if (note.length < 10) {
+        showAdminToast('Hoàn tiền đơn đã Hoàn tất yêu cầu lý do chi tiết tối thiểu 10 ký tự.', 'warning');
+        return;
+      }
+      payload.confirm_post_completion_refund = 1;
+    } else if (note.length < 5) {
+      showAdminToast('Vui lòng nhập lý do hoàn tiền rõ ràng (tối thiểu 5 ký tự).', 'warning');
+      return;
+    }
     payload.amount = Number(amount || 0);
     payload.reason = note;
   }

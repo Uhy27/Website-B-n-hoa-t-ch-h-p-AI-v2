@@ -281,8 +281,20 @@ try {
         }
 
         if ($action === 'refund' || $action === 'refund_payment') {
+            $roleName = strtolower(trim((string)($_SESSION['role_name'] ?? '')));
+            if (!in_array($roleName, ['admin', 'manager'], true)) {
+                json_response(['success' => false, 'message' => 'Bạn không có quyền thực hiện hoàn tiền giao dịch.'], 403);
+            }
             $refundAmt = isset($in['amount']) && $in['amount'] !== '' ? (float)$in['amount'] : 0.0;
-            $res = RefundService::createRefund($pdo, $orderId, $refundAmt, $note ?: 'Hoàn tiền theo yêu cầu quản trị viên', $adminId);
+            $res = RefundService::createRefund(
+                $pdo,
+                $orderId,
+                $refundAmt,
+                $note,
+                $adminId,
+                $roleName,
+                ['confirm_post_completion_refund' => !empty($in['confirm_post_completion_refund'])]
+            );
             json_response(['success' => true, 'message' => $res['message'], 'data' => $res]);
         }
 
@@ -302,6 +314,12 @@ try {
     }
 
     json_response(['success' => false, 'message' => 'Phương thức HTTP không được hỗ trợ.'], 405);
+} catch (DomainException $e) {
+    if (isset($pdo) && $pdo instanceof PDO && $pdo->inTransaction()) {
+        $pdo->rollBack();
+    }
+    $code = in_array((int)$e->getCode(), [403, 409], true) ? (int)$e->getCode() : 409;
+    json_response(['success' => false, 'message' => $e->getMessage()], $code);
 } catch (InvalidArgumentException $e) {
     if (isset($pdo) && $pdo instanceof PDO && $pdo->inTransaction()) {
         $pdo->rollBack();

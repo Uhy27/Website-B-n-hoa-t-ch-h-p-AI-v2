@@ -7,11 +7,19 @@ declare(strict_types=1);
  */
 class RefundService
 {
-    public static function createRefund(PDO $pdo, int $orderId, float $amount, string $reason, int $adminId): array
+    public static function createRefund(
+        PDO $pdo,
+        int $orderId,
+        float $amount,
+        string $reason,
+        int $adminId,
+        string $roleName = 'admin',
+        array $options = []
+    ): array
     {
         $cleanReason = sanitize_string($reason, 255);
-        if ($orderId <= 0 || $cleanReason === '') {
-            throw new InvalidArgumentException('Vui lòng chọn đơn hàng và nhập lý do hoàn tiền rõ ràng.');
+        if ($orderId <= 0 || mb_strlen($cleanReason, 'UTF-8') < 5) {
+            throw new InvalidArgumentException('Vui lòng chọn đơn hàng và nhập lý do hoàn tiền rõ ràng (tối thiểu 5 ký tự).');
         }
 
         $pdo->beginTransaction();
@@ -22,6 +30,23 @@ class RefundService
         if (!$order) {
             $pdo->rollBack();
             throw new InvalidArgumentException('Đơn hàng không tồn tại.');
+        }
+
+        // Quy trình hoàn tiền sau khi đơn hàng đã Hoàn tất: bắt buộc quyền ADMIN + xác nhận đặc biệt + lý do chi tiết
+        $isPostCompletion = strtolower((string)($order['order_status'] ?? '')) === 'completed';
+        if ($isPostCompletion) {
+            if (strtolower(trim($roleName)) !== 'admin') {
+                $pdo->rollBack();
+                throw new DomainException('Chỉ Quản trị viên (Admin) mới có quyền hoàn tiền cho đơn hàng đã Hoàn tất.', 403);
+            }
+            if (empty($options['confirm_post_completion_refund'])) {
+                $pdo->rollBack();
+                throw new DomainException('Đơn hàng đã Hoàn tất: bắt buộc xác nhận quy trình hoàn tiền sau hoàn tất (Admin).', 409);
+            }
+            if (mb_strlen($cleanReason, 'UTF-8') < 10) {
+                $pdo->rollBack();
+                throw new InvalidArgumentException('Hoàn tiền cho đơn hàng đã Hoàn tất yêu cầu lý do chi tiết (tối thiểu 10 ký tự).');
+            }
         }
 
         $pStmt = $pdo->prepare("SELECT * FROM payments WHERE order_id = :oid AND status IN ('paid', 'partially_refunded') ORDER BY id DESC LIMIT 1 FOR UPDATE");
@@ -117,15 +142,16 @@ class RefundService
             ':pay'  => !empty($gwRes['raw_response']) ? json_encode($gwRes['raw_response'], JSON_UNESCAPED_UNICODE) : null,
         ]);
 
+        $refundPrefix = $isPostCompletion ? '[Hoàn tiền sau hoàn tất - Admin] ' : '';
         $pdo->prepare("INSERT INTO order_status_history (order_id, status, note, created_by) VALUES (:oid, :st, :n, :uid)")
             ->execute([
                 ':oid'  => $orderId,
                 ':st'   => $order['order_status'],
-                ':n'    => "Hoàn tiền " . number_format($reqAmount, 0, ',', '.') . "₫ ({$newPayStatus}): {$cleanReason}",
+                ':n'    => "{$refundPrefix}Hoàn tiền " . number_format($reqAmount, 0, ',', '.') . "₫ ({$newPayStatus}): {$cleanReason}",
                 ':uid'  => $adminId > 0 ? $adminId : null,
             ]);
 
-        log_activity($adminId ?: null, 'refund_payment', 'refunds', $refundId, "Hoàn tiền {$reqAmount}₫ cho đơn #{$order['order_code']}: {$cleanReason}");
+        log_activity($adminId ?: null, 'refund_payment', 'refunds', $refundId, "{$refundPrefix}Hoàn tiền {$reqAmount}₫ cho đơn #{$order['order_code']}: {$cleanReason}");
         $pdo->commit();
 
         return [

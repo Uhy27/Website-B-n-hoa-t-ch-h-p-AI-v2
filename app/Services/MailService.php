@@ -15,6 +15,50 @@ if (is_file($vendorAutoload)) {
  */
 class MailService
 {
+    private const PLACEHOLDER_EMAILS = [
+        'your_email@gmail.com',
+        'your_google_app_password',
+        'example@gmail.com',
+        'contact@bloomora.vn',
+        'admin@bloomora.vn',
+    ];
+
+    /**
+     * Xác định địa chỉ email Admin nhận thông báo liên hệ/tư vấn.
+     * Tuyệt đối chỉ lấy từ cấu hình hệ thống (env / store_settings), không bao giờ lấy email khách hàng hay session user.
+     */
+    private function resolveAdminReceiverEmail(string $fromEmail, string $username): string
+    {
+        $candidates = [
+            trim((string)bloomora_env('CONTACT_RECEIVER_EMAIL', '')),
+            trim((string)bloomora_env('ADMIN_EMAIL', '')),
+        ];
+
+        try {
+            $storeInfo = bloomora_get_store_info();
+            $storeEmail = trim((string)($storeInfo['store_email'] ?? ''));
+            if ($storeEmail !== '' && !in_array(strtolower($storeEmail), self::PLACEHOLDER_EMAILS, true)) {
+                $candidates[] = $storeEmail;
+            }
+        } catch (Throwable $e) {
+        }
+
+        $candidates[] = $fromEmail;
+        $candidates[] = $username;
+
+        foreach ($candidates as $email) {
+            if (
+                $email !== ''
+                && !in_array(strtolower($email), self::PLACEHOLDER_EMAILS, true)
+                && filter_var($email, FILTER_VALIDATE_EMAIL)
+            ) {
+                return $email;
+            }
+        }
+
+        return '';
+    }
+
     /**
      * Đọc cấu hình SMTP từ .env. Không bao giờ hardcode thông tin tài khoản.
      */
@@ -27,7 +71,8 @@ class MailService
         $encryption = strtolower(trim((string)bloomora_env('MAIL_ENCRYPTION', 'tls')));
         $fromEmail  = trim((string)bloomora_env('MAIL_FROM_ADDRESS', $username));
         $fromName   = trim((string)bloomora_env('MAIL_FROM_NAME', 'Bloomora'));
-        $receiver   = trim((string)bloomora_env('CONTACT_RECEIVER_EMAIL', $fromEmail ?: $username));
+        $resolvedFrom = $fromEmail !== '' ? $fromEmail : $username;
+        $receiver   = $this->resolveAdminReceiverEmail($resolvedFrom, $username);
 
         return [
             'host'       => $host !== '' ? $host : 'smtp.gmail.com',
@@ -35,10 +80,18 @@ class MailService
             'username'   => $username,
             'password'   => $password,
             'encryption' => $encryption,
-            'from_email' => $fromEmail !== '' ? $fromEmail : $username,
+            'from_email' => $resolvedFrom,
             'from_name'  => $fromName !== '' ? $fromName : 'Bloomora',
             'receiver'   => $receiver,
         ];
+    }
+
+    /**
+     * Trả về email Admin đang được cấu hình nhận thông báo liên hệ/tư vấn.
+     */
+    public function getAdminReceiverEmail(): string
+    {
+        return $this->getConfig()['receiver'];
     }
 
     /**
@@ -99,6 +152,7 @@ class MailService
 
         $cfg = $this->getConfig();
 
+        $contactId     = isset($contact['contact_id']) ? (int)$contact['contact_id'] : 0;
         $customerName  = $this->sanitizeHeaderValue((string)($contact['full_name'] ?? 'Khách hàng'));
         $customerEmail = $this->sanitizeHeaderValue((string)($contact['email'] ?? ''));
         $subjectTopic  = $this->sanitizeHeaderValue((string)($contact['subject'] ?? 'Khác'));
@@ -115,8 +169,9 @@ class MailService
             ];
         }
 
-        $mailSubject = '[BLOOMORA CONTACT] - ' . $subjectTopic;
+        $mailSubject = '[BLOOMORA CONTACT]' . ($contactId > 0 ? " #{$contactId}" : '') . ' - ' . $subjectTopic;
         $htmlBody    = $this->buildContactHtmlEmail([
+            'contact_id' => $contactId > 0 ? ('#' . $contactId) : 'Mới',
             'full_name'  => $customerName,
             'email'      => $customerEmail,
             'phone'      => $phone !== '' ? $phone : 'Không cung cấp',
@@ -126,15 +181,16 @@ class MailService
             'created_at' => $submittedAt,
         ]);
 
-        $plainBody = "BLOOMORA - THÔNG TIN LIÊN HỆ MỚI\n"
+        $plainBody = "BLOOMORA - THÔNG TIN LIÊN HỆ / TƯ VẤN MỚI\n"
             . "====================================\n"
+            . ($contactId > 0 ? "Mã yêu cầu: #{$contactId}\n" : '')
             . "Họ và tên: {$customerName}\n"
-            . "Email: {$customerEmail}\n"
+            . "Email khách hàng: {$customerEmail}\n"
             . "Số điện thoại: " . ($phone !== '' ? $phone : 'Không cung cấp') . "\n"
             . "Chủ đề: {$subjectTopic}\n"
             . "Mã đơn hàng: " . ($orderCode !== '' ? $orderCode : 'Không có') . "\n"
             . "Thời gian gửi: {$submittedAt}\n\n"
-            . "Nội dung liên hệ:\n{$messageRaw}\n";
+            . "Nội dung tư vấn / liên hệ:\n{$messageRaw}\n";
 
         $mail = new PHPMailer(true);
         try {
@@ -154,10 +210,12 @@ class MailService
                 $mail->SMTPSecure = PHPMailer::ENCRYPTION_STARTTLS;
             }
 
-            // Luôn dùng Gmail của cửa hàng làm From, không cho phép khách giả mạo From
+            // Luôn xóa mọi người nhận trước đó và chỉ gửi duy nhất đến email ADMIN đã cấu hình
+            $mail->clearAllRecipients();
+            $mail->clearReplyTos();
             $mail->setFrom($cfg['from_email'], $cfg['from_name']);
-            $mail->addAddress($cfg['receiver'], $cfg['from_name']);
-            // Cấu hình Reply-To là email khách hàng để nhân viên nhấn Reply trực tiếp trên Gmail
+            $mail->addAddress($cfg['receiver'], $cfg['from_name'] . ' Admin');
+            // Reply-To là email khách hàng để Admin nhấn Reply phản hồi trực tiếp (không gửi To về khách hàng)
             $mail->addReplyTo($customerEmail, $customerName);
 
             $mail->isHTML(true);
@@ -170,6 +228,7 @@ class MailService
             return [
                 'ok'           => true,
                 'email_status' => 'SENT',
+                'receiver'     => $cfg['receiver'],
                 'error'        => null,
             ];
         } catch (PHPMailerException $e) {
@@ -206,6 +265,7 @@ class MailService
     {
         $esc = static fn(string $v): string => htmlspecialchars($v, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 
+        $contactId = $esc((string)($data['contact_id'] ?? 'Mới'));
         $name      = $esc($data['full_name']);
         $email     = $esc($data['email']);
         $phone     = $esc($data['phone']);
@@ -239,6 +299,10 @@ class MailService
               </p>
 
               <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="border-collapse:collapse;margin-bottom:20px;background:#fffdfb;border:1px solid #f0e6de;border-radius:12px;">
+                <tr>
+                  <td style="padding:10px 14px;border-bottom:1px solid #f5ece5;width:155px;font-size:13px;font-weight:600;color:#78716c;">Mã yêu cầu</td>
+                  <td style="padding:10px 14px;border-bottom:1px solid #f5ece5;font-size:13px;font-family:Consolas,monospace;font-weight:700;color:#be123c;">{$contactId}</td>
+                </tr>
                 <tr>
                   <td style="padding:10px 14px;border-bottom:1px solid #f5ece5;width:155px;font-size:13px;font-weight:600;color:#78716c;">Họ và tên</td>
                   <td style="padding:10px 14px;border-bottom:1px solid #f5ece5;font-size:13px;font-weight:700;color:#1c1917;">{$name}</td>

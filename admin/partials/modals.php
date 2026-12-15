@@ -1371,6 +1371,16 @@ if (!defined('BLOOMORA_ADMIN_ENTRY')) {
           <label class="block font-semibold text-stone-700 mb-1">Ghi Chú / Lý Do Nghiệp Vụ:</label>
           <textarea id="payActionNote" rows="2" placeholder="Nhập lý do chi tiết phục vụ kiểm toán..." class="w-full bg-stone-50 border border-stone-300 rounded-xl px-3 py-2 text-stone-800 focus:outline-none focus:ring-1 focus:ring-rose-500"></textarea>
         </div>
+        <div id="payActionPostCompleteGroup" class="hidden p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 space-y-2">
+          <div class="font-bold text-[11px] flex items-center gap-1.5">
+            <i class="ph ph-warning-circle text-amber-600 text-base"></i>
+            <span>Quy trình đặc biệt: Hoàn tiền sau khi đơn hàng đã Hoàn tất (Chỉ Admin)</span>
+          </div>
+          <label class="flex items-start gap-2 text-[11px] cursor-pointer">
+            <input type="checkbox" id="payActionPostCompleteConfirm" class="mt-0.5 rounded border-amber-400 text-rose-600 focus:ring-rose-500" />
+            <span>Tôi xác nhận đã kiểm tra khiếu nại/bằng chứng thực tế và chịu trách nhiệm hoàn tiền cho đơn đã Hoàn tất này (bắt buộc nhập lý do tối thiểu 10 ký tự).</span>
+          </label>
+        </div>
 
         <div class="pt-3 border-t border-stone-100 flex justify-end space-x-2">
           <button type="button" onclick="closePaymentActionModal()" class="px-4 py-2 bg-stone-100 hover:bg-stone-200 text-stone-700 rounded-xl font-semibold">Đóng</button>

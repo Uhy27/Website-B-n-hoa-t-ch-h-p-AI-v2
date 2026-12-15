@@ -243,7 +243,8 @@ class ProductRecommendationService {
             $p['score'] = round($totalScore, 1);
             $p['match_reasons'] = array_slice(array_unique($matchReasons), 0, 3);
             $p['formatted_price'] = number_format((float)$p['price'], 0, ',', '.') . 'đ';
-            $p['product_url'] = '/index.html#product-' . $p['id'];
+            $slug = trim((string)($p['slug'] ?? ''));
+            $p['product_url'] = $slug !== '' ? ('product.php?slug=' . rawurlencode($slug)) : ('product.php?id=' . (int)$p['id']);
 
             $scoredProducts[] = $p;
         }

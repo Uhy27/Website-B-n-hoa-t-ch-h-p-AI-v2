@@ -45,6 +45,18 @@ class OrderManagementService
         'cancelled'       => [],
     ];
 
+    public const ALLOWED_PAYMENT_TRANSITIONS = [
+        'unpaid'             => ['pending', 'processing', 'paid', 'failed', 'cancelled'],
+        'pending'            => ['processing', 'paid', 'failed', 'expired', 'cancelled'],
+        'processing'         => ['paid', 'failed', 'expired', 'cancelled'],
+        'paid'               => ['partially_refunded', 'refunded'],
+        'partially_refunded' => ['refunded'],
+        'failed'             => ['pending', 'processing', 'paid', 'cancelled'],
+        'expired'            => ['pending', 'paid', 'cancelled'],
+        'cancelled'          => ['pending', 'paid'],
+        'refunded'           => [],
+    ];
+
     public const ORDER_STATUS_LABELS = [
         'pending_payment' => 'Chờ thanh toán (PENDING)',
         'received'        => 'Tiếp nhận (PENDING)',
@@ -292,6 +304,29 @@ class OrderManagementService
         return in_array($to, $allowed, true);
     }
 
+    public static function canTransitionPaymentStatus(string $from, string $to, string $orderStatus): bool
+    {
+        if ($from === $to) {
+            return true;
+        }
+        // Đơn đã Hoàn tất: khóa thay đổi trạng thái thanh toán trực tiếp
+        if ($orderStatus === 'completed') {
+            return false;
+        }
+        // Đơn đã Hủy: chỉ cho phép hoàn tiền nếu trước đó đã thu tiền
+        if ($orderStatus === 'cancelled') {
+            if ($from === 'paid') {
+                return in_array($to, ['partially_refunded', 'refunded'], true);
+            }
+            if ($from === 'partially_refunded') {
+                return $to === 'refunded';
+            }
+            return false;
+        }
+        $allowed = self::ALLOWED_PAYMENT_TRANSITIONS[$from] ?? [];
+        return in_array($to, $allowed, true);
+    }
+
     /**
      * Đổi trạng thái đơn hàng trực tiếp kèm kiểm tra state machine, hoàn kho 1 lần duy nhất & ghi log.
      */
@@ -351,6 +386,41 @@ class OrderManagementService
                 ];
             }
 
+            $curPayStatus = strtolower((string)($order['payment_status'] ?? 'unpaid'));
+            $curPayMethod = strtolower((string)($order['payment_method'] ?? 'cod'));
+
+            // Ngăn trạng thái mâu thuẫn giữa thanh toán và tiến trình đơn hàng
+            if ($curPayStatus === 'refunded' && $newStatus !== 'cancelled') {
+                $pdo->rollBack();
+                return [
+                    'ok'      => false,
+                    'http'    => 409,
+                    'code'    => 'CONFLICTING_PAYMENT_STATUS',
+                    'message' => "Đơn hàng #{$order['order_code']} đã hoàn tiền toàn bộ, không thể chuyển sang trạng thái đang xử lý hoặc Hoàn tất.",
+                ];
+            }
+
+            if ($newStatus === 'completed') {
+                if (in_array($curPayStatus, ['refunded', 'partially_refunded'], true)) {
+                    $pdo->rollBack();
+                    return [
+                        'ok'      => false,
+                        'http'    => 409,
+                        'code'    => 'CONFLICTING_PAYMENT_STATUS',
+                        'message' => "Đơn hàng #{$order['order_code']} đã phát sinh hoàn tiền, không thể chuyển sang trạng thái Hoàn tất.",
+                    ];
+                }
+                if ($curPayMethod !== 'cod' && $curPayStatus !== 'paid') {
+                    $pdo->rollBack();
+                    return [
+                        'ok'      => false,
+                        'http'    => 409,
+                        'code'    => 'UNPAID_ONLINE_ORDER',
+                        'message' => "Đơn thanh toán online #{$order['order_code']} chưa được xác nhận Đã thanh toán, không thể chuyển sang Hoàn tất.",
+                    ];
+                }
+            }
+
             $updateSql = "UPDATE orders SET order_status = :status";
             $params = [':status' => $newStatus, ':id' => $orderId];
 
@@ -360,9 +430,9 @@ class OrderManagementService
                 $params[':photo'] = $photoProof;
             }
 
-            // Chỉ tự động ghi nhận đã thu tiền khi COD hoàn tất giao hàng
+            // Chỉ tự động ghi nhận đã thu tiền khi COD chưa thanh toán hoàn tất giao hàng
             $paymentChangedToPaid = false;
-            if ($newStatus === 'completed' && ($order['payment_method'] ?? '') === 'cod' && ($order['payment_status'] ?? '') !== 'paid') {
+            if ($newStatus === 'completed' && $curPayMethod === 'cod' && !in_array($curPayStatus, ['paid', 'refunded', 'partially_refunded'], true)) {
                 $nowStr = bloomora_now();
                 $updateSql .= ", payment_status = 'paid', paid_amount = total_amount, payment_confirmed_at = COALESCE(payment_confirmed_at, :pcat)";
                 $params[':pcat'] = $nowStr;
@@ -464,7 +534,8 @@ class OrderManagementService
                 return ['ok' => false, 'http' => 404, 'message' => 'Không tìm thấy đơn hàng.'];
             }
 
-            $oldPayStatus = (string)$order['payment_status'];
+            $oldPayStatus = strtolower((string)$order['payment_status']);
+            $orderStatus  = strtolower((string)$order['order_status']);
             $method       = strtolower((string)$order['payment_method']);
 
             if ($oldPayStatus === $newPayStatus) {
@@ -472,9 +543,29 @@ class OrderManagementService
                 return ['ok' => true, 'http' => 200, 'message' => 'Trạng thái thanh toán giữ nguyên.', 'payment_status' => $newPayStatus];
             }
 
+            if ($orderStatus === 'completed') {
+                $pdo->rollBack();
+                return [
+                    'ok'      => false,
+                    'http'    => 409,
+                    'code'    => 'ORDER_COMPLETED_LOCKED',
+                    'message' => 'Đơn hàng đã Hoàn tất không cho phép thay đổi trạng thái thanh toán trực tiếp. Nếu cần hoàn tiền sau hoàn tất, vui lòng thực hiện qua quy trình Hoàn tiền riêng (mục Quản lý Thanh toán) với quyền Quản trị viên (Admin).',
+                ];
+            }
+
             if ($oldPayStatus === 'refunded') {
                 $pdo->rollBack();
                 return ['ok' => false, 'http' => 409, 'message' => 'Đơn hàng đã hoàn tiền toàn bộ, không thể thay đổi trạng thái thanh toán.'];
+            }
+
+            if (!self::canTransitionPaymentStatus($oldPayStatus, $newPayStatus, $orderStatus)) {
+                $pdo->rollBack();
+                return [
+                    'ok'      => false,
+                    'http'    => 409,
+                    'code'    => 'INVALID_PAYMENT_TRANSITION',
+                    'message' => "Không cho phép chuyển trạng thái thanh toán từ \"{$oldPayStatus}\" sang \"{$newPayStatus}\" khi đơn hàng đang ở trạng thái \"{$orderStatus}\".",
+                ];
             }
 
             if (in_array($newPayStatus, ['refunded', 'partially_refunded'], true)) {
@@ -489,6 +580,15 @@ class OrderManagementService
                         'http'    => 409,
                         'code'    => 'CONFIRM_REFUND',
                         'message' => "Xác nhận chuyển trạng thái sang hoàn tiền cho đơn #{$order['order_code']}?",
+                    ];
+                }
+                if (mb_strlen($reason, 'UTF-8') < 5) {
+                    $pdo->rollBack();
+                    return [
+                        'ok'      => false,
+                        'http'    => 422,
+                        'code'    => 'REQUIRE_REFUND_REASON',
+                        'message' => 'Vui lòng nhập lý do hoàn tiền rõ ràng (tối thiểu 5 ký tự).',
                     ];
                 }
             }

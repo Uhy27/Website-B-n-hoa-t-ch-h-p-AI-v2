@@ -42,6 +42,7 @@ $adminRole = $roleLabels[$rawRole] ?? 'Nhân Viên';
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="csrf-token" content="<?= htmlspecialchars(csrf_token(), ENT_QUOTES, 'UTF-8') ?>">
+  <script>window.BLOOMORA_ADMIN_ROLE = <?= json_encode($rawRole) ?>;</script>
   <title>Bloomora Admin 2.0 | Trung Tâm Điều Hành Quản Trị Hoa Tươi</title>
 
   <!-- Google Fonts Chuẩn Tiếng Việt -->

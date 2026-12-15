@@ -54,7 +54,15 @@ window.renderOrdersTable = function (orders) {
   }
 
   tbody.innerHTML = orders.map((o) => {
-    const allowedNext = ORDER_TRANSITIONS_UI[o.order_status] || [];
+    const rawAllowedNext = ORDER_TRANSITIONS_UI[o.order_status] || [];
+    const allowedNext = rawAllowedNext.filter((stKey) => {
+      if (o.payment_status === 'refunded' && stKey !== 'cancelled') return false;
+      if (stKey === 'completed') {
+        if (o.payment_status === 'refunded' || o.payment_status === 'partially_refunded') return false;
+        if (o.payment_method !== 'cod' && o.payment_status !== 'paid') return false;
+      }
+      return true;
+    });
     const isTerminalOrder = ['completed', 'cancelled'].includes(o.order_status);
 
     const orderOptionsHtml = Object.keys(ORDER_OPTION_LABELS).map((stKey) => {
@@ -70,7 +78,10 @@ window.renderOrdersTable = function (orders) {
       return `<option value="${pKey}" ${isCurrent ? 'selected' : ''}>${PAYMENT_OPTION_LABELS[pKey] || pKey}</option>`;
     }).join('');
 
-    const paySelectDisabled = o.payment_status === 'refunded';
+    const paySelectDisabled = allowedPayChoices.length <= 1;
+    const payLockTitle = o.order_status === 'completed'
+      ? 'Đơn hàng đã Hoàn tất — khóa đổi trạng thái thanh toán trực tiếp. Nếu cần hoàn tiền sau hoàn tất, Admin thực hiện tại mục Thanh toán.'
+      : (o.payment_status === 'refunded' ? 'Đơn hàng đã hoàn tiền toàn bộ.' : '');
     const methodLabel = (PAYMENT_METHOD_MAP[o.payment_method]?.text || o.payment_method || '').toUpperCase();
 
     return `
@@ -94,8 +105,9 @@ window.renderOrdersTable = function (orders) {
             <select
               data-prev-val="${escapeHtml(o.payment_status)}"
               ${paySelectDisabled ? 'disabled' : ''}
+              ${payLockTitle ? `title="${escapeHtml(payLockTitle)}"` : ''}
               onchange="handleInlinePaymentStatusChange(${Number(o.id)}, this)"
-              class="text-[11px] font-semibold rounded-xl px-2.5 py-1.5 border ${getPaySelectClass(o.payment_status)} focus:outline-none focus:ring-1 focus:ring-rose-500 disabled:opacity-60">
+              class="text-[11px] font-semibold rounded-xl px-2.5 py-1.5 border ${getPaySelectClass(o.payment_status)} focus:outline-none focus:ring-1 focus:ring-rose-500 disabled:opacity-60 disabled:cursor-not-allowed">
               ${payOptionsHtml}
             </select>
             <i id="pay-spin-${o.id}" class="ph ph-spinner animate-spin text-rose-600 hidden"></i>
@@ -130,7 +142,15 @@ window.renderOrdersTable = function (orders) {
 
 function buildAllowedPaymentChoices(o) {
   const cur = o.payment_status;
+  // Đơn đã Hoàn tất: khóa toàn bộ thay đổi trạng thái thanh toán trực tiếp trên bảng đơn hàng
+  if (o.order_status === 'completed') return [cur];
   if (cur === 'refunded') return ['refunded'];
+  // Đơn đã Hủy: chỉ cho phép hoàn tiền nếu đã thu tiền trước đó
+  if (o.order_status === 'cancelled') {
+    if (cur === 'paid') return ['paid', 'partially_refunded', 'refunded'];
+    if (cur === 'partially_refunded') return ['partially_refunded', 'refunded'];
+    return [cur];
+  }
   if (cur === 'paid') return ['paid', 'partially_refunded', 'refunded'];
   if (cur === 'partially_refunded') return ['partially_refunded', 'refunded'];
   if (o.payment_method === 'cod') return Array.from(new Set([cur, 'unpaid', 'paid', 'failed']));
@@ -207,6 +227,12 @@ async function handleInlinePaymentStatusChange(orderId, selectEl) {
   const nextVal = selectEl.value;
   const order = (currentOrders || []).find(x => Number(x.id) === Number(orderId));
   const spin = document.getElementById(`pay-spin-${orderId}`);
+
+  if (order && order.order_status === 'completed') {
+    selectEl.value = prevVal;
+    showAdminToast('Đơn hàng đã Hoàn tất không thể đổi trạng thái thanh toán trực tiếp. Admin vui lòng dùng quy trình Hoàn tiền tại mục Thanh toán.', 'warning');
+    return;
+  }
 
   let transactionRef = '';
   let reason = '';

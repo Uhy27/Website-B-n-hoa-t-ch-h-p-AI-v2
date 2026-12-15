@@ -42,7 +42,7 @@ class ProductContextService
             return ['found' => false, 'items' => []];
         }
 
-        $sql = "SELECT p.id, p.sku, p.name, p.short_description, p.price, p.sale_price,
+        $sql = "SELECT p.id, p.sku, p.name, p.slug, p.short_description, p.price, p.sale_price,
                        p.stock_quantity, p.reserved_quantity, p.stock_status, p.prep_time,
                        p.delivery_conditions, p.primary_flower, p.color_name, p.product_form,
                        p.thumbnail, p.rating, p.reviews_count, c.name AS category_name
@@ -75,10 +75,12 @@ class ProductContextService
                 ? (float)$row['sale_price'] : null;
             $effectivePrice = $salePrice ?? (float)$row['price'];
 
+            $slug = trim((string)($row['slug'] ?? ''));
             $items[] = [
                 'id'                      => (int)$row['id'],
                 'sku'                     => $row['sku'],
                 'name'                    => $row['name'],
+                'slug'                    => $slug,
                 'category_name'           => $row['category_name'] ?? 'Hoa tươi',
                 'price'                   => (float)$row['price'],
                 'sale_price'              => $salePrice,
@@ -96,7 +98,7 @@ class ProductContextService
                 'thumbnail'               => $row['thumbnail'],
                 'rating'                  => (float)$row['rating'],
                 'reviews_count'           => (int)$row['reviews_count'],
-                'product_url'             => 'index.php#product-' . (int)$row['id'],
+                'product_url'             => $slug !== '' ? ('product.php?slug=' . rawurlencode($slug)) : ('product.php?id=' . (int)$row['id']),
             ];
         }
 
@@ -141,7 +143,7 @@ class ProductContextService
         }
 
         $pStmt = $this->pdo->query(
-            "SELECT p.id, p.sku, p.name, p.price, p.sale_price, p.stock_quantity,
+            "SELECT p.id, p.sku, p.name, p.slug, p.price, p.sale_price, p.stock_quantity,
                     p.stock_status, p.primary_flower, p.thumbnail, p.rating,
                     p.reviews_count, c.name AS category_name
              FROM products p
@@ -218,10 +220,12 @@ class ProductContextService
             $salePrice = ($rawSale !== null && $rawSale > 0 && $rawSale < $price) ? $rawSale : null;
             $effectivePrice = $salePrice ?? $price;
 
+            $slug = trim((string)($p['slug'] ?? ''));
             $cards[] = [
                 'id'                       => (int)$p['id'],
                 'sku'                      => (string)($p['sku'] ?? ''),
                 'name'                     => (string)$p['name'],
+                'slug'                     => $slug,
                 'category_name'            => (string)($p['category_name'] ?? 'Hoa tươi'),
                 'primary_flower'           => (string)($p['primary_flower'] ?? ''),
                 'price'                    => $price,
@@ -236,7 +240,7 @@ class ProductContextService
                 'reviews_count'            => (int)($p['reviews_count'] ?? 0),
                 'score'                    => isset($p['score']) ? (float)$p['score'] : null,
                 'match_reasons'            => is_array($p['match_reasons'] ?? null) ? $p['match_reasons'] : [],
-                'product_url'              => 'index.php#product-' . (int)$p['id'],
+                'product_url'              => $slug !== '' ? ('product.php?slug=' . rawurlencode($slug)) : ('product.php?id=' . (int)$p['id']),
             ];
         }
         return $cards;
