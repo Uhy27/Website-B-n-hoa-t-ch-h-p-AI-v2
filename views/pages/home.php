@@ -46,72 +46,139 @@
           </div>
         </div>
 
-        <!-- Cột Hộp TÌM HOA NHANH THEO YÊU CẦU -->
+        <!-- Cột Ảnh Bìa Bộ Sưu Tập Hoa (Slider chuyển ảnh mượt) -->
         <div class="lg:col-span-5">
-          <div class="glass-card p-6 rounded-3xl shadow-xl shadow-rose-900/5 border border-white">
-            <div class="mb-4 pb-3 border-b border-stone-200">
-              <h3 class="text-stone-900 font-bold text-base">TÌM HOA NHANH THEO Ý BẠN</h3>
-              <span class="text-[11px] text-stone-400 font-normal">Chọn mẫu hoa ưng ý chỉ trong 5 giây</span>
-            </div>
-
-            <div class="space-y-3.5">
-              <!-- Chọn Dịp tặng hoa -->
-              <div>
-                <label class="block text-xs font-semibold text-stone-700 mb-1">1. Bạn muốn tặng hoa dịp gì?</label>
-                <select id="heroOccasionSelect"
-                  class="w-full bg-white border border-stone-300 rounded-xl px-3.5 py-2.5 text-xs text-stone-800 font-medium focus:ring-2 focus:ring-rose-500 focus:outline-none">
-                  <option value="all">Tất cả các dịp</option>
-                  <option value="sinh-nhat">Hoa Sinh Nhật (Bó hoa / Giỏ sang trọng)</option>
-                  <option value="tinh-yeu">Hoa Tình Yêu & Lãng Mạn (99 Hoa hồng, Juliet)</option>
-                  <option value="khai-truong">Hoa Khai Trương (Kệ / Lẵng phát tài)</option>
-                  <option value="tot-nghiep">Hoa Tốt Nghiệp & Tri Ân Thầy Cô</option>
-                  <option value="ky-niem">Hoa Kỷ Niệm & Ngày Hạnh Phúc</option>
-                  <option value="chia-buon">Hoa Tang Lễ & Chia Buồn Thành Kính</option>
-                  <option value="hoa-theo-mua">Hoa Theo Mùa & Dịp Lễ Hội</option>
-                  <option value="thiet-ke-dac-biet">Giỏ Hoa, Hộp Hoa & Thiết Kế Đặc Biệt</option>
-                </select>
+          <?php
+          $heroSlides = [
+            [
+              'img'   => 'uploads/products/bouquets/PRD005/main.webp',
+              'badge' => 'Bộ Sưu Tập Bó Hoa',
+              'title' => 'Bó Hoa Tươi Nắng Ban Mai',
+              'sub'   => 'Thiết kế bó tay tinh tế, giao hỏa tốc 60 phút',
+              'cat'   => 'sinh-nhat',
+            ],
+            [
+              'img'   => 'uploads/products/flower-stands/PRD001/main.webp',
+              'badge' => 'Kệ Hoa Khai Trương',
+              'title' => 'Kệ Khai Trương Đại Cát Đại Lợi',
+              'sub'   => 'Tặng kèm băng rôn in vi tính cao cấp miễn phí',
+              'cat'   => 'khai-truong',
+            ],
+            [
+              'img'   => 'uploads/products/orchid-pots/PRD013/main.webp',
+              'badge' => 'Chậu Lan Hồ Điệp VIP',
+              'title' => 'Lan Hồ Điệp Phú Quý Bình An',
+              'sub'   => 'Chậu sứ Bát Tràng sang trọng, tươi bền trên 6 tuần',
+              'cat'   => 'thiet-ke-dac-biet',
+            ],
+            [
+              'img'   => 'uploads/products/baskets/PRD003/main.webp',
+              'badge' => 'Giỏ Hoa Nghệ Thuật',
+              'title' => 'Giỏ Hoa Để Bàn Phát Tài',
+              'sub'   => 'Phối hoa tươi Đà Lạt & nhập khẩu mỗi ngày',
+              'cat'   => 'khai-truong',
+            ],
+            [
+              'img'   => 'uploads/products/flower-boxes/PRD029/main.webp',
+              'badge' => 'Hộp Hoa Lãng Mạn',
+              'title' => 'Hộp Hoa Quà Tặng Tinh Tế',
+              'sub'   => 'Chụp ảnh thực tế gửi duyệt trước khi giao',
+              'cat'   => 'tinh-yeu',
+            ],
+          ];
+          ?>
+          <div id="heroFlowerSlider"
+            class="relative rounded-3xl overflow-hidden shadow-2xl shadow-rose-900/15 border-4 border-white aspect-[4/3] sm:aspect-[5/4] bg-stone-200 group select-none">
+            <?php foreach ($heroSlides as $idx => $sl): ?>
+              <div data-hero-slide="<?= $idx ?>"
+                class="hero-slide absolute inset-0 transition-opacity duration-700 ease-out <?= $idx === 0 ? 'opacity-100 z-10' : 'opacity-0 z-0 pointer-events-none' ?>">
+                <img src="<?= htmlspecialchars($sl['img'], ENT_QUOTES, 'UTF-8') ?>"
+                  alt="<?= htmlspecialchars($sl['title'], ENT_QUOTES, 'UTF-8') ?>"
+                  onerror="bloomoraHandleImgError(this, '<?= htmlspecialchars($sl['title'], ENT_QUOTES, 'UTF-8') ?>')"
+                  class="w-full h-full object-cover object-center" />
+                <div class="absolute inset-0 bg-gradient-to-t from-stone-950/80 via-stone-900/20 to-transparent"></div>
+                <div class="absolute inset-x-0 bottom-0 p-5 sm:p-6 text-white">
+                  <span class="inline-block px-2.5 py-1 rounded-full bg-rose-600/90 text-[10px] font-bold uppercase tracking-wider mb-2">
+                    <?= htmlspecialchars($sl['badge'], ENT_QUOTES, 'UTF-8') ?>
+                  </span>
+                  <h3 class="font-serif-title text-xl sm:text-2xl font-bold leading-snug mb-1">
+                    <?= htmlspecialchars($sl['title'], ENT_QUOTES, 'UTF-8') ?>
+                  </h3>
+                  <div class="flex items-center justify-between gap-3">
+                    <p class="text-xs text-stone-200 line-clamp-1"><?= htmlspecialchars($sl['sub'], ENT_QUOTES, 'UTF-8') ?></p>
+                    <button type="button"
+                      onclick="if(typeof setCategory==='function'){setCategory('<?= htmlspecialchars($sl['cat'], ENT_QUOTES, 'UTF-8') ?>');} if(typeof scrollToProducts==='function'){scrollToProducts();}"
+                      class="shrink-0 px-3 py-1.5 rounded-xl bg-white/95 hover:bg-rose-600 text-stone-900 hover:text-white text-xs font-bold transition shadow">
+                      Xem ngay →
+                    </button>
+                  </div>
+                </div>
               </div>
+            <?php endforeach; ?>
 
-              <!-- Chọn Mức ngân sách -->
-              <div>
-                <label class="block text-xs font-semibold text-stone-700 mb-1">2. Khoảng ngân sách của bạn?</label>
-                <select id="heroBudgetSelect"
-                  class="w-full bg-white border border-stone-300 rounded-xl px-3.5 py-2.5 text-xs text-stone-800 font-medium focus:ring-2 focus:ring-rose-500 focus:outline-none">
-                  <option value="all">Tất cả mức giá</option>
-                  <option value="under-500">Dưới 500.000₫ (Tiết kiệm)</option>
-                  <option value="500-1000">500.000₫ - 1.000.000₫ (Phổ biến nhất)</option>
-                  <option value="1000-2000">1.000.000₫ - 2.000.000₫ (Sang trọng)</option>
-                  <option value="above-2000">Trên 2.000.000₫ (Cao cấp / VIP)</option>
-                </select>
-              </div>
+            <!-- Nút chuyển ảnh Trước / Sau -->
+            <button type="button" id="heroSlidePrev" aria-label="Ảnh trước"
+              class="absolute left-3 top-1/2 -translate-y-1/2 z-20 w-9 h-9 rounded-full bg-white/85 hover:bg-white text-stone-800 shadow-md flex items-center justify-center transition opacity-80 group-hover:opacity-100">
+              <i class="ph ph-caret-left text-lg font-bold"></i>
+            </button>
+            <button type="button" id="heroSlideNext" aria-label="Ảnh tiếp theo"
+              class="absolute right-3 top-1/2 -translate-y-1/2 z-20 w-9 h-9 rounded-full bg-white/85 hover:bg-white text-stone-800 shadow-md flex items-center justify-center transition opacity-80 group-hover:opacity-100">
+              <i class="ph ph-caret-right text-lg font-bold"></i>
+            </button>
 
-              <!-- Chọn Khu vực nhận hoa -->
-              <div>
-                <label for="heroRegionSelect" class="block text-xs font-semibold text-stone-700 mb-1">3. Khu vực giao hoa?</label>
-                <select id="heroRegionSelect"
-                  class="w-full bg-white border border-stone-300 rounded-xl px-3.5 py-2.5 text-xs text-stone-800 font-medium focus:ring-2 focus:ring-rose-500 focus:outline-none">
-                  <option value="Đắk Lắk">Đắk Lắk - Buôn Ma Thuột (Hỏa tốc 60p)</option>
-                  <option value="TP. Hồ Chí Minh">TP. Hồ Chí Minh (Điện hoa đối tác)</option>
-                  <option value="Hà Nội">Hà Nội (Điện hoa đối tác)</option>
-                  <option value="Đà Nẵng & Tây Nguyên">Đà Nẵng &amp; Tây Nguyên</option>
-                  <option value="Toàn quốc">Toàn bộ 63 Tỉnh Thành Việt Nam</option>
-                </select>
-              </div>
-
-              <!-- Nút Tìm hoa ngay -->
-              <button id="heroSearchBtn"
-                class="w-full mt-2 py-3 bg-gradient-to-r from-rose-600 to-rose-700 hover:from-rose-700 hover:to-rose-800 text-white rounded-xl font-bold text-sm shadow-lg shadow-rose-600/30 transition flex items-center justify-center">
-                <span>Tìm Kiếm Mẫu Hoa Phù Hợp</span>
-              </button>
-
-              <!-- Nút Trợ lý AI tư vấn nhanh -->
-              <button type="button" onclick="document.getElementById('bloomora-chat-btn')?.click()"
-                class="w-full py-2.5 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200/80 rounded-xl font-bold text-xs transition flex items-center justify-center gap-1.5">
-                <i class="ph ph-chat-circle-text text-base"></i>
-                <span>Hoặc Hỏi Trợ Lý AI Tìm Hoa Theo Yêu Cầu</span>
-              </button>
+            <!-- Chấm chỉ báo vị trí ảnh -->
+            <div class="absolute top-3.5 right-3.5 z-20 flex items-center gap-1.5 bg-stone-950/35 backdrop-blur-xs px-2.5 py-1.5 rounded-full">
+              <?php foreach ($heroSlides as $idx => $_): ?>
+                <button type="button" data-hero-dot="<?= $idx ?>" aria-label="Chuyển tới ảnh <?= $idx + 1 ?>"
+                  class="h-2 rounded-full transition-all <?= $idx === 0 ? 'w-5 bg-white' : 'w-2 bg-white/55 hover:bg-white/85' ?>"></button>
+              <?php endforeach; ?>
             </div>
           </div>
+
+          <script>
+            (function () {
+              const slider = document.getElementById('heroFlowerSlider');
+              if (!slider) return;
+              const slides = Array.from(slider.querySelectorAll('[data-hero-slide]'));
+              const dots = Array.from(slider.querySelectorAll('[data-hero-dot]'));
+              let idx = 0, timer = null, touchX = null;
+
+              function go(nextIdx) {
+                idx = (nextIdx + slides.length) % slides.length;
+                slides.forEach((el, i) => {
+                  const active = i === idx;
+                  el.classList.toggle('opacity-100', active);
+                  el.classList.toggle('z-10', active);
+                  el.classList.toggle('opacity-0', !active);
+                  el.classList.toggle('z-0', !active);
+                  el.classList.toggle('pointer-events-none', !active);
+                });
+                dots.forEach((d, i) => {
+                  const active = i === idx;
+                  d.classList.toggle('w-5', active);
+                  d.classList.toggle('bg-white', active);
+                  d.classList.toggle('w-2', !active);
+                  d.classList.toggle('bg-white/55', !active);
+                });
+              }
+              function start() { stop(); timer = setInterval(() => go(idx + 1), 4500); }
+              function stop() { if (timer) { clearInterval(timer); timer = null; } }
+
+              document.getElementById('heroSlidePrev')?.addEventListener('click', () => { go(idx - 1); start(); });
+              document.getElementById('heroSlideNext')?.addEventListener('click', () => { go(idx + 1); start(); });
+              dots.forEach((d, i) => d.addEventListener('click', () => { go(i); start(); }));
+              slider.addEventListener('mouseenter', stop);
+              slider.addEventListener('mouseleave', start);
+              slider.addEventListener('touchstart', (e) => { touchX = e.touches?.[0]?.clientX ?? null; }, { passive: true });
+              slider.addEventListener('touchend', (e) => {
+                if (touchX === null) return;
+                const dx = (e.changedTouches?.[0]?.clientX ?? touchX) - touchX;
+                touchX = null;
+                if (Math.abs(dx) > 40) { go(idx + (dx < 0 ? 1 : -1)); start(); }
+              }, { passive: true });
+              start();
+            })();
+          </script>
         </div>
 
       </div>
