@@ -23,14 +23,6 @@ $__navEsc = $__esc ?? static fn(string $v): string => htmlspecialchars($v, ENT_Q
             </a>
           </li>
 
-          <!-- Lan Hồ Điệp -->
-          <li data-nav-cat="lan-ho-diep">
-            <a href="javascript:void(0)" onclick="navFilterCategory('lan-ho-diep', 'Chậu Lan Hồ Điệp Sang Trọng')"
-              class="px-2.5 py-1.5 rounded-lg hover:text-rose-600 hover:bg-rose-50/70 transition-colors flex items-center">
-              <span>Lan Hồ Điệp</span>
-            </a>
-          </li>
-
           <!-- Hoa Tang Lễ -->
           <li data-nav-cat="chia-buon">
             <a href="javascript:void(0)" onclick="navFilterCategory('chia-buon', 'Hoa Tang Lễ & Chia Buồn Thành Kính')"
