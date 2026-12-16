@@ -70,7 +70,7 @@ if (!defined('BLOOMORA_ADMIN_ENTRY')) {
                     <th class="py-3 px-4 font-semibold">Đơn Giá Vốn</th>
                     <th class="py-3 px-4 font-semibold">Nhà Cung Cấp</th>
                     <th class="py-3 px-4 font-semibold">Trạng Thái</th>
-                    <th class="py-3 px-4 font-semibold text-right">Điều Chỉnh Kho</th>
+                    <th class="py-3 px-4 font-semibold text-right">Thao Tác</th>
                   </tr>
                 </thead>
                 <tbody id="materialsTableBody" class="divide-y divide-stone-100">

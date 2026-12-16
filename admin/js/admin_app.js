@@ -2261,8 +2261,14 @@ function renderMaterialsTable(materials) {
           </span>
         </td>
         <td class="py-3 px-4 text-right whitespace-nowrap space-x-1">
-          <button onclick="openMaterialAdjustModal(${m.id})" class="px-2.5 py-1.5 bg-stone-900 hover:bg-black text-white rounded-lg text-xs font-semibold shadow-sm transition">
+          <button type="button" onclick="openMaterialAdjustModal(${m.id})" class="px-2.5 py-1.5 bg-stone-900 hover:bg-black text-white rounded-lg text-xs font-semibold shadow-sm transition" title="Nhập/Xuất kho">
             Điều Chỉnh
+          </button>
+          <button type="button" onclick="openMaterialModal(${m.id})" class="p-1.5 bg-stone-100 hover:bg-stone-200 text-stone-700 rounded-lg transition" title="Sửa vật tư">
+            <i class="ph ph-pencil-simple text-sm"></i>
+          </button>
+          <button type="button" onclick="deleteMaterial(${m.id}, '${escapeHtml(m.name)}')" class="p-1.5 bg-rose-50 hover:bg-rose-100 text-rose-600 rounded-lg transition" title="Xóa vật tư">
+            <i class="ph ph-trash text-sm"></i>
           </button>
         </td>
       </tr>
@@ -2270,16 +2276,31 @@ function renderMaterialsTable(materials) {
   }).join('');
 }
 
-function openMaterialModal() {
-  document.getElementById('matModalTitle').textContent = 'Thêm Nguyên Vật Liệu Hoa Mới';
-  document.getElementById('matEditId').value = '';
-  document.getElementById('matName').value = '';
-  document.getElementById('matSku').value = 'MAT-' + Math.floor(1000 + Math.random() * 9000);
-  document.getElementById('matUnit').value = 'Cành';
-  document.getElementById('matQty').value = '50';
-  document.getElementById('matMinAlert').value = '10';
-  document.getElementById('matCost').value = '15000';
-  document.getElementById('matSupplier').value = '';
+function openMaterialModal(matId = null) {
+  const existing = matId ? (currentMaterials || []).find(x => Number(x.id) === Number(matId)) : null;
+  if (existing) {
+    document.getElementById('matModalTitle').textContent = 'Chỉnh Sửa Nguyên Vật Liệu';
+    document.getElementById('matEditId').value = existing.id;
+    document.getElementById('matName').value = existing.name || '';
+    document.getElementById('matSku').value = existing.sku || '';
+    document.getElementById('matCategory').value = existing.category || 'flower_fresh';
+    document.getElementById('matUnit').value = existing.unit || 'Cành';
+    document.getElementById('matQty').value = existing.stock_quantity ?? 0;
+    document.getElementById('matMinAlert').value = existing.min_stock_alert ?? 10;
+    document.getElementById('matCost').value = existing.cost_per_unit ?? 0;
+    document.getElementById('matSupplier').value = existing.supplier || '';
+  } else {
+    document.getElementById('matModalTitle').textContent = 'Thêm Nguyên Vật Liệu Hoa Mới';
+    document.getElementById('matEditId').value = '';
+    document.getElementById('matName').value = '';
+    document.getElementById('matSku').value = 'MAT-' + Math.floor(1000 + Math.random() * 9000);
+    document.getElementById('matCategory').value = 'flower_fresh';
+    document.getElementById('matUnit').value = 'Cành';
+    document.getElementById('matQty').value = '50';
+    document.getElementById('matMinAlert').value = '10';
+    document.getElementById('matCost').value = '15000';
+    document.getElementById('matSupplier').value = '';
+  }
   document.getElementById('materialModal').classList.remove('hidden');
 }
 
@@ -2289,6 +2310,7 @@ function closeMaterialModal() {
 
 async function handleMaterialSubmit(e) {
   e.preventDefault();
+  const editId = document.getElementById('matEditId').value.trim();
   const payload = {
     name: document.getElementById('matName').value.trim(),
     sku: document.getElementById('matSku').value.trim(),
@@ -2301,21 +2323,38 @@ async function handleMaterialSubmit(e) {
   };
 
   try {
-    const res = await fetch('../api/admin/materials.php', {
-      method: 'POST',
+    const url = editId ? `../api/admin/materials.php?id=${encodeURIComponent(editId)}` : '../api/admin/materials.php';
+    const res = await fetch(url, {
+      method: editId ? 'PUT' : 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(payload)
     });
     const json = await res.json();
     if (json.success) {
-      alert(json.message);
+      showAdminToast(json.message || (editId ? 'Cập nhật vật tư thành công.' : 'Thêm vật tư thành công.'), 'success');
       closeMaterialModal();
       loadMaterialsList();
     } else {
-      alert('Lỗi: ' + json.message);
+      showAdminToast(json.message || 'Không thể lưu nguyên vật liệu.', 'error');
     }
   } catch (err) {
-    alert('Lỗi kết nối máy chủ.');
+    showAdminToast('Lỗi kết nối máy chủ.', 'error');
+  }
+}
+
+async function deleteMaterial(id, name) {
+  if (!confirm(`Bạn có chắc chắn muốn xóa nguyên vật liệu "${name}"?`)) return;
+  try {
+    const res = await fetch(`../api/admin/materials.php?id=${encodeURIComponent(id)}`, { method: 'DELETE' });
+    const json = await res.json();
+    if (json.success) {
+      showAdminToast(json.message || 'Đã xóa nguyên vật liệu.', 'success');
+      loadMaterialsList();
+    } else {
+      showAdminToast(json.message || 'Không thể xóa nguyên vật liệu.', 'error');
+    }
+  } catch (err) {
+    showAdminToast('Lỗi kết nối máy chủ khi xóa vật tư.', 'error');
   }
 }
 
@@ -2402,9 +2441,15 @@ async function loadProductInventory() {
                   ${p.low_stock ? '<span class="block text-[10px] text-rose-500 font-semibold">Cần cắm thêm!</span>' : ''}
                 </td>
                 <td class="py-2.5 px-4 font-mono">${formatMoney(p.price)}</td>
-                <td class="py-2.5 px-4 text-right">
-                  <button onclick="promptAdjustProductStock(${p.id}, '${escapeHtml(p.name)}')" class="px-2.5 py-1 bg-stone-900 hover:bg-black text-white rounded-lg text-xs font-semibold shadow-sm transition">
+                <td class="py-2.5 px-4 text-right whitespace-nowrap space-x-1">
+                  <button type="button" onclick="promptAdjustProductStock(${p.id}, '${escapeHtml(p.name)}')" class="px-2.5 py-1 bg-stone-900 hover:bg-black text-white rounded-lg text-xs font-semibold shadow-sm transition">
                     Nhập/Xuất
+                  </button>
+                  <button type="button" onclick="openProductModal(${p.id})" class="p-1.5 bg-stone-100 hover:bg-stone-200 text-stone-700 rounded-lg transition" title="Sửa sản phẩm">
+                    <i class="ph ph-pencil-simple text-sm"></i>
+                  </button>
+                  <button type="button" onclick="deleteProductFromInventory(${p.id}, '${escapeHtml(p.name)}')" class="p-1.5 bg-rose-50 hover:bg-rose-100 text-rose-600 rounded-lg transition" title="Xóa sản phẩm">
+                    <i class="ph ph-trash text-sm"></i>
                   </button>
                 </td>
               </tr>
@@ -2439,6 +2484,13 @@ function promptAdjustProductStock(pid, name) {
       alert('Lỗi: ' + j.message);
     }
   });
+}
+
+async function deleteProductFromInventory(pid, name) {
+  if (typeof handleDeleteProduct === 'function') {
+    await handleDeleteProduct(pid, name);
+    loadProductInventory();
+  }
 }
 
 // ==========================================================================

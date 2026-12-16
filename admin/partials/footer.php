@@ -8,10 +8,10 @@ if (!defined('BLOOMORA_ADMIN_ENTRY')) {
   <div id="adminToastContainer" class="fixed top-5 right-5 z-[90] flex flex-col items-end space-y-2 pointer-events-none"></div>
 
   <!-- JAVASCRIPT MASTER SPA CONTROLLER & MODULES -->
-  <script src="js/admin_app.js?v=4.1"></script>
+  <script src="js/admin_app.js?v=4.2"></script>
   <script src="js/admin_products.js?v=4.0"></script>
   <script src="js/admin_attributes.js?v=4.0"></script>
-  <script src="js/admin_promotions.js?v=4.0"></script>
+  <script src="js/admin_promotions.js?v=4.1"></script>
   <script src="js/admin_reviews.js?v=4.0"></script>
   <script src="js/admin_news.js?v=4.0"></script>
   <script src="js/admin_contacts.js?v=3.6"></script>

@@ -140,14 +140,36 @@ try {
         }
 
         // Cập nhật thông tin chi tiết
-        $allowed = ['name', 'category', 'unit', 'stock_quantity', 'min_stock_alert', 'cost_per_unit', 'supplier'];
+        $allowed = ['sku', 'name', 'category', 'unit', 'stock_quantity', 'min_stock_alert', 'cost_per_unit', 'supplier'];
         $sets = [];
         $params = [':id' => $id];
+
+        if (isset($in['sku'])) {
+            $newSku = trim((string)$in['sku']);
+            if ($newSku === '') {
+                json_response(['success' => false, 'message' => 'Mã SKU không được để trống.'], 400);
+            }
+            $dup = $pdo->prepare('SELECT COUNT(*) FROM materials WHERE sku = :sku AND id != :id');
+            $dup->execute([':sku' => $newSku, ':id' => $id]);
+            if ((int)$dup->fetchColumn() > 0) {
+                json_response(['success' => false, 'message' => 'Mã SKU nguyên liệu đã tồn tại.'], 409);
+            }
+            $in['sku'] = $newSku;
+        }
+        if (isset($in['name']) && trim((string)$in['name']) === '') {
+            json_response(['success' => false, 'message' => 'Tên nguyên vật liệu không được để trống.'], 400);
+        }
+        if (isset($in['stock_quantity']) && (int)$in['stock_quantity'] < 0) {
+            json_response(['success' => false, 'message' => 'Số lượng tồn không thể âm.'], 400);
+        }
+        if (isset($in['cost_per_unit']) && (float)$in['cost_per_unit'] < 0) {
+            json_response(['success' => false, 'message' => 'Đơn giá vốn không thể âm.'], 400);
+        }
 
         foreach ($allowed as $f) {
             if (array_key_exists($f, $in)) {
                 $sets[] = "`$f` = :$f";
-                $params[":$f"] = $in[$f];
+                $params[":$f"] = is_string($in[$f]) ? trim($in[$f]) : $in[$f];
             }
         }
 
@@ -156,8 +178,8 @@ try {
         }
 
         // Tự động tính lại status
-        $targetQty = isset($in['stock_quantity']) ? (int)$in['stock_quantity'] : (int)$mat['stock_quantity'];
-        $targetMin = isset($in['min_stock_alert']) ? (int)$in['min_stock_alert'] : (int)$mat['min_stock_alert'];
+        $targetQty = isset($in['stock_quantity']) ? max(0, (int)$in['stock_quantity']) : (int)$mat['stock_quantity'];
+        $targetMin = isset($in['min_stock_alert']) ? max(1, (int)$in['min_stock_alert']) : (int)$mat['min_stock_alert'];
         $newStatus = $targetQty <= 0 ? 'out_of_stock' : ($targetQty <= $targetMin ? 'low_stock' : 'in_stock');
         $sets[] = "`status` = :auto_status";
         $params[':auto_status'] = $newStatus;
@@ -174,8 +196,15 @@ try {
         if ($id <= 0) {
             json_response(['success' => false, 'message' => 'Thiếu ID nguyên vật liệu.'], 400);
         }
+        $chk = $pdo->prepare('SELECT id, name, sku FROM materials WHERE id = :id LIMIT 1');
+        $chk->execute([':id' => $id]);
+        $mat = $chk->fetch(PDO::FETCH_ASSOC);
+        if (!$mat) {
+            json_response(['success' => false, 'message' => 'Nguyên vật liệu không tồn tại.'], 404);
+        }
         $pdo->prepare('DELETE FROM materials WHERE id = :id')->execute([':id' => $id]);
-        json_response(['success' => true, 'message' => 'Đã xóa nguyên vật liệu.']);
+        log_activity((int)($_SESSION['user_id'] ?? 0), 'delete_material', 'materials', $id, "Xóa nguyên vật liệu: {$mat['name']} (SKU: {$mat['sku']})");
+        json_response(['success' => true, 'message' => "Đã xóa nguyên vật liệu \"{$mat['name']}\"."]);
     }
 
     json_response(['success' => false, 'message' => 'Phương thức HTTP không được hỗ trợ.'], 405);

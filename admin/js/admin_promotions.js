@@ -140,7 +140,7 @@ function renderPromotionsTable(items) {
             : ''}
           ${used === 0
             ? `<button onclick="handleDeletePromotion(${v.id}, '${escapeHtml(v.code)}')" class="p-1.5 bg-rose-50 hover:bg-rose-100 text-rose-600 rounded-lg transition" title="Xóa mã"><i class="ph ph-trash text-sm"></i></button>`
-            : ''}
+            : `<button disabled class="p-1.5 bg-stone-100 text-stone-300 rounded-lg cursor-not-allowed" title="Mã đã được sử dụng — không thể xóa để bảo toàn đối soát, hãy dùng Tạm dừng/Kết thúc"><i class="ph ph-trash text-sm"></i></button>`}
         </td>
       </tr>
     `;
