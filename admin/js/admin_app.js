@@ -193,7 +193,8 @@ function startClock() {
 // ==========================================================================
 const VIEW_METADATA = {
   'dashboard':  { title: 'Bảng Điều Khiển Tổng Quan', breadcrumb: 'Tổng Quan / Bảng Điều Khiển' },
-  'orders':     { title: 'Quản Lý Đơn Hàng & Tiến Trình Cắm Hoa', breadcrumb: 'Bán Hàng / Quản Lý Đơn Hàng' },
+  'orders':        { title: 'Quản Lý Đơn Hàng & Tiến Trình Cắm Hoa', breadcrumb: 'Bán Hàng / Quản Lý Đơn Hàng' },
+  'custom-orders': { title: 'Quản Lý Đặt Hoa Theo Yêu Cầu', breadcrumb: 'Bán Hàng / Đặt Hoa Theo Yêu Cầu' },
   'payments':   { title: 'Sổ Đối Soát Thanh Toán & Dòng Tiền', breadcrumb: 'Bán Hàng / Thanh Toán & Đối Soát' },
   'delivery':   { title: 'Điều Phối Florist & Kiểm Định QC Giao Hoa', breadcrumb: 'Bán Hàng / Điều Phối & QC' },
   'products':      { title: 'Quản Lý Sản Phẩm & Bảng Giá', breadcrumb: 'Danh Mục & Kho / Sản Phẩm' },
@@ -264,6 +265,9 @@ function dispatchViewLoader(viewName) {
       break;
     case 'orders':
       loadAdminOrders();
+      break;
+    case 'custom-orders':
+      if (typeof loadAdminCustomOrders === 'function') loadAdminCustomOrders(1);
       break;
     case 'payments':
       loadPaymentsList();

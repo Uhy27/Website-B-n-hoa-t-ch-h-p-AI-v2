@@ -22,6 +22,7 @@ Options -Indexes
     # Route storefront pages cleanly to views/pages/
     RewriteRule ^product(\.php)?$ views/pages/product.php [L,QSA]
     RewriteRule ^contact(\.php)?$ views/pages/contact.php [L,QSA]
+    RewriteRule ^custom-order(\.php)?$ views/pages/custom_order.php [L,QSA]
     RewriteRule ^news(\.html|\.php)?$ views/pages/news.html [L,QSA]
 </IfModule>
 

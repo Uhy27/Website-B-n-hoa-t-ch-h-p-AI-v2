@@ -130,8 +130,17 @@ $__navEsc = $__esc ?? static fn(string $v): string => htmlspecialchars($v, ENT_Q
             </div>
           </li>
 
-          <!-- Tin Tức Hoa -->
+          <!-- Đặt Hoa Theo Yêu Cầu -->
           <li class="ml-1">
+            <a href="custom-order.php"
+              class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold text-white bg-gradient-to-r from-rose-600 to-rose-700 hover:from-rose-700 hover:to-rose-800 transition shadow-xs">
+              <i class="ph ph-sparkle text-sm"></i>
+              <span>Đặt hoa theo yêu cầu</span>
+            </a>
+          </li>
+
+          <!-- Tin Tức Hoa -->
+          <li>
             <a href="news.html"
               class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold text-stone-800 bg-[#FFFDF9] hover:bg-rose-50 hover:text-rose-700 border border-amber-200/80 transition shadow-xs">
               <i class="ph ph-newspaper text-sm text-rose-600"></i>

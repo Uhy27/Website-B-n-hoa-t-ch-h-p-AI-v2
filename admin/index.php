@@ -121,6 +121,7 @@ $adminRole = $roleLabels[$rawRole] ?? 'Nhân Viên';
 <?php require __DIR__ . '/partials/header.php'; ?>
       <?php require __DIR__ . '/views/dashboard.php'; ?>
       <?php require __DIR__ . '/views/orders.php'; ?>
+      <?php require __DIR__ . '/views/custom_orders.php'; ?>
       <?php require __DIR__ . '/views/payments.php'; ?>
       <?php require __DIR__ . '/views/delivery.php'; ?>
       <?php require __DIR__ . '/views/products.php'; ?>

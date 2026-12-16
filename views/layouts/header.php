@@ -192,6 +192,9 @@ $__esc = static fn(string $v): string => htmlspecialchars($v, ENT_QUOTES | ENT_S
           class="px-3 py-2 rounded-xl bg-stone-50 hover:bg-rose-50 hover:text-rose-700 font-semibold text-stone-700 transition">Hoa Tang Lễ</a>
       </div>
       <div class="pt-2 border-t border-stone-100 grid grid-cols-2 gap-2">
+        <a href="custom-order.php" class="col-span-2 flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl bg-rose-600 text-white font-bold shadow-xs">
+          <i class="ph ph-sparkle text-sm"></i><span>Đặt hoa theo yêu cầu</span>
+        </a>
         <a href="news.html" class="flex items-center gap-1.5 px-3 py-2 rounded-xl border border-amber-200/80 bg-[#FFFDF9] font-bold text-stone-800">
           <i class="ph ph-newspaper text-rose-600 text-sm"></i><span>Tin tức hoa</span>
         </a>

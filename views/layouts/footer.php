@@ -53,6 +53,7 @@ $__fEsc = static fn(string $v): string => htmlspecialchars($v, ENT_QUOTES | ENT_
         <div class="space-y-3">
           <h4 class="text-sm font-bold text-white uppercase tracking-wider">Chính Sách &amp; Hỗ Trợ</h4>
           <ul class="text-xs text-stone-400 space-y-2">
+            <li><a href="custom-order.php" class="hover:text-rose-400 transition">Đặt hoa theo yêu cầu</a></li>
             <li><a href="contact.php" class="hover:text-rose-400 transition">Liên hệ &amp; Gửi góp ý</a></li>
             <li><a href="news.html" class="hover:text-rose-400 transition">Tin tức &amp; Kiến thức hoa</a></li>
             <li><button type="button" onclick="openOrderTracking()" class="text-left hover:text-rose-400 transition">Tra

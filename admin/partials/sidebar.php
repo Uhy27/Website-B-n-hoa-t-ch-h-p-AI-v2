@@ -49,6 +49,13 @@ $adminRole = (string)($adminRole ?? 'Nhân Viên');
               </div>
               <span id="badgeActiveOrders" class="hidden px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-rose-600 text-white">0</span>
             </button>
+            <button onclick="switchView('custom-orders')" id="nav-custom-orders" class="sidebar-link w-full flex items-center justify-between px-3 py-2 rounded-xl text-stone-300 hover:text-white hover:bg-stone-800/80 transition">
+              <div class="flex items-center space-x-3">
+                <i class="ph ph-sparkle text-lg text-stone-400"></i>
+                <span>Đặt Hoa Theo Yêu Cầu</span>
+              </div>
+              <span id="badgeNewCustomOrders" class="hidden px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-500 text-white">0</span>
+            </button>
             <button onclick="switchView('payments')" id="nav-payments" class="sidebar-link w-full flex items-center space-x-3 px-3 py-2 rounded-xl text-stone-300 hover:text-white hover:bg-stone-800/80 transition">
               <i class="ph ph-credit-card text-lg text-stone-400"></i>
               <span>Thanh Toán & Đối Soát</span>
